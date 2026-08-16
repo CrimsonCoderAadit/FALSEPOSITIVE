@@ -1146,3 +1146,46 @@ showing no trace of it).
 
 Every edited script block was round-tripped through `new Function(...)` after each change to
 confirm it still parses as valid JavaScript; no syntax errors were introduced by this pass.
+
+---
+
+# F11 — RESPONSIVE LAYOUT (verified in headless Chrome, not just reviewed)
+
+Tested by driving a real headless Chrome instance (DevTools Protocol, no game logic touched)
+through the boot sequence and episode 1 via actual chip-driven interrogation, then jumping
+game state directly to the episode-3 play screen and the accusation screen to exercise the
+new layout at each width. Zero console errors/exceptions at any point. Zero page-level
+horizontal overflow (`document.documentElement.scrollWidth === clientWidth`) at any of the
+four widths on either screen.
+
+**1440px** — unchanged from before the fix: rail and VERITAS panel both render inline as
+fixed-width columns (280px / 320px), no toggle buttons shown, accusation board renders at
+`scale(1)` (unscaled). Nothing broke.
+
+**1280px** — exactly at the VERITAS threshold (`vw < 1280`), so at precisely 1280px the panel
+is still the wide inline column (boundary is exclusive, as specified). One px narrower and it
+becomes a full-width drawer below the transcript, defaulting open, with a "HIDE VERITAS ▴"
+header button. Confirmed the toggle button only appears when `ui.poly` is also true (episode
+3). Accusation board scale at 1280 = 0.974 (essentially full size). Nothing broke.
+
+**1100px** — exactly at the rail threshold; at 1100px itself the rail is still the wide inline
+column (boundary exclusive). One px narrower it becomes a slide-over. Confirmed at 1150px
+(between the two thresholds) that only the VERITAS drawer is active and the rail toggle button
+is correctly absent — the two breakpoints are independent, as specified. Accusation board
+scale at 1100 = 0.783. Nothing broke.
+
+**900px** — both drawers active. Confirmed via real clicks: rail toggle opens the slide-over
+(`G.railOpen` true, visible box-shadow, correct z-index above content), clicking the scrim
+closes it; VERITAS toggle opens/closes the drawer (`G.veritasOpen` toggles correctly, defaults
+`true`). Accusation board scale at 900 = 0.570, wrapper sized to match, strings still visually
+attached to their pins (same untouched coordinate space, scaled as one unit).
+
+**What actually broke, and was fixed in the same commit**: the two new header toggle buttons
+pushed the play screen's header past what fits in one row at ~900px. Button text wrapped
+inside the flex-shrunk buttons and, because the header had a fixed `height:54px`, the wrapped
+second lines rendered underneath/overlapping the panel content below rather than growing the
+header. Fixed by keeping the header a fixed-height single row (`white-space:nowrap` +
+`overflow-x:auto`) so excess buttons scroll horizontally within the bar instead of wrapping —
+confirmed visually via screenshot before and after. This was caused by this pass's own
+additions, not a pre-existing issue, and is the only thing that broke across all four widths
+on either affected screen.
