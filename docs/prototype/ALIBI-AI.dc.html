@@ -2067,8 +2067,11 @@ class Component extends DCLogic {
     G.board.forEach((it) => {
       const e = D.ev[it.id];
       if (!e.supports || e.supports.indexOf(slotId) < 0) return;
-      const touches = it.id === a || it.id === b || (e.links || []).indexOf(a) >= 0 || (e.links || []).indexOf(b) >= 0;
-      if (!touches) return;
+      // Evidence must relate to BOTH pinned items, not either — a record that only
+      // corroborates one end of the string proves nothing about the string itself.
+      const touchesA = it.id === a || (e.links || []).indexOf(a) >= 0;
+      const touchesB = it.id === b || (e.links || []).indexOf(b) >= 0;
+      if (!(touchesA && touchesB)) return;
       best = Math.max(best, D.weights[e.type] || 0.2);
     });
     return best || 0.2;
