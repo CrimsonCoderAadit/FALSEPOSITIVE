@@ -1,0 +1,2621 @@
+<title>FALSE POSITIVE — The Black Box Murders</title>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;1,6..96,400&family=Outfit:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+html,body{margin:0;padding:0;background:#09090b}
+*{box-sizing:border-box}
+a{color:#c1121f;text-decoration:none}
+a:hover{color:#e0424a}
+::selection{background:#a4161a;color:#f6f1e7}
+input,button{font:inherit;color:inherit}
+button{cursor:pointer}
+@keyframes glitch{0%,92%,100%{transform:none;opacity:1}93%{transform:translateX(-3px);opacity:.7}94%{transform:translateX(4px)}95%{transform:none}96%{opacity:.4}97%{opacity:1}}
+@keyframes scan{0%{transform:translateY(-110%)}100%{transform:translateY(110%)}}
+@keyframes slam{from{transform:scale(1.15);opacity:.2}to{transform:scale(1);opacity:1}}
+@keyframes drop{from{opacity:0;transform:translateY(-26px)}60%{opacity:1}to{opacity:1;transform:none}}
+@keyframes fadeup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes flash{0%,100%{box-shadow:0 0 0 0 rgba(193,18,31,0)}50%{box-shadow:0 0 0 5px rgba(193,18,31,.9)}}
+@keyframes tick{0%,100%{background:transparent}30%{background:rgba(92,142,99,.28)}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(6%,-4%) scale(1.12)}100%{transform:translate(0,0) scale(1)}}
+@keyframes drift2{0%{transform:translate(0,0) scale(1.1)}50%{transform:translate(-7%,5%) scale(1)}100%{transform:translate(0,0) scale(1.1)}}
+@keyframes slidein{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes rows{0%{transform:translateY(0)}100%{transform:translateY(-50%)}}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes dash{to{stroke-dashoffset:-600}}
+@keyframes wordin{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes labelin{from{opacity:0;letter-spacing:.7em}to{opacity:1;letter-spacing:.25em}}
+@keyframes rulein{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes backout{to{opacity:0;filter:blur(8px);transform:translateY(-24px)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes dimout{from{opacity:1}to{opacity:.06}}
+@keyframes slackout{from{opacity:.85}to{opacity:.09}}
+@keyframes sweep{from{transform:translateY(-120%)}to{transform:translateY(520%)}}
+@keyframes fill{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes ratepulse{0%{box-shadow:0 0 0 0 rgba(92,142,99,0)}30%{box-shadow:0 0 0 3px rgba(92,142,99,.5)}100%{box-shadow:0 0 0 0 rgba(92,142,99,0)}}
+@keyframes ratedrop{0%{box-shadow:0 0 0 0 rgba(217,163,75,0)}30%{box-shadow:0 0 0 3px rgba(217,163,75,.5)}100%{box-shadow:0 0 0 0 rgba(217,163,75,0)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#33333a}
+::-webkit-scrollbar-track{background:#0e0e11}
+</style>
+<script src="./alibi-data.js"></script>
+<script src="./alibi-voice.js"></script>
+</helmet>
+
+<div style="height:100vh;width:100%;overflow:hidden;background:#09090b;color:#e4e4e7;font-family:'Cormorant Garamond',serif;position:relative">
+
+<sc-if value="{{ scr.cold }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,rgba(23,23,28,0.85) 0%,rgba(9,9,11,0.95) 70%), url('./alibi_intro_bg.jpg') center/cover no-repeat;overflow:hidden">
+  <div style="position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.035) 0px,rgba(255,255,255,.035) 1px,transparent 1px,transparent 3px);pointer-events:none"></div>
+  <div style="position:absolute;left:0;right:0;height:120px;background:linear-gradient(to bottom,transparent,rgba(193,18,31,.10),transparent);animation:scan 4.5s linear infinite;pointer-events:none"></div>
+  <div style="font-family:'Outfit',sans-serif;text-transform:uppercase;letter-spacing:.34em;font-size:11px;color:#8b8378;margin-bottom:26px">{{ force }} &nbsp;·&nbsp; {{ caseNo }}</div>
+  <div style="font-family:'Bodoni Moda',Didot,serif;font-size:96px;line-height:.9;letter-spacing:.02em;color:#f4efe5;animation:glitch 5s steps(1) infinite;text-align:center">FALSE P<span style="color:#c1121f">O</span>SITIVE</div>
+  <div style="width:420px;height:1px;background:linear-gradient(to right,transparent,#a4161a,transparent);margin:26px 0 20px"></div>
+  <div style="font-family:'Outfit',sans-serif;text-transform:uppercase;letter-spacing:.5em;font-size:14px;color:#d4d4d8">THE BLACK BOX MURDERS</div>
+  <div style="margin-top:44px;max-width:520px;text-align:center;font-size:16px;line-height:1.75;color:#a1a1aa">A gentleman is dead in a basement in the City of London, and the machine on the table is about to be extremely confident about it.</div>
+  <button onClick="{{ beginBack }}" style="margin-top:44px;background:#a4161a;border:none;padding:14px 30px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.24em;color:#f6f1e7;text-transform:uppercase">PRESS SPACE TO BEGIN</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ scr.back }}">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.4),rgba(5,5,6,0.85)), url('{{ back.bg }}') center/cover no-repeat;overflow:hidden;transition:background 0.3s ease-in">
+  <div style="{{ back.stage }}">
+
+    <div style="{{ back.kb }}">
+      <sc-if value="{{ back.isScene }}">
+        <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;opacity:.6">
+          <g fill="none" stroke="#6b1a1f" strokeWidth="0.35" strokeDasharray="1200" strokeDashoffset="1200" style="animation:draw 3s ease-out forwards">
+            <rect x="18" y="14" width="164" height="92"></rect>
+            <rect x="18" y="14" width="54" height="42"></rect>
+            <rect x="72" y="14" width="62" height="42"></rect>
+            <rect x="134" y="14" width="48" height="92"></rect>
+            <rect x="18" y="56" width="54" height="50"></rect>
+            <line x1="72" y1="56" x2="134" y2="56"></line>
+            <line x1="103" y1="56" x2="103" y2="106"></line>
+            <line x1="18" y1="80" x2="72" y2="80"></line>
+          </g>
+          <rect x="75" y="59" width="26" height="20" fill="rgba(193,18,31,.10)" stroke="#c1121f" strokeWidth="0.55" style="animation:pulse 3.4s ease-in-out infinite"></rect>
+          <text x="75" y="86" fill="#8a3237" font-size="3.2" font-family="monospace" letter-spacing="0.6">RACK 03</text>
+        </svg>
+        <div ref="{{ back.setClock }}" style="position:absolute;right:54px;top:48px;font-family:'Outfit',sans-serif;font-size:13px;letter-spacing:.22em;color:#8a3237">23:08:00</div>
+      </sc-if>
+
+      <sc-if value="{{ back.isVictim }}">
+        <svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;opacity:.6">
+          <g stroke="#33333a" strokeWidth="0.35" fill="none">
+            <line x1="62" y1="34" x2="138" y2="34"></line>
+            <line x1="62" y1="34" x2="62" y2="86"></line>
+            <line x1="62" y1="86" x2="138" y2="34"></line>
+          </g>
+          <g stroke="#6b1a1f" strokeWidth="0.5" fill="none" style="animation:slackout 4s ease-in forwards">
+            <line x1="138" y1="86" x2="62" y2="34"></line>
+            <line x1="138" y1="86" x2="138" y2="34"></line>
+            <line x1="138" y1="86" x2="62" y2="86"></line>
+          </g>
+          <circle cx="62" cy="34" r="2.6" fill="#d9a34b" style="animation:pulse 3s ease-in-out infinite"></circle>
+          <circle cx="138" cy="34" r="2.6" fill="#d9a34b" style="animation:pulse 3s ease-in-out .9s infinite"></circle>
+          <circle cx="62" cy="86" r="2.6" fill="#d9a34b" style="animation:pulse 3s ease-in-out 1.8s infinite"></circle>
+          <circle cx="138" cy="86" r="3.4" fill="#c1121f" style="animation:dimout 4s ease-in forwards"></circle>
+        </svg>
+      </sc-if>
+
+      <sc-if value="{{ back.isYou }}">
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+          <div style="position:relative;width:290px;height:380px;opacity:.5;overflow:hidden">
+            <svg viewBox="0 0 120 160" style="width:100%;height:100%">
+              <rect x="12" y="12" width="96" height="138" rx="5" fill="none" stroke="#6b1a1f" strokeWidth="0.8"></rect>
+              <rect x="47" y="5" width="26" height="9" rx="3" fill="none" stroke="#6b1a1f" strokeWidth="0.8"></rect>
+              <circle cx="60" cy="54" r="17" fill="none" stroke="#3f3f46" strokeWidth="0.7"></circle>
+              <path d="M40 94 q20 -17 40 0" fill="none" stroke="#3f3f46" strokeWidth="0.7"></path>
+              <line x1="28" y1="114" x2="92" y2="114" stroke="#3f3f46" strokeWidth="0.6"></line>
+              <line x1="28" y1="124" x2="74" y2="124" stroke="#3f3f46" strokeWidth="0.6"></line>
+              <line x1="28" y1="134" x2="84" y2="134" stroke="#3f3f46" strokeWidth="0.6"></line>
+            </svg>
+            <div style="position:absolute;left:0;right:0;top:0;height:56px;background:linear-gradient(to bottom,transparent,rgba(193,18,31,.30),transparent);animation:sweep 3.4s linear infinite"></div>
+          </div>
+        </div>
+        <div ref="{{ back.setCount }}" style="position:absolute;right:54px;top:48px;font-family:'Outfit',sans-serif;font-size:15px;letter-spacing:.24em;color:#c1121f">72:00:00</div>
+      </sc-if>
+
+      <sc-if value="{{ back.isWave }}">
+        <div style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:46%;opacity:.8">
+          <svg viewBox="0 0 600 200" preserveAspectRatio="none" style="width:100%;height:100%">
+            <line x1="0" y1="100" x2="600" y2="100" stroke="#2f2f36" strokeWidth="1" strokeDasharray="4 8"></line>
+            <polyline ref="{{ back.setWave }}" fill="none" stroke="#d9a34b" strokeWidth="1.6" points="0,100 600,100"></polyline>
+          </svg>
+        </div>
+        <div style="position:absolute;left:54px;top:48px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.24em;color:#5a5a63;text-transform:uppercase">VERITAS · SYNTHETIC FEED · CHANNEL 01</div>
+      </sc-if>
+
+      <sc-if value="{{ back.isJob }}">
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:74px;opacity:.55">
+          <sc-for list="{{ back.jobBars }}" as="j" hint-placeholder-count="3">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:16px">
+              <div style="width:3px;height:210px;background:#1c1c22;position:relative;overflow:hidden">
+                <div style="{{ j.fill }}"></div>
+              </div>
+              <div style="{{ j.label }}">{{ j.title }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 26%,rgba(0,0,0,.60) 74%,rgba(0,0,0,.92) 100%);pointer-events:none"></div>
+
+    <sc-if value="{{ back.grain }}">
+      <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.045;pointer-events:none;mix-blend-mode:screen">
+        <filter id="alibigrain">
+          <feTurbulence ref="{{ back.setGrain }}" type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3"></feTurbulence>
+        </filter>
+        <rect width="100%" height="100%" filter="url(#alibigrain)"></rect>
+      </svg>
+      <div style="position:absolute;left:0;right:0;top:0;height:2px;background:rgba(255,255,255,.16);animation:scan 8s linear infinite;pointer-events:none"></div>
+    </sc-if>
+
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px">
+      <div style="width:680px;max-width:100%">
+        <div style="{{ back.labelCss }}">{{ back.kicker }}</div>
+        <div style="{{ back.ruleCss }}"></div>
+        <sc-if value="{{ back.showStamp }}">
+          <div style="{{ back.stampCss }}">{{ back.stamp }}</div>
+        </sc-if>
+        <sc-for list="{{ back.lines }}" as="l" hint-placeholder-count="2">
+          <div style="font-size:22px;line-height:1.74;color:#e8e4dc;margin-bottom:16px;text-wrap:pretty">
+            <sc-for list="{{ l.words }}" as="w" hint-placeholder-count="7"><span style="{{ w.css }}">{{ w.t }}</span><span> </span></sc-for>
+          </div>
+        </sc-for>
+        <sc-if value="{{ back.showCta }}">
+          <button onClick="{{ back.next }}" style="margin-top:30px;background:#a4161a;border:none;padding:15px 32px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.24em;color:#f6f1e7;text-transform:uppercase;animation:fadein .6s ease-out both">{{ back.cta }} ▸</button>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:0;right:0;bottom:38px;display:flex;justify-content:center;gap:8px;align-items:center;pointer-events:none">
+    <sc-for list="{{ back.dots }}" as="d" hint-placeholder-count="5">
+      <div style="{{ d.css }}"></div>
+    </sc-for>
+  </div>
+  <sc-if value="{{ back.pressShow }}">
+    <div style="position:absolute;left:0;right:0;bottom:66px;text-align:center;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.34em;color:#e8e4dc;opacity:.4;text-transform:uppercase;animation:fadein .8s ease-out both;pointer-events:none">PRESS SPACE</div>
+  </sc-if>
+  <button onClick="{{ back.skip }}" style="position:absolute;left:44px;bottom:36px;background:transparent;border:none;padding:6px 0;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.22em;color:#6b6b74;text-transform:uppercase">SKIP BRIEFING</button>
+  <sc-if value="{{ back.showNext }}">
+    <button onClick="{{ back.next }}" style="position:absolute;right:44px;bottom:30px;background:transparent;border:1px solid #3f3f46;padding:12px 22px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.22em;color:#d4d4d8;text-transform:uppercase">CONTINUE ▸</button>
+  </sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ scr.select }}">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(16,16,20,0.65),rgba(9,9,11,0.90)), url('{{ epBg }}') center/cover no-repeat;padding:46px 56px;overflow-y:auto;overflow-x:hidden;transition:background 0.4s ease-out">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;border-bottom:1px solid #27272a;padding-bottom:22px">
+    <div>
+      <div style="font-family:'Bodoni Moda',Didot,serif;font-size:32px;color:#f4efe5">FALSE P<span style="color:#c1121f">O</span>SITIVE</div>
+      <div style="font-family:'Outfit',sans-serif;text-transform:uppercase;letter-spacing:.26em;font-size:10px;color:#71717a;margin-top:2px">THE BLACK BOX MURDERS · SERIES 1</div>
+      <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.24em;color:#a1a1aa;text-transform:uppercase;margin-top:10px">{{ caseNo }} · {{ victim }} · KILLED 21:40 · FOUND 23:10</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <div style="text-align:right">
+        <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.24em;color:#71717a;text-transform:uppercase">BEFORE THE LAWYERS</div>
+        <div style="font-family:'Bodoni Moda',Didot,serif;font-size:26px;color:#d9a34b;margin-top:2px">{{ hoursLeft }} HOURS</div>
+      </div>
+      <button onClick="{{ openCaseFile }}" style="background:transparent;border:1px solid #3f3f46;padding:11px 18px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">CASE FILE</button>
+    </div>
+  </div>
+
+  <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.3em;color:#a1a1aa;margin:34px 0 18px;text-transform:uppercase;text-align:center">SERIES 1 — THREE EPISODES</div>
+  <div style="display:flex;gap:20px;align-items:stretch;flex-wrap:wrap;justify-content:center">
+    <sc-for list="{{ eps }}" as="e" hint-placeholder-count="3">
+      <div style="width:320px;min-height:340px;background:#131316;border:1px solid #27272a;display:flex;flex-direction:column;{{ e.anim }}">
+        <div style="height:120px;background:linear-gradient(150deg,#1d1d22,#101014 60%,#191319);border-bottom:1px solid #27272a;position:relative;display:flex;align-items:flex-end;padding:14px">
+          <div style="position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.03) 0 2px,transparent 2px 9px)"></div>
+          <div style="font-family:'Bodoni Moda',Didot,serif;font-size:60px;color:#26262c;position:absolute;right:14px;top:2px">{{ e.n }}</div>
+          <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.26em;color:#a1a1aa;position:relative">EPISODE {{ e.n }}</div>
+        </div>
+        <div style="padding:18px;display:flex;flex-direction:column;gap:12px;flex:1">
+          <div style="font-family:'Bodoni Moda',Didot,serif;font-size:25px;color:#f4efe5;line-height:1.15">{{ e.title }}</div>
+          <div style="font-size:15px;line-height:1.6;color:#a1a1aa;text-wrap:pretty;flex:1">{{ e.brief }}</div>
+          <sc-if value="{{ e.stats }}">
+            <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.14em;color:#5c8e63;text-transform:uppercase">{{ e.stats }}</div>
+          </sc-if>
+          <div style="border-top:1px solid #27272a;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.16em;line-height:1.7;color:{{ e.statusColour }};text-transform:uppercase;flex:1">{{ e.status }}</div>
+            <sc-if value="{{ e.unlocked }}">
+              <button onClick="{{ e.open }}" style="background:#a4161a;border:none;padding:11px 22px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#f6f1e7;text-transform:uppercase;flex:none">{{ e.btn }}</button>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+
+    <sc-if value="{{ allDone }}">
+      <div style="width:320px;min-height:340px;background:#150c0e;border:1px solid #a4161a;display:flex;flex-direction:column;animation:fadeup .4s ease-out">
+        <div style="height:120px;background:linear-gradient(150deg,#2a1013,#120608);border-bottom:1px solid #a4161a;position:relative;display:flex;align-items:flex-end;padding:14px">
+          <div style="position:absolute;inset:0;background:repeating-linear-gradient(48deg,rgba(0,0,0,.3) 0 3px,transparent 3px 7px)"></div>
+          <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.26em;color:#e0424a;position:relative">FINAL</div>
+        </div>
+        <div style="padding:18px;display:flex;flex-direction:column;gap:12px;flex:1">
+          <div style="font-family:'Bodoni Moda',Didot,serif;font-size:25px;color:#f4efe5;line-height:1.15">Make your accusation</div>
+          <div style="font-size:15px;line-height:1.6;color:#a1a1aa;flex:1;text-wrap:pretty">Three strings on the board — means, opportunity, and a physical link. The Crown gets two attempts and no more.</div>
+          <button onClick="{{ toAcc }}" style="background:#a4161a;border:none;padding:13px 22px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#f6f1e7;text-transform:uppercase">OPEN THE BOARD</button>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+  <div style="margin-top:30px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#71717a;text-transform:uppercase;line-height:2">EVIDENCE COLLECTED: {{ boardCount }} / {{ boardMax }} &nbsp;·&nbsp; CONTRADICTIONS LOGGED: {{ contraCount }}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ scr.brief }}">
+<div style="position:absolute;inset:0;overflow-y:auto;background:radial-gradient(ellipse at 50% 0%,rgba(22,22,27,0.92),rgba(9,9,11,0.95) 70%), url('./alibi_intro_bg.jpg') center/cover no-repeat;animation:fadeup .5s ease-out">
+  <div style="position:absolute;left:0;right:0;height:120px;background:linear-gradient(to bottom,transparent,rgba(193,18,31,.08),transparent);animation:scan 4.5s linear infinite;pointer-events:none"></div>
+  <div style="position:relative;max-width:760px;margin:0 auto;padding:56px 40px 70px;animation:glitch 8s steps(1) infinite">
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.34em;color:#a1a1aa;text-transform:uppercase">EPISODE {{ brief.n }}</div>
+    <div style="font-family:'Bodoni Moda',Didot,serif;font-size:52px;color:#f4efe5;line-height:1.05;margin:10px 0 34px">{{ brief.title }}</div>
+
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#c1121f;text-transform:uppercase;margin-bottom:10px">OBJECTIVE</div>
+    <div style="font-size:18px;line-height:1.7;color:#e4e4e7;max-width:64ch;text-wrap:pretty">{{ brief.objective }}</div>
+
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#c1121f;text-transform:uppercase;margin:34px 0 12px">YOU WILL MEET</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <sc-for list="{{ brief.meet }}" as="m" hint-placeholder-count="2">
+        <div style="display:flex;gap:12px;align-items:baseline">
+          <span style="{{ m.dot }}"></span>
+          <span style="font-size:17px;color:#e4e4e7;font-weight:500">{{ m.name }}</span>
+          <span style="font-size:16px;color:#a1a1aa;line-height:1.6">{{ m.role }}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="border:1px solid #8a6a2f;background:#15110a;padding:20px 22px;margin:34px 0">
+      <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#d9a34b;text-transform:uppercase">NEW THIS EPISODE</div>
+      <div style="font-family:'Outfit',sans-serif;font-size:14px;letter-spacing:.14em;color:#f4efe5;text-transform:uppercase;margin:12px 0 10px">{{ brief.mechTitle }}</div>
+      <div style="font-size:17px;line-height:1.7;color:#d4d4d8;max-width:60ch;text-wrap:pretty">{{ brief.mechBody }}</div>
+    </div>
+
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#c1121f;text-transform:uppercase;margin-bottom:12px">YOU NEED TO LEAVE WITH</div>
+    <div style="display:flex;flex-direction:column;gap:9px">
+      <sc-for list="{{ brief.leave }}" as="x" hint-placeholder-count="2">
+        <div style="display:flex;gap:12px;align-items:center;font-size:17px;color:#e4e4e7">
+          <span style="font-family:'Outfit',sans-serif;color:#71717a">☐</span>
+          <span>{{ x.text }}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <button onClick="{{ brief.begin }}" style="margin-top:40px;background:#a4161a;border:none;padding:16px 36px;font-family:'Outfit',sans-serif;font-size:12px;letter-spacing:.24em;color:#f6f1e7;text-transform:uppercase">BEGIN ▸</button>
+    <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#52525b;text-transform:uppercase;margin-top:16px">OR PRESS SPACE</div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ scr.play }}">
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;animation:fadeup .3s ease-out">
+  <div style="height:54px;flex:none;border-bottom:1px solid #27272a;display:flex;align-items:center;gap:18px;padding:0 20px;background:#0d0d10;overflow-x:auto;overflow-y:hidden;white-space:nowrap">
+    <div style="font-family:'Bodoni Moda',Didot,serif;font-size:19px;color:#f4efe5">FALSE P<span style="color:#c1121f">O</span>SITIVE</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#a1a1aa;text-transform:uppercase">EP {{ epNo }} · {{ epTitle }}</div>
+    <div style="flex:1"></div>
+    <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.2em;color:#d9a34b">{{ clockStr }}</div>
+    <sc-if value="{{ narrowLeft }}">
+      <button onClick="{{ toggleRail }}" style="background:transparent;border:1px solid #3f3f46;padding:8px 14px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#d4d4d8;text-transform:uppercase">{{ railMenuLabel }}</button>
+    </sc-if>
+    <button onClick="{{ toggleHelp }}" style="background:transparent;border:1px solid #8a6a2f;padding:8px 14px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#d9a34b;text-transform:uppercase">WHAT DO I DO NOW?</button>
+    <sc-if value="{{ ui.board }}">
+      <button onClick="{{ toggleBoard }}" style="background:transparent;border:1px solid #3f3f46;padding:8px 14px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#d4d4d8;text-transform:uppercase">EVIDENCE BOARD · B</button>
+    </sc-if>
+    <sc-if value="{{ veritasToggleShow }}">
+      <button onClick="{{ toggleVeritas }}" style="background:transparent;border:1px solid #8a6a2f;padding:8px 14px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#d9a34b;text-transform:uppercase">{{ veritasToggleLabel }}</button>
+    </sc-if>
+    <button onClick="{{ toSelect }}" style="background:transparent;border:1px solid #3f3f46;padding:8px 14px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#a1a1aa;text-transform:uppercase">EPISODES</button>
+  </div>
+
+  <div style="flex:1;display:flex;min-height:0;background:radial-gradient(ellipse at 50% 50%,rgba(14,14,17,0.88),rgba(9,9,11,0.98)), url('{{ epBg }}') center/cover no-repeat;position:relative">
+    <sc-if value="{{ railScrimShow }}">
+      <div onClick="{{ closeRail }}" style="position:fixed;left:0;right:0;top:54px;bottom:0;background:rgba(5,5,6,.6);z-index:34"></div>
+    </sc-if>
+    <div style="{{ railStyle }}">
+      <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.26em;color:#71717a;text-transform:uppercase">IN THE ROOM</div>
+      <sc-for list="{{ roster }}" as="r" hint-placeholder-count="2">
+        <button onClick="{{ r.pick }}" style="{{ r.css }}">
+          <span style="{{ r.bar }}"></span>
+          <span style="flex:1;min-width:0">
+            <span style="display:block;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.12em">{{ r.name }}</span>
+            <span style="display:block;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.12em;color:#71717a;margin-top:4px">{{ r.tag }}</span>
+          </span>
+        </button>
+      </sc-for>
+
+      <div style="border:1px solid #27272a;background:#131316;padding:14px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div style="{{ cur.avatar }}">{{ cur.initials }}</div>
+          <div style="min-width:0">
+            <div style="font-size:17px;line-height:1.25;color:#f4efe5;font-weight:500">{{ cur.name }}</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.12em;color:#a1a1aa;margin-top:5px;text-transform:uppercase">{{ cur.role }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="border:1px solid #27272a;background:#131316;padding:14px">
+        <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.26em;color:#d9a34b;text-transform:uppercase;margin-bottom:12px">OBJECTIVES</div>
+        <div style="display:flex;flex-direction:column;gap:9px">
+          <sc-for list="{{ objectives }}" as="o" hint-placeholder-count="3">
+            <div style="{{ o.css }}">
+              <span style="{{ o.markCss }}">{{ o.mark }}</span>
+              <span style="{{ o.textCss }}">{{ o.label }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="border:1px solid #27272a;background:#131316;padding:14px">
+        <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.26em;color:#a1a1aa;text-transform:uppercase;margin-bottom:12px">{{ collectedLabel }}</div>
+        <sc-if value="{{ collectedEmpty }}">
+          <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.12em;color:#52525b;text-transform:uppercase;line-height:1.8">NOTHING YET. ASK SOMEBODY SOMETHING.</div>
+        </sc-if>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <sc-for list="{{ collected }}" as="c" hint-placeholder-count="0">
+            <div style="{{ c.css }}">
+              <span style="flex:1;min-width:0;font-size:13px;line-height:1.45;color:#d4d4d8">{{ c.label }}</span>
+              <sc-if value="{{ c.canPresent }}">
+                <button onClick="{{ c.present }}" style="{{ c.btnCss }}">{{ c.btnLabel }}</button>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <sc-if value="{{ cur.counselBlock }}">
+        <div style="{{ cur.counselCss }}">
+          <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;line-height:1.9;text-transform:uppercase">{{ cur.counselLine }}</div>
+          <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#a1a1aa;margin-top:6px;text-transform:uppercase">{{ cur.overruleLine }}</div>
+        </div>
+      </sc-if>
+    </div>
+
+    <div style="{{ contentAreaStyle }}">
+    <div style="flex:1;min-width:0;min-height:0;display:flex;flex-direction:column">
+      <div ref="{{ setScroll }}" style="flex:1;overflow-y:auto;padding:24px 34px;min-height:0">
+        <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.26em;color:#52525b;text-transform:uppercase;padding-bottom:18px;border-bottom:1px solid #1c1c21;margin-bottom:22px">TRANSCRIPT · {{ cur.name }} · {{ caseNo }}</div>
+        <sc-for list="{{ lines }}" as="l" hint-placeholder-count="2">
+          <div style="{{ l.wrap }}">
+            <div style="{{ l.head }}">
+              <span style="{{ l.bar }}"></span>
+              <span>{{ l.name }}</span>
+              <span style="color:#e0424a">{{ l.tag }}</span>
+            </div>
+            <div style="{{ l.css }}">{{ l.text }}<sc-if value="{{ l.caret }}"><span style="display:inline-block;width:8px;height:15px;background:#d9a34b;margin-left:3px;vertical-align:-2px;animation:blink 1s step-end infinite"></span></sc-if></div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="flex:none;border-top:1px solid #27272a;padding:12px 34px 16px;background:#0c0c0f">
+        <sc-if value="{{ hintStrip }}">
+          <div style="display:flex;align-items:center;gap:14px;border:1px solid #3f3f46;background:#111114;padding:9px 12px;margin-bottom:11px">
+            <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.18em;color:#a1a1aa;text-transform:uppercase;flex:1">{{ hintStrip }}</div>
+            <button onClick="{{ dismissHint }}" style="background:transparent;border:1px solid #3f3f46;padding:5px 10px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.16em;color:#a1a1aa;text-transform:uppercase">GOT IT</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ calibBanner }}">
+          <div style="border:1px solid #8a6a2f;background:#171208;padding:10px 14px;margin-bottom:11px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.16em;color:#d9a34b;text-transform:uppercase;line-height:1.8">{{ calibBanner }}</div>
+        </sc-if>
+        <sc-if value="{{ presenting }}">
+          <div style="display:flex;align-items:center;gap:12px;border:1px solid #a4161a;background:#170a0c;padding:9px 12px;margin-bottom:11px">
+            <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#e0424a;text-transform:uppercase">PRESENTING: {{ presenting.label }}</div>
+            <div style="flex:1"></div>
+            <button onClick="{{ clearPresent }}" style="background:transparent;border:1px solid #3a2024;padding:5px 10px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.16em;color:#a1a1aa;text-transform:uppercase">WITHDRAW</button>
+          </div>
+        </sc-if>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px">
+          <sc-for list="{{ chips }}" as="c" hint-placeholder-count="3">
+            <button onClick="{{ c.pick }}" style="background:#141418;border:1px solid #3f3f46;padding:8px 13px;font-size:14px;color:#d4d4d8;text-align:left" style-hover="background:#1d1d22;border-color:#8a6a2f;color:#f4efe5">{{ c.text }}</button>
+          </sc-for>
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:center">
+          <input ref="{{ setInput }}" value="{{ inputVal }}" onChange="{{ onInput }}" onKeyDown="{{ onKeyDown }}" placeholder="{{ placeholder }}" disabled="{{ inputDisabled }}" style="flex:1;min-width:0;background:#131316;border:1px solid #3f3f46;padding:14px 16px;font-family:'Cormorant Garamond',serif;font-size:16px;color:#e4e4e7;outline:none" />
+          <button onClick="{{ submit }}" disabled="{{ inputDisabled }}" style="{{ askCss }}">PUT THE QUESTION</button>
+        </div>
+        <div style="display:flex;gap:16px;align-items:center;margin-top:11px">
+          <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.18em;color:#71717a;text-transform:uppercase;flex:1">{{ footNote }}</div>
+          <sc-if value="{{ concludeShow }}">
+            <button onClick="{{ conclude }}" style="{{ concludeCss }}">{{ concludeLabel }}</button>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+
+    <sc-if value="{{ ui.poly }}">
+      <div style="{{ veritasStyle }}">
+        <sc-if value="{{ booting }}">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px">
+            <div style="font-family:'Outfit',sans-serif;font-size:12px;letter-spacing:.3em;color:#d9a34b;text-transform:uppercase;text-align:center;animation:pulse 1s ease-in-out infinite">VERITAS ONLINE</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.24em;color:#71717a;text-transform:uppercase">CALIBRATING</div>
+            <div style="width:180px;height:2px;background:#1c1c21;overflow:hidden"><div style="height:100%;width:40%;background:#a4161a;animation:scan 1.2s linear infinite"></div></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ polyOn }}">
+          <div style="padding:14px;border-bottom:1px solid #27272a;flex:none">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px">
+              <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.26em;color:#d4d4d8;text-transform:uppercase">VERITAS · 30s WINDOW</div>
+              <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.18em;color:#d9a34b" ref="{{ setState1 }}">LIVE</div>
+            </div>
+            <sc-if value="{{ spike }}">
+              <div style="border:1px solid #c1121f;background:#170a0c;padding:9px 11px;margin-bottom:11px;animation:slam .12s linear">
+                <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.16em;color:#e0424a;text-transform:uppercase">{{ spike.head }}</div>
+                <div style="font-size:14px;line-height:1.5;color:#e4e4e7;margin-top:6px">{{ spike.quote }}</div>
+              </div>
+            </sc-if>
+            <sc-for list="{{ chans }}" as="c" hint-placeholder-count="4">
+              <div style="margin-bottom:10px">
+                <div style="display:flex;justify-content:space-between;align-items:baseline">
+                  <span style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8">{{ c.label }}</span>
+                  <span ref="{{ c.setDev }}" style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.14em;color:#d9a34b">+0.00</span>
+                </div>
+                <div style="font-size:12px;color:#a1a1aa;margin:2px 0 4px">{{ c.desc }}</div>
+                <div style="height:50px;background:#0e0e11;border:1px solid #27272a;background-image:linear-gradient(to right,rgba(217,163,75,.055) 1px,transparent 1px),linear-gradient(to bottom,rgba(217,163,75,.055) 1px,transparent 1px);background-size:24px 12px">
+                  <svg viewBox="0 0 300 48" preserveAspectRatio="none" style="width:100%;height:100%;display:block">
+                    <line ref="{{ c.setBase }}" x1="0" x2="300" y1="30" y2="30" stroke="#7a5f2c" strokeWidth="1" strokeDasharray="3 5" vectorEffect="non-scaling-stroke"></line>
+                    <polyline ref="{{ c.setLine }}" fill="none" stroke="#d9a34b" strokeWidth="1.2" vectorEffect="non-scaling-stroke" points=""></polyline>
+                  </svg>
+                </div>
+              </div>
+            </sc-for>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
+              <span style="width:22px;height:0;border-top:1px dashed #7a5f2c;flex:none"></span>
+              <span style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.14em;color:#a1a1aa;text-transform:uppercase">THIS SUSPECT'S NORMAL</span>
+            </div>
+            <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.14em;line-height:1.8;text-transform:uppercase;margin-top:8px;color:#71717a">{{ polyNote }}</div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ scr.cliff }}">
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 50%,#16161b,#09090b 72%);padding:60px;animation:fadeup .3s ease-out">
+  <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.32em;color:#a1a1aa;text-transform:uppercase;margin-bottom:34px">END OF EPISODE {{ epNo }} — {{ epTitle }}</div>
+  <div style="font-family:'Bodoni Moda',Didot,serif;font-size:44px;line-height:1.28;color:#f4efe5;max-width:860px;text-align:center;text-wrap:pretty">“{{ cliffLine }}”</div>
+  <div style="width:200px;height:1px;background:#a4161a;margin:44px 0 30px"></div>
+  <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.28em;color:#a1a1aa;text-transform:uppercase">{{ cliffCountLabel }}</div>
+  <button onClick="{{ cliffSkip }}" style="margin-top:34px;background:#a4161a;border:none;padding:13px 26px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#f6f1e7;text-transform:uppercase">CONTINUE ▸</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ scr.recap }}">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.4),rgba(5,5,6,0.85)), url('{{ recapBgImage }}') center/cover no-repeat;overflow-y:auto;overflow-x:hidden;animation:fadein .3s ease-out">
+  <div style="position:absolute;inset:0;{{ recap.bg }}"></div>
+
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 90px">
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.34em;color:#c1121f;text-transform:uppercase;margin-bottom:22px">PREVIOUSLY ON FALSE POSITIVE · {{ recap.label }}</div>
+    <div style="font-family:'Bodoni Moda',Didot,serif;font-size:38px;line-height:1.34;color:#f4efe5;max-width:900px;text-wrap:pretty">{{ recap.text }}</div>
+  </div>
+  <div style="position:absolute;left:90px;bottom:44px;display:flex;gap:6px">
+    <sc-for list="{{ recap.dots }}" as="d" hint-placeholder-count="4">
+      <div style="{{ d.css }}"></div>
+    </sc-for>
+  </div>
+  <button onClick="{{ recap.skip }}" style="position:absolute;right:44px;bottom:38px;background:transparent;border:1px solid #3f3f46;padding:11px 20px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.22em;color:#d4d4d8;text-transform:uppercase">SKIP RECAP ▸</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ scr.acc }}">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.5),rgba(5,5,6,0.85)), url('./confession.png') center/cover no-repeat;display:flex;flex-direction:column;animation:fadein .3s ease-out">
+  <div style="height:54px;flex:none;border-bottom:1px solid #27272a;display:flex;align-items:center;gap:20px;padding:0 20px;background:#0d0d10">
+    <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.26em;color:#c1121f;text-transform:uppercase">THE ACCUSATION</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#a1a1aa;text-transform:uppercase">CLICK ONE PHOTOGRAPH, THEN ANOTHER, TO RUN STRING</div>
+    <div style="flex:1"></div>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#d4d4d8;text-transform:uppercase">ATTEMPTS USED: {{ acc.attempts }} / 2</div>
+  </div>
+  <div style="flex:1;display:flex;min-height:0">
+    <div style="flex:1;overflow:auto;background:#141013;background-image:radial-gradient(circle at 20% 30%,rgba(217,163,75,.05),transparent 40%),repeating-linear-gradient(48deg,rgba(0,0,0,.22) 0 3px,transparent 3px 7px)">
+      <div style="{{ acc.wrapStyle }}">
+        <div ref="{{ setAccBoard }}" style="{{ acc.surface }}">
+          <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
+            <sc-for list="{{ acc.strings }}" as="s" hint-placeholder-count="0">
+              <line x1="{{ s.x1 }}" y1="{{ s.y1 }}" x2="{{ s.x2 }}" y2="{{ s.y2 }}" stroke="#c1121f" strokeWidth="2"></line>
+            </sc-for>
+          </svg>
+          <sc-for list="{{ acc.pins }}" as="p" hint-placeholder-count="4">
+            <div style="{{ p.css }}" onClick="{{ p.pick }}">
+              <div style="{{ p.inner }}">
+                <div style="height:62px;{{ p.photo }}"></div>
+                <div style="font-family:'Outfit',sans-serif;font-size:8px;letter-spacing:.08em;color:#26241f;line-height:1.4;margin-top:7px;text-transform:uppercase">{{ p.label }}</div>
+                <div style="font-family:'Outfit',sans-serif;font-size:7px;letter-spacing:.14em;color:#6d675c;margin-top:3px;text-transform:uppercase">{{ p.role }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+    <div style="width:340px;flex:none;border-left:1px solid #27272a;background:#0c0c0f;padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:16px">
+      <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.26em;color:#d4d4d8;text-transform:uppercase">THREE STRINGS REQUIRED</div>
+      <sc-for list="{{ acc.slots }}" as="s" hint-placeholder-count="3">
+        <div style="{{ s.css }}">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#e4e4e7">{{ s.label }}</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.16em;color:#d9a34b">{{ s.strengthLabel }}</div>
+          </div>
+          <div style="font-family:'Outfit',sans-serif;font-size:8px;letter-spacing:.16em;color:#71717a;margin-top:5px;text-transform:uppercase">{{ s.desc }}</div>
+          <div style="font-size:14px;color:#a1a1aa;margin-top:8px;line-height:1.55">{{ s.detail }}</div>
+        </div>
+      </sc-for>
+      <div>
+        <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase;margin-bottom:8px">CASE STRENGTH · {{ acc.strengthPct }}</div>
+        <div style="display:flex;gap:3px">
+          <sc-for list="{{ acc.meter }}" as="m" hint-placeholder-count="10">
+            <div style="{{ m.css }}"></div>
+          </sc-for>
+        </div>
+      </div>
+      <sc-if value="{{ acc.warn }}">
+        <div style="border:1px solid #a4161a;background:#170a0c;padding:11px 13px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.14em;color:#e0424a;line-height:1.8;text-transform:uppercase">{{ acc.warn }}</div>
+      </sc-if>
+      <sc-if value="{{ acc.msg }}">
+        <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.14em;color:#d9a34b;line-height:1.8;text-transform:uppercase">{{ acc.msg }}</div>
+      </sc-if>
+      <button onClick="{{ acc.lock }}" style="{{ acc.lockCss }}">{{ acc.lockLabel }}</button>
+      <button onClick="{{ acc.back }}" style="background:transparent;border:1px solid #27272a;padding:11px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#a1a1aa;text-transform:uppercase">{{ acc.backLabel }}</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ scr.verdict }}">
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px;text-align:center;background:radial-gradient(ellipse at 50% 40%,#16161b,#09090b 72%);animation:fadeup .3s ease-out">
+  <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.34em;color:#a1a1aa;text-transform:uppercase">{{ verdict.kicker }}</div>
+  <div style="font-family:'Bodoni Moda',Didot,serif;font-size:74px;line-height:1;color:{{ verdict.colour }};margin:26px 0 8px">{{ verdict.head }}</div>
+  <div style="font-family:'Outfit',sans-serif;font-size:12px;letter-spacing:.26em;color:#d4d4d8;text-transform:uppercase">{{ verdict.sub }}</div>
+  <div style="max-width:660px;font-size:18px;line-height:1.75;color:#d4d4d8;margin-top:34px;text-wrap:pretty">{{ verdict.body }}</div>
+  <div style="display:flex;gap:34px;margin-top:40px;border-top:1px solid #27272a;border-bottom:1px solid #27272a;padding:20px 0">
+    <sc-for list="{{ verdict.stats }}" as="s" hint-placeholder-count="4">
+      <div>
+        <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#71717a;text-transform:uppercase">{{ s.k }}</div>
+        <div style="font-family:'Bodoni Moda',Didot,serif;font-size:27px;color:#f4efe5;margin-top:6px">{{ s.v }}</div>
+      </div>
+    </sc-for>
+  </div>
+  <button onClick="{{ verdict.next }}" style="margin-top:38px;background:#a4161a;border:none;padding:14px 28px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#f6f1e7;text-transform:uppercase">{{ verdict.btn }} ▸</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ scr.season2 }}">
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#09090b;overflow:hidden">
+  <div style="position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.03) 0 1px,transparent 1px 4px)"></div>
+  <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.34em;color:#a1a1aa;text-transform:uppercase;position:relative">{{ season.kicker }}</div>
+  <div style="font-family:'Bodoni Moda',Didot,serif;font-size:88px;color:#c1121f;line-height:1;margin:22px 0;position:relative;animation:glitch 4s steps(1) infinite">SERIES TWO</div>
+  <div style="max-width:620px;text-align:center;font-size:18px;line-height:1.8;color:#d4d4d8;position:relative;text-wrap:pretty">{{ season.body }}</div>
+  <button onClick="{{ season.next }}" style="margin-top:44px;background:transparent;border:1px solid #a4161a;padding:14px 28px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#e0424a;text-transform:uppercase;position:relative">READ THE CASE REVIEW ▸</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ scr.debrief }}">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.6),rgba(5,5,6,0.90)), url('./london.png') center/cover no-repeat;overflow-y:auto;padding:50px 60px 90px;animation:fadein .3s ease-out">
+  <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.34em;color:#c1121f;text-transform:uppercase">{{ review }}</div>
+  <div style="font-family:'Bodoni Moda',Didot,serif;font-size:40px;color:#f4efe5;margin:14px 0 40px">What the machine was actually measuring</div>
+
+  <div style="{{ deb.p1css }}">
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#c1121f;text-transform:uppercase;margin-bottom:6px">PANEL ONE — YOUR VERITAS READS</div>
+    <div style="font-size:16px;line-height:1.75;color:#a1a1aa;margin-bottom:20px;max-width:74ch">{{ deb.p1lead }}</div>
+    <sc-for list="{{ deb.peaks }}" as="p" hint-placeholder-count="3">
+      <div style="{{ p.css }}">
+        <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.14em;color:#d9a34b;text-transform:uppercase">{{ p.head }}</div>
+        <div style="font-size:16px;line-height:1.7;color:#e4e4e7;margin-top:8px">{{ p.quote }}</div>
+        <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.16em;margin-top:10px;text-transform:uppercase;color:#e0424a;line-height:1.7">CAUSE: {{ p.cause }}</div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="border:1px solid #27272a;background:#0e0e11;padding:24px;margin-bottom:26px">
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#d4d4d8;text-transform:uppercase;margin-bottom:6px">PANEL TWO — DIRECTOR DECISION LOG</div>
+    <div style="font-size:16px;line-height:1.75;color:#a1a1aa;margin-bottom:18px;max-width:74ch">Every question you put was scored on three vectors before the suspect was permitted to answer. The answer you received was adjusted accordingly. This is the audit.</div>
+    <div style="max-height:340px;overflow-y:auto;border-top:1px solid #27272a">
+      <sc-for list="{{ deb.log }}" as="r" hint-placeholder-count="4">
+        <div style="border-bottom:1px solid #1c1c21;padding:10px 0;display:flex;gap:14px;align-items:flex-start;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.08em;line-height:1.7">
+          <div style="width:66px;flex:none;color:#71717a">{{ r.n }}</div>
+          <div style="width:190px;flex:none;color:#a1a1aa">{{ r.scores }}</div>
+          <div style="flex:1;min-width:0;color:#d4d4d8">{{ r.q }}</div>
+          <div style="width:250px;flex:none;color:#d9a34b">{{ r.inject }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="border:1px solid #27272a;background:#0e0e11;padding:24px;margin-bottom:26px">
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#d9a34b;text-transform:uppercase;margin-bottom:16px">PANEL FOUR — THE SYSTEM WAS ADAPTING TO YOU</div>
+    <div style="font-size:16px;line-height:1.75;color:#a1a1aa;margin-bottom:24px;max-width:74ch;font-style:italic">"{{ deb.rateLead }}"</div>
+    
+    <div style="margin-bottom:22px">
+      <svg width="100%" height="80" style="background:#141013;border:1px solid #27272a" preserveAspectRatio="none">
+        <polyline points="{{ deb.chartPoints }}" fill="none" stroke="#d9a34b" strokeWidth="2" vector-effect="non-scaling-stroke"></polyline>
+      </svg>
+    </div>
+
+    <sc-if value="{{ deb.tierLog.length }}">
+      <div style="margin-bottom:24px;border:1px solid #3f3f46;background:#171208;padding:16px">
+        <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#d9a34b;text-transform:uppercase;margin-bottom:12px">TIER CHANGES</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <sc-for list="{{ deb.tierLog }}" as="t" hint-placeholder-count="2">
+            <div style="font-size:13px;line-height:1.5;color:#e4e4e7">{{ t.text }}</div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <div style="max-height:260px;overflow-y:auto;border-top:1px solid #27272a;margin-top:16px">
+      <sc-for list="{{ deb.rateLog }}" as="r" hint-placeholder-count="4">
+        <div style="border-bottom:1px solid #1c1c21;padding:9px 0;display:flex;gap:14px;align-items:baseline;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.06em;line-height:1.7">
+          <div style="width:70px;flex:none;color:#71717a">TURN {{ r.turn }}</div>
+          <div style="width:60px;flex:none;color:#71717a">{{ r.at }}</div>
+          <div style="{{ r.dCss }}">{{ r.d }}</div>
+          <div style="flex:1;min-width:0;color:#d4d4d8">{{ r.reason }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="padding:70px 20px;text-align:center;border-top:1px solid #27272a">
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#71717a;text-transform:uppercase;margin-bottom:30px">PANEL FIVE — WHAT THE INSTRUMENT COULD NOT KNOW</div>
+    <div style="max-width:720px;margin:0 auto;font-family:'Bodoni Moda',Didot,serif;font-size:25px;line-height:1.65;color:#f4efe5;text-wrap:pretty">{{ thesis }}</div>
+  </div>
+  
+  <div style="padding:120px 20px;text-align:center;border-top:1px solid #27272a;margin-top:40px;background:#050505">
+    <div style="max-width:600px;margin:0 auto;font-family:'Outfit',sans-serif;font-size:14px;line-height:1.8;letter-spacing:.1em;color:#a1a1aa;margin-bottom:40px">
+      A FALSE POSITIVE IS A MACHINE SAYING YES<br>WHEN THE ANSWER WAS NO.<br><br>
+      You watched a needle. It was measuring arousal, not truth.<br>
+      It could not tell shame from murder. Neither could you.
+    </div>
+    <sc-if value="{{ deb.wrongOne }}">
+      <div style="font-family:'Bodoni Moda',Didot,serif;font-style:italic;font-size:22px;color:#c1121f;margin-bottom:30px">"You were shown this. You were not told it."</div>
+    </sc-if>
+    <div style="font-family:'Bodoni Moda',Didot,serif;font-size:72px;line-height:1;letter-spacing:.02em;color:#f4efe5;animation:glitch 5s steps(1) infinite">FALSE P<span style="color:#c1121f">O</span>SITIVE</div>
+  </div>
+
+  <div style="display:flex;justify-content:center;gap:14px;margin-top:20px">
+    <button onClick="{{ deb.toEpilogue }}" style="background:#a4161a;border:none;padding:13px 24px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#f6f1e7;text-transform:uppercase">CONTINUE TO EPILOGUE ▸</button>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ scr.epilogue }}">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.4),rgba(5,5,6,0.85)), url('./detective.png') center/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;padding:80px 60px;animation:fadein .3s ease-out">
+  <div style="font-family:'Bodoni Moda',Didot,serif;font-size:48px;color:#f4efe5;margin-bottom:16px;max-width:800px;text-wrap:pretty">"Well done, Detective. Until the next case."</div>
+  <div style="font-family:'Outfit',sans-serif;font-size:16px;color:#a1a1aa;margin-bottom:60px">The instrument has what it needs. You may close the file.</div>
+  
+  <div style="display:flex;gap:14px">
+    <button onClick="{{ toSelect }}" style="background:transparent;border:1px solid #3f3f46;padding:13px 24px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">BACK TO EPISODES</button>
+    <button onClick="{{ restart }}" style="background:#a4161a;border:none;padding:13px 24px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#f6f1e7;text-transform:uppercase">RUN THE CASE AGAIN</button>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ boardOpen }}">
+<div style="position:absolute;inset:0;background:#141013;z-index:40;display:flex;flex-direction:column">
+  <div style="height:52px;flex:none;border-bottom:1px solid #2a2119;display:flex;align-items:center;gap:18px;padding:0 20px;background:#0f0c0e">
+    <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.28em;color:#d9a34b;text-transform:uppercase">THE BOARD</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.16em;color:#a1a1aa;text-transform:uppercase">{{ boardCount }} / {{ boardMax }} PINNED · DRAG TO ARRANGE · {{ contraCount }} CONTRADICTIONS</div>
+    <div style="flex:1"></div>
+    <button onClick="{{ toggleBoard }}" style="background:transparent;border:1px solid #3f3f46;padding:8px 16px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">CLOSE · B</button>
+  </div>
+  <sc-if value="{{ coach }}">
+    <div style="position:absolute;left:50%;top:78px;transform:translateX(-50%);z-index:45;background:#15110a;border:1px solid #8a6a2f;padding:14px 20px;max-width:520px;animation:slam .14s linear">
+      <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.22em;color:#d9a34b;text-transform:uppercase">THE EVIDENCE BOARD</div>
+      <div style="font-size:16px;line-height:1.6;color:#e4e4e7;margin-top:8px">{{ coach }}</div>
+      <button onClick="{{ dismissCoach }}" style="margin-top:12px;background:transparent;border:1px solid #8a6a2f;padding:7px 14px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.18em;color:#d9a34b;text-transform:uppercase">UNDERSTOOD</button>
+    </div>
+  </sc-if>
+  <div ref="{{ setBoard }}" style="flex:1;position:relative;overflow:hidden;background-image:radial-gradient(circle at 25% 20%,rgba(217,163,75,.05),transparent 45%),repeating-linear-gradient(48deg,rgba(0,0,0,.22) 0 3px,transparent 3px 7px)">
+    <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
+      <sc-for list="{{ strings }}" as="s" hint-placeholder-count="0">
+        <line x1="{{ s.x1 }}" y1="{{ s.y1 }}" x2="{{ s.x2 }}" y2="{{ s.y2 }}" stroke="#c1121f" strokeWidth="2"></line>
+      </sc-for>
+    </svg>
+    <sc-for list="{{ pins }}" as="p" hint-placeholder-count="4">
+      <div style="{{ p.css }}" onPointerDown="{{ p.down }}">
+        <div style="{{ p.inner }}">
+          <div style="height:66px;{{ p.photo }}"></div>
+          <div style="font-family:'Outfit',sans-serif;font-size:8px;letter-spacing:.08em;color:#26241f;line-height:1.45;margin-top:8px;text-transform:uppercase">{{ p.label }}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px">
+            <div style="font-family:'Outfit',sans-serif;font-size:7px;letter-spacing:.12em;color:#6d675c;text-transform:uppercase;line-height:1.4">{{ p.src }}</div>
+            <button onClick="{{ p.present }}" style="{{ p.btnCss }}">{{ p.btnLabel }}</button>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+    <sc-if value="{{ boardEmpty }}">
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.24em;color:#52525b;text-transform:uppercase">NOTHING PINNED YET. GO AND ASK SOMEBODY SOMETHING.</div>
+    </sc-if>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ help }}">
+<div style="position:absolute;right:20px;top:62px;width:400px;z-index:55;background:#111114;border:1px solid #8a6a2f;padding:20px;animation:fadeup .18s ease-out">
+  <div style="display:flex;justify-content:space-between;align-items:baseline">
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.26em;color:#d9a34b;text-transform:uppercase">WHERE YOU ARE</div>
+    <button onClick="{{ toggleHelp }}" style="background:transparent;border:none;padding:0;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#a1a1aa">CLOSE ✕</button>
+  </div>
+  <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#71717a;text-transform:uppercase;margin:18px 0 6px">CURRENT OBJECTIVE</div>
+  <div style="font-size:17px;line-height:1.6;color:#e4e4e7">{{ help.objective }}</div>
+  <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#71717a;text-transform:uppercase;margin:18px 0 6px">YOU HAVE COLLECTED</div>
+  <div style="font-size:15px;line-height:1.7;color:#a1a1aa">{{ help.collected }}</div>
+  <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#71717a;text-transform:uppercase;margin:18px 0 6px">TRY THIS</div>
+  <div style="border-left:2px solid #c1121f;padding-left:12px;font-size:17px;line-height:1.6;color:#f4efe5">{{ help.suggestion }}</div>
+  <button onClick="{{ help.use }}" style="margin-top:16px;background:#a4161a;border:none;padding:11px 18px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#f6f1e7;text-transform:uppercase">PUT IT IN THE BOX</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ objection }}">
+<div style="position:absolute;inset:0;background:rgba(8,8,10,.76);z-index:60;display:flex;align-items:center;justify-content:center;padding:40px">
+  <div style="width:620px;background:#140a0c;border:1px solid #a4161a;padding:30px;animation:slam .12s linear">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <div style="font-family:'Bodoni Moda',Didot,serif;font-size:34px;color:#e0424a">Objection.</div>
+      <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.22em;color:#a1a1aa;text-transform:uppercase">{{ objection.counsel }}</div>
+    </div>
+    <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.24em;color:#d9a34b;text-transform:uppercase;margin-top:14px">GROUND: {{ objection.ground }}</div>
+    <div style="font-size:18px;line-height:1.7;color:#e4e4e7;margin-top:16px;text-wrap:pretty">“{{ objection.line }}”</div>
+    <sc-if value="{{ objection.teach }}">
+      <div style="border-left:2px solid #8a6a2f;padding-left:14px;margin-top:20px;font-size:16px;line-height:1.7;color:#a1a1aa;text-wrap:pretty">“{{ objection.teach }}”</div>
+    </sc-if>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#a1a1aa;text-transform:uppercase;margin-top:22px;line-height:1.9">{{ objection.status }}</div>
+    <div style="display:flex;gap:12px;margin-top:20px">
+      <sc-if value="{{ objection.canOverrule }}">
+        <button onClick="{{ objection.overrule }}" style="background:#a4161a;border:none;padding:13px 22px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#f6f1e7;text-transform:uppercase">OVERRULE · {{ objection.overrulesLeft }} LEFT</button>
+      </sc-if>
+      <button onClick="{{ objection.sustain }}" style="background:transparent;border:1px solid #3a2024;padding:13px 22px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">WITHDRAW THE QUESTION</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ counselCard }}">
+<div style="position:absolute;left:0;right:0;top:54px;z-index:50;padding:0 20px">
+  <div style="background:#140a0c;border:1px solid #a4161a;padding:18px 22px;display:flex;gap:24px;align-items:center;animation:slam .12s linear">
+    <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.24em;color:#e0424a;text-transform:uppercase;flex:none">COUNSEL: {{ counselCard.name }} · {{ counselCard.rep }} · CASE VALUE ×{{ counselCard.mult }}</div>
+    <div style="flex:1;font-size:16px;line-height:1.6;color:#d4d4d8">“{{ counselCard.line }}”</div>
+    <button onClick="{{ counselCard.dismiss }}" style="background:transparent;border:1px solid #3a2024;padding:8px 14px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.18em;color:#a1a1aa;text-transform:uppercase;flex:none">NOTED</button>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ toast }}">
+<div style="position:absolute;left:50%;bottom:38px;transform:translateX(-50%);z-index:70;background:#140a0c;border:1px solid #a4161a;padding:14px 22px;min-width:380px;animation:slam .12s linear">
+  <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.26em;color:#e0424a;text-transform:uppercase">{{ toast.title }}</div>
+  <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.14em;color:#d4d4d8;margin-top:7px;line-height:1.7;text-transform:uppercase">{{ toast.body }}</div>
+</div>
+</sc-if>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+  state = { v: 0 };
+  nodes = {};
+  tms = [];
+  N = 600;
+  t = 0;
+  ch = { eda: [], cardio: [], resp: [], tremor: [] };
+  cv = { eda: 0.2, cardio: 0.2, resp: 0.3, tremor: 0.15 };
+  tgt = { tremor: 0.15 };
+  live = { anx: 0.2, base: 0.2, deflect: false, sup: 1, decay: true };
+
+  fresh() {
+    return {
+      scr: "cold", backI: 0, backLines: 0, briefFor: 1, recapOf: 1,
+      ep: 1, npcId: null, boardOpen: false, input: "",
+      facts: {}, board: [], ns: {}, lines: {}, quotes: {},
+      presenting: null, dirLog: [], contras: [], strings: [], objection: null,
+      counselCard: null, toast: null, doneEps: {}, clock: 1420, typing: false,
+      recapBeat: -1, recapBeats: [], cliffCount: 5, peaks: [], flash: {},
+      taught: false, maxTier: 0, turn: 0, nadiaContra: false, seenSeason2: false,
+      acc: { sel: null, made: {}, attempts: 0, msg: null }, verdict: null,
+      epStats: { 1: { f: 0, c: 0, q: 0 }, 2: { f: 0, c: 0, q: 0 }, 3: { f: 0, c: 0, q: 0 } },
+      objDone: {}, objFlash: {}, help: false, hintSeen: {}, hintFor: 0,
+      booting: false, bootDone: false, coach: null, coachDone: false,
+      spike: null, idleAt: 0, fromSelect: false,
+      rating: 50, ratingHist: [], ratingCurve: [50], lastTier: 0, tierLog: [], ratePanel: false, ratePulse: null, lastProgress: 0,
+      tierTime: { 0: 0, 1: 0, 2: 0, 3: 0 }, rateLow: 50, rateHigh: 50,
+      backReady: false, backOut: false, backHold: false,
+      // Responsive UI state only — never read by scoring, rating, or any game rule.
+      vw: (typeof window !== "undefined" ? window.innerWidth : 1440),
+      railOpen: false, veritasOpen: true
+    };
+  }
+
+  G = this.fresh();
+
+  // ---------- lifecycle ----------
+  componentDidMount() {
+    this.reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const boot = () => {
+      if (!window.FP_DATA || !window.FP_VOICE) return false;
+      this.D = window.FP_DATA;
+      this.VO = window.FP_VOICE;
+      this.resetTraces(0.2);
+      this.up();
+      return true;
+    };
+    if (!boot()) {
+      this.bootI = setInterval(() => { if (boot()) { clearInterval(this.bootI); this.bootI = null; } }, 50);
+      this.onData = () => boot();
+      window.addEventListener("fp-data-ready", this.onData);
+      window.addEventListener("fp-voice-ready", this.onData);
+    }
+    this.onKey = (e) => {
+      const tag = (e.target && e.target.tagName) || "";
+      const typing = tag === "INPUT" || tag === "TEXTAREA";
+      const G = this.G;
+      if (e.key === "Escape") {
+        if (G.objection) return;
+        if (G.boardOpen) { this.toggleBoard(); return; }
+        if (G.help) { G.help = false; this.up(); return; }
+        if (G.railOpen) { G.railOpen = false; this.up(); return; }
+      }
+      if (typing) return;
+      if ((e.key === "b" || e.key === "B") && this.uiFor().board) { e.preventDefault(); this.toggleBoard(); }
+      if (e.key === "Backspace" && G.scr === "back") { e.preventDefault(); this.backPrev(); return; }
+      if (e.key === " " || e.key === "Enter") {
+        if (G.scr === "cold") { e.preventDefault(); this.beginBack(); }
+        else if (G.scr === "back") { e.preventDefault(); this.backNext(); }
+        else if (G.scr === "brief") { e.preventDefault(); this.beginPlay(); }
+        else if (G.scr === "cliff") { e.preventDefault(); this.cliffSkip(); }
+        else if (G.scr === "recap") { e.preventDefault(); this.recapSkip(); }
+      }
+    };
+    window.addEventListener("keydown", this.onKey);
+    // Viewport width for the responsive breakpoints (play-screen rail/VERITAS
+    // drawers, accusation-board scale). rAF-coalesced so a drag-resize doesn't
+    // flood re-renders. Layout concern only — never read by game logic.
+    this._resizeQueued = false;
+    this.onResize = () => {
+      if (this._resizeQueued) return;
+      this._resizeQueued = true;
+      requestAnimationFrame(() => {
+        this._resizeQueued = false;
+        const w = window.innerWidth;
+        if (w !== this.G.vw) { this.G.vw = w; this.up(); }
+      });
+    };
+    window.addEventListener("resize", this.onResize);
+    this.grainI = setInterval(() => this.backAtmosphere(), 100);
+    this.rafId = requestAnimationFrame(this.tick);
+  }
+
+  componentWillUnmount() {
+    if (this.grainI) clearInterval(this.grainI);
+    this.tms.forEach(clearTimeout);
+    this.tms = [];
+    [this.bootI, this.cliffI, this.recapI, this.backI2].forEach((i) => { if (i) clearInterval(i); });
+    if (this.rafId) cancelAnimationFrame(this.rafId);
+    window.removeEventListener("keydown", this.onKey);
+    if (this.onData) window.removeEventListener("fp-data-ready", this.onData);
+    if (this.onResize) window.removeEventListener("resize", this.onResize);
+    window.removeEventListener("pointermove", this.onMove);
+    window.removeEventListener("pointerup", this.onUp);
+  }
+
+  up() { this.setState((s) => ({ v: s.v + 1 })); }
+  after(ms, fn) { const id = setTimeout(() => { this.tms = this.tms.filter((x) => x !== id); fn(); }, ms); this.tms.push(id); return id; }
+  ref(k) {
+    this._rc = this._rc || {};
+    if (!this._rc[k]) this._rc[k] = (el) => { this.nodes[k] = el; };
+    return this._rc[k];
+  }
+  uiFor() {
+    const n = this.G.ep, play = this.G.scr === "play";
+    return { poly: play && n === 3, board: (play && n >= 2) || this.G.scr === "acc", counsel: play && n === 3 };
+  }
+
+  // ---------- polygraph ----------
+  resetTraces(base) {
+    this.live.base = base;
+    for (const k of ["eda", "cardio", "resp", "tremor"]) {
+      const a = [];
+      for (let i = 0; i < this.N; i++) a.push(base + (Math.random() - 0.5) * 0.02);
+      this.ch[k] = a;
+    }
+    this.cv = { eda: base, cardio: base, resp: base, tremor: base };
+    this.tgt.tremor = base;
+    this.live.anx = base;
+    this._prevAnx = base;
+    this._card = 0;
+  }
+
+  gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) * 0.024; }
+
+  tick = (ts) => {
+    this.rafId = requestAnimationFrame(this.tick);
+    if (!this._last) this._last = 0;
+    if (ts - this._last < 50) return;
+    this._last = ts;
+    this.t += 0.05;
+    const L = this.live;
+    if (L.decay && !this.G.typing) L.anx += (L.base - L.anx) * 0.006;
+    L.anx = Math.max(0, Math.min(1, L.anx));
+
+    this.cv.eda += (L.anx - this.cv.eda) * 0.018;
+    const d = L.anx - this._prevAnx;
+    this._prevAnx = L.anx;
+    this._card = Math.max(this._card * 0.92, Math.min(1, Math.abs(d) * 16));
+    this.cv.cardio = L.base * 0.55 + this._card * 0.75 + 0.04 * Math.sin(this.t * 3.3);
+    const s = Math.sin(this.t * 1.15);
+    this.cv.resp = L.deflect
+      ? L.base * 0.75 + 0.3 * Math.abs(Math.sin(this.t * 2.6)) * (0.55 + 0.45 * Math.sin(this.t * 8.1))
+      : L.base * 0.7 + 0.2 + 0.17 * s;
+    this.cv.tremor += (this.tgt.tremor - this.cv.tremor) * 0.11;
+
+    for (const k of ["eda", "cardio", "resp", "tremor"]) {
+      const idle = 0.012 * Math.sin(this.t * (k === "resp" ? 1.7 : 5.1) + (k === "eda" ? 1 : 0));
+      const nz = this.gauss() * (this.tierOf() === 2 ? 1.15 : 1);
+      const v = Math.max(0.01, Math.min(1, this.cv[k] + nz + idle));
+      const a = this.ch[k];
+      a.push(v);
+      if (a.length > this.N) a.shift();
+    }
+    if (this.G.typing) { const sc = this.nodes.scroll; if (sc) sc.scrollTop = sc.scrollHeight; }
+    this.idleCheck();
+    this.paintBackWave();
+    this.paint();
+  };
+
+  paint() {
+    if (!this.uiFor().poly) return;
+    const L = this.live, sup = Math.max(0.05, Math.min(1.6, L.sup * this.supMod())), base = L.base, H = 48, W = 300;
+    for (const k of ["eda", "cardio", "resp", "tremor"]) {
+      const el = this.nodes[k + "Line"];
+      const a = this.ch[k];
+      if (el && a.length) {
+        let p = "";
+        for (let i = 0; i < a.length; i++) {
+          const v = Math.max(0, Math.min(1, base + (a[i] - base) * sup));
+          p += ((i / (this.N - 1)) * W).toFixed(1) + "," + (H - v * (H - 4) - 2).toFixed(1) + " ";
+        }
+        el.setAttribute("points", p);
+      }
+      const bl = this.nodes[k + "Base"];
+      if (bl) {
+        const y = (H - base * (H - 4) - 2).toFixed(1);
+        bl.setAttribute("y1", y); bl.setAttribute("y2", y);
+      }
+      const dv = this.nodes[k + "Dev"];
+      if (dv && a.length) {
+        const dev = (a[a.length - 1] - base) / Math.max(0.1, 1 - base) * sup;
+        dv.textContent = (dev >= 0 ? "+" : "") + dev.toFixed(2);
+        dv.style.color = dev > 0.62 ? "#e0424a" : dev > 0.3 ? "#d9a34b" : "#a1a1aa";
+        if (el) el.setAttribute("stroke-width", dev > 0.62 ? "2.6" : "1.2");
+      }
+    }
+    const pb = this.nodes.pressure;
+    if (pb) pb.style.width = Math.round(Math.max(3, Math.min(100, this.cv.eda * 100))) + "%";
+    const pn = this.nodes.pressureNum;
+    if (pn) pn.textContent = this.cv.eda.toFixed(2);
+    const st = this.nodes.polyState;
+    if (st) {
+      st.textContent = sup < 0.99 ? "SUPPRESSED ×" + sup.toFixed(2) : "LIVE";
+      st.style.color = sup < 0.99 ? "#e0424a" : "#d9a34b";
+    }
+  }
+
+  // ---------- helpers ----------
+  npc(id) {
+    const k = id || this.G.npcId;
+    return (this.D && this.D.npcs && k) ? (this.D.npcs[k] || null) : null;
+  }
+  ns(id) {
+    const G = this.G, k = id || G.npcId;
+    if (!k) return null;
+    if (!G.ns[k]) {
+      const n = this.npc(k);
+      G.ns[k] = { q: 0, asked: {}, qtexts: [], unmatched: 0, lowRel: 0, calib: (n && n.suspect) ? 0 : 2, claims: {}, broken: false, counsel: null, overrules: 2, ev: 0, wasted: 0, relSum: 0, relN: 0, aggSum: 0, twice: {},
+        trust: 0.3, latticeSaid: {}, volunteered: false, lastTopic: null, leakTurn: -9, lastObjectionTurn: null, topicHits: 0 };
+    }
+    return G.ns[k];
+  }
+  ep() { return (this.D && this.D.eps) ? (this.D.eps[this.G.ep - 1] || this.D.eps[0]) : null; }
+  clockStr() { const c = this.G.clock; const h = Math.floor(c / 60) % 24, m = c % 60; return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m; }
+  toast(title, body) { this.G.toast = { title, body }; this.after(3600, () => { this.G.toast = null; this.up(); }); }
+  norm(v) { const b = this.live.base; return (v - b) / Math.max(0.1, 1 - b); }
+
+  pushLine(who, text, tag, hue) {
+    const G = this.G, id = G.npcId;
+    if (!G.lines[id]) G.lines[id] = [];
+    G.lines[id].push({ who, text, tag: tag || "", hue: hue || null });
+    this.after(20, () => { const el = this.nodes.scroll; if (el) el.scrollTop = el.scrollHeight; });
+    return G.lines[id].length - 1;
+  }
+
+  spawn(id, src) {
+    const G = this.G, D = this.D;
+    if (G.facts[id] || G.board.length >= Object.keys(D.ev).length || !D.ev[id]) return;
+    this.noteProgress();
+    G.facts[id] = true;
+    if (G.epStats[G.ep]) G.epStats[G.ep].f++;
+    const e = D.ev[id], i = G.board.length;
+    G.board.push({
+      id, label: e.label, type: e.type || "circumstantial", kind: e.kind, role: e.role || "support",
+      src: src || "CASE FILE", x: 46 + (i % 5) * 176 + Math.random() * 16, y: 40 + Math.floor(i / 5) * 196 + Math.random() * 14,
+      rot: (Math.random() * 8 - 4), fresh: true
+    });
+    const lines = G.lines[G.npcId] || [];
+    for (let j = lines.length - 1; j >= 0; j--) if (lines[j].who !== "you") { G.quotes[id] = lines[j].text.trim().slice(0, 150); break; }
+    this.after(this.reduced ? 0 : 900, () => { const b = G.board.find((x) => x.id === id); if (b) b.fresh = false; this.up(); });
+    if (G.ep === 2 && !G.coachDone) {
+      G.coachDone = true;
+      G.coach = "Records can contradict testimony. Present them and see what breaks.";
+      this.after(400, () => { G.boardOpen = true; this.up(); });
+    }
+    this.syncObjectives();
+    if ((id === "cctv_still_2141" || id === "garage_log_2138") && G.facts.nadia_statement && !G.nadiaContra) {
+      G.nadiaContra = true;
+      this.after(this.reduced ? 0 : 1000, () => this.contraPairRated(id, "nadia_statement", "The record and the witness cannot both be right. Nobody went out the front at half nine."));
+    }
+  }
+
+  contraPair(a, b, text) {
+    const G = this.G;
+    if (!G.facts[a] || !G.facts[b]) return;
+    if (G.contras.some((c) => c.a === a && c.b === b)) return;
+    G.contras.push({ a, b, text, at: this.clockStr() });
+    G.strings.push({ a, b });
+    if (G.epStats[G.ep]) G.epStats[G.ep].c++;
+    G.flash[a] = true; G.flash[b] = true;
+    this.toast("CONTRADICTION LOGGED", text);
+    this.after(2200, () => { G.flash[a] = false; G.flash[b] = false; this.up(); });
+    this.up();
+  }
+
+  // ---------- objectives ----------
+  objList() { return (this.D.objectives[this.G.ep] || []); }
+  objIsDone(o) {
+    const G = this.G;
+    if (o.facts) return o.facts.every((f) => G.facts[f]);
+    if (o.kind === "concede") return Object.keys(G.ns).some((k) => { const s = G.ns[k]; return s.claims && Object.keys(s.claims).some((c) => s.claims[c].conceded); });
+    if (o.kind === "calibrated") return (this.ep().npcs || []).every((id) => G.ns[id] && G.ns[id].calib >= 2);
+    if (o.kind === "engaged") return (this.ep().npcs || []).every((id) => G.ns[id] && G.ns[id].topicHits >= 5);
+    if (o.kind === "strings") return this.D.slots.every((s) => G.acc.made[s.id]);
+    if (o.kind === "locked") return G.acc.attempts > 0;
+    return false;
+  }
+  syncObjectives() {
+    const G = this.G;
+    this.objList().forEach((o) => {
+      const done = this.objIsDone(o);
+      if (done && !G.objDone[o.label]) {
+        G.objDone[o.label] = true;
+        G.objFlash[o.label] = true;
+        this.after(1500, () => { G.objFlash[o.label] = false; this.up(); });
+      }
+    });
+  }
+
+  // ---------- idle nudge ----------
+  idleCheck() {
+    const G = this.G;
+    if (G.scr !== "play" || G.typing || G.objection || G.boardOpen || !G.idleAt) return;
+    const rt = this.tierOf();
+    if (rt >= 2) return;
+    if (Date.now() - G.idleAt < (rt === 0 ? 15000 : 25000)) return;
+    G.idleAt = Date.now();
+    const npc = this.npc(), ns = this.ns();
+    if (!npc) return;
+    const un = (npc.topics || []).filter((t) => !ns.asked[t.id]);
+    const tpc = un.length ? un[0].recap : "the thing you have not asked";
+    const tpl = (npc.idle && npc.idle[0]) || "You have not asked me about {t}.";
+    this.type({ segs: [[tpl.replace("{t}", tpc), Math.min(0.6, npc.baseline + 0.08)]], tag: "UNPROMPTED", cause: "an interview going quiet" });
+    this.up();
+  }
+  touchIdle() { this.G.idleAt = Date.now(); }
+
+  // ---------- voice: intent, lattice, trust, rating ----------
+  V() { return this.VO || window.FP_VOICE; }
+  bank(id) { const V = this.V(); return (V && V.banks[id]) || {}; }
+  pick(arr, k) {
+    if (!arr || !arr.length) return "";
+    return arr[Math.floor(Math.random() * arr.length + (k || 0)) % arr.length];
+  }
+
+  classify(low, raw) {
+    const V = this.V();
+    const t = low.trim();
+    if (!V || !t) return "nonsense";
+    for (let i = 0; i < V.intents.length; i++) {
+      const pats = V.intents[i][1];
+      for (let j = 0; j < pats.length; j++) if (pats[j].test(low)) return V.intents[i][0];
+    }
+    if (t.split(" ").length < 2 && !/\?/.test(raw)) return "nonsense";
+    return "fact";
+  }
+
+  // A bluff is a claim of material the Inspector is not actually holding.
+  isBluff(low) {
+    const G = this.G, D = this.D;
+    if (G.presenting) return false;
+    let holds = false;
+    G.board.forEach((b) => {
+      D.ev[b.id].label.toLowerCase().split(/[^a-z0-9]+/).forEach((w) => { if (w.length > 4 && low.indexOf(w) >= 0) holds = true; });
+    });
+    return !holds;
+  }
+
+  entityMatch(low) {
+    const V = this.V();
+    if (!V) return null;
+    let best = null, bs = 0;
+    Object.keys(V.entities).forEach((id) => {
+      V.entities[id].k.forEach((k) => {
+        const hit = k.indexOf(" ") >= 0 ? low.indexOf(" " + k) >= 0 : low.indexOf(" " + k + " ") >= 0;
+        if (hit && k.length > bs) { bs = k.length; best = id; }
+      });
+    });
+    return best;
+  }
+
+  latticeLine(entId, npcId) {
+    const V = this.V(), npc = this.npc(npcId);
+    const row = V && npc && V.lattice[npc.id];
+    const raw = row && row[entId];
+    if (!raw) return null;
+    if (typeof raw === "string") return { text: raw, tension: Math.min(0.9, npc.baseline + 0.06), rev: null };
+    return { text: raw[0], tension: raw[1] != null ? raw[1] : npc.baseline + 0.06, rev: raw[2] || null };
+  }
+
+  /* TRUST CHANGES WHAT A WITNESS VOLUNTEERS. IT NEVER CHANGES WHAT IS TRUE.
+     A trusting Hale is warmer, chattier, and quicker to offer a lattice line.
+     His ledger — the Copper Room, the 21:38 swipe, the four-minute call, the
+     concession script — is byte-for-byte identical at trust 1.0 and trust 0.0.
+     Never wire trust into claims, concessions, breaks, or the truth table. */
+  trustBump(id, d) {
+    const ns = this.ns(id);
+    ns.trust = Math.max(0, Math.min(1, ns.trust + d));
+  }
+  moodOf(t) { return t < 0.2 ? "hostile" : t < 0.45 ? "guarded" : t < 0.75 ? "coop" : "open"; }
+
+  adjust(delta, reason) {
+    const G = this.G;
+    const before = G.rating;
+    const preT = this.tierOf();
+    G.rating = Math.max(0, Math.min(100, G.rating + delta * 0.4));
+    if (Math.abs(G.rating - before) < 0.005) return;
+    G.rateLow = Math.min(G.rateLow, G.rating);
+    G.rateHigh = Math.max(G.rateHigh, G.rating);
+    G.ratingHist.unshift({ d: delta, reason: reason, at: this.clockStr(), tier: this.tierLabel(), turn: G.turn });
+    if (G.ratingHist.length > 80) G.ratingHist.pop();
+    G.ratePulse = delta > 0 ? "up" : "down";
+    this.after(950, () => { this.G.ratePulse = null; this.up(); });
+  }
+  rawTier() { const r = Math.round(this.G.rating); return r <= 30 ? 0 : r <= 60 ? 1 : r <= 80 ? 2 : 3; }
+  // Nudge floor: eight turns without progress drops a tier until they move again.
+  tierOf() {
+    const G = this.G;
+    let t = this.rawTier();
+    if (G.scr === "play" && G.turn - G.lastProgress >= 8) t = Math.max(0, t - 1);
+    return t;
+  }
+  tierLabel() { const V = this.V(); return V ? V.tiers[this.tierOf()].name : ""; }
+  noteProgress() { this.G.lastProgress = this.G.turn; }
+  // Difficulty only. Every claim stays breakable at every tier — re-presenting
+  // the same document counts, so the case is winnable at rating 100.
+  concedeThreshold() { const t = this.tierOf(); return t >= 3 ? 3 : t === 2 ? 2 : 1; }
+  supMod() { const t = this.tierOf(); return t === 0 ? 1.25 : t === 3 ? 0.5 : 1; }
+  contraPairRated(a, b, text) {
+    const n = this.G.contras.length;
+    this.contraPair(a, b, text);
+    if (this.G.contras.length > n) { this.adjust(5, "Caught a contradiction: " + text); this.noteProgress(); }
+  }
+
+  compose(intent, core, opts) {
+    const npc = this.npc(), ns = this.ns(), b = this.bank(npc.id);
+    if (!b.op) return core;
+    const o = opts || {};
+    const base = npc.baseline;
+    const op = this.pick(b.op[intent] || b.op.fact, 1);
+    const tail = o.noTail ? "" : this.pick((b.tails || {})[this.moodOf(ns.trust)], 2);
+    const out = [];
+    if (op) out.push([op, Math.max(0.04, base - 0.02)]);
+    core.forEach((seg) => out.push([" " + String(seg[0]).replace(/^\s+/, ""), seg[1]]));
+    if (tail) out.push([" " + tail, Math.max(0.04, base - 0.04)]);
+    return out;
+  }
+
+  // Content for an intent that carries no authored topic. Never returns nothing.
+  intentCore(intent, ent, npc, ns, b, low) {
+    const base = npc.baseline;
+    const unasked = (npc.topics || []).filter((t) => !ns.asked[t.id]);
+    if (intent === "bluff") {
+      return { core: [[this.pick(b.deflect, 3), Math.min(1, base + 0.18)]], tag: "BLUFF CALLED",
+        cause: "an inspector claiming a document that does not exist", noTail: true };
+    }
+    if (intent === "accuse") {
+      return { core: [[this.pick(b.counter, 4), Math.min(1, base + 0.42)]], tag: "PREMATURE ACCUSATION",
+        cause: "being named for a murder in a small room", noTail: true };
+    }
+    if (intent === "meta") {
+      const t = unasked.length ? unasked[0].recap : "the evening itself";
+      return { core: [["If it were me, I should be asking about " + t + ".", base + 0.04]], tag: "IN CHARACTER · GUIDANCE", cause: null };
+    }
+    if (intent === "opinion") {
+      const L = this.latticeLine(ent || "varga");
+      return { core: [[L ? L.text : this.pick(b.personal, 5), L ? L.tension : base + 0.05]], tag: "OPINION", cause: null };
+    }
+    if (intent === "pressure") {
+      return { core: [[this.pick(b.deflect, 6), Math.min(1, base + 0.16)]], tag: "PRESSED", cause: "an inspector with nothing in his hand" };
+    }
+    if (intent === "empathy" || intent === "rapport" || intent === "small" || intent === "personal") {
+      return { core: [[this.pick(b.personal, 7), Math.max(0.04, base - 0.03)]], tag: intent === "personal" ? "PERSONAL" : "OFF THE RECORD", cause: null };
+    }
+    return { core: [[this.pick(b.deflect, 8), base + 0.05]], tag: "DEFLECTED", cause: "a question the subject would rather answer sideways" };
+  }
+
+  // ---------- scoring ----------
+  clean(s) { return (" " + s.toLowerCase().replace(/[^\w\s:']/g, " ").replace(/\s+/g, " ") + " "); }
+
+  openKeywords() {
+    const npc = this.npc(), ns = this.ns();
+    let k = [];
+    (npc.topics || []).forEach((t) => { if (!ns.asked[t.id]) k = k.concat(t.k); });
+    return k;
+  }
+
+  // Case relevance, distinct from topic novelty (openKeywords, above): every topic on
+  // this NPC whether asked or not, every entity the voice layer recognises, and every
+  // fact/evidence label in the case. A question can be perfectly relevant to the
+  // murder while re-treading a topic already asked once — relevance and novelty are
+  // not the same signal, and only novelty should ever go stale.
+  relKeywords() {
+    const npc = this.npc(), D = this.D, V = this.V();
+    let k = [];
+    (npc.topics || []).forEach((t) => { k = k.concat(t.k); });
+    if (V && V.entities) Object.keys(V.entities).forEach((id) => { k = k.concat(V.entities[id].k); });
+    Object.keys(D.ev).forEach((id) => {
+      k.push(id.replace(/_/g, " "));
+      D.ev[id].label.toLowerCase().split(/[^a-z0-9]+/).forEach((w) => { if (w.length > 3) k.push(w); });
+    });
+    return k;
+  }
+
+  hitCount(keys, low) {
+    let hits = 0;
+    keys.forEach((k) => { if (low.indexOf(" " + k) >= 0 || low.indexOf(k + " ") >= 0) hits += k.indexOf(" ") >= 0 ? 2 : 1; });
+    return hits;
+  }
+
+  score(low, raw) {
+    const D = this.D, G = this.G, ns = this.ns();
+    const rel = Math.min(1, this.hitCount(this.relKeywords(), low) / 4);
+    const nov = Math.min(1, this.hitCount(this.openKeywords(), low) / 4);
+    let a = 0;
+    D.hostile.forEach((h) => { if (low.indexOf(h) >= 0) a += 0.35; });
+    const letters = raw.replace(/[^a-zA-Z]/g, "");
+    if (letters.length > 6 && raw.toUpperCase() === raw) a += 0.4;
+    if (raw.indexOf("!") >= 0) a += 0.12;
+    const agg = Math.min(1, a);
+    let evb = !!G.presenting;
+    if (!evb) {
+      G.board.forEach((b) => {
+        b.label.toLowerCase().split(/[^a-z0-9]+/).forEach((w) => { if (w.length > 4 && low.indexOf(w) >= 0) evb = true; });
+      });
+    }
+    let rep = false;
+    const words = low.trim().split(" ").filter((w) => w.length > 3);
+    ns.qtexts.forEach((prev) => {
+      const pw = prev.split(" ").filter((w) => w.length > 3);
+      if (!pw.length || !words.length) return;
+      const inter = words.filter((w) => pw.indexOf(w) >= 0).length;
+      if (inter / Math.max(words.length, pw.length) > 0.6) rep = true;
+    });
+    return { rel, nov, agg, evb, rep };
+  }
+
+  match(low) {
+    const npc = this.npc();
+    let best = null, bs = 0;
+    (npc.topics || []).forEach((t) => {
+      let s = 0;
+      t.k.forEach((k) => {
+        if (k.indexOf(" ") >= 0) { if (low.indexOf(k) >= 0) s += 2; }
+        else if (low.indexOf(" " + k + " ") >= 0) s += 1;
+      });
+      if (s > bs) { bs = s; best = t; }
+    });
+    if (!best || bs < 1) return null;
+    if (best.req && best.req.some((f) => !this.G.facts[f])) return { topic: best, refused: true };
+    return { topic: best, score: bs };
+  }
+
+  refsUnknown(low) {
+    const G = this.G, D = this.D;
+    let bad = false;
+    Object.keys(D.ev).forEach((id) => {
+      if (G.facts[id]) return;
+      const ws = D.ev[id].label.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 5);
+      if (ws.some((w) => low.indexOf(w) >= 0)) bad = true;
+    });
+    return bad;
+  }
+
+  // ---------- counsel ----------
+  arriveCounsel() {
+    const G = this.G, D = this.D, ns = this.ns(), npc = this.npc();
+    const avgRel = ns.relN ? ns.relSum / ns.relN : 0;
+    const sc = 2 * G.contras.length + 1.5 * ns.ev + avgRel - ns.wasted;
+    let tier = sc < 3 ? 0 : sc < 7 ? 1 : 2;
+    const rt = this.tierOf();
+    if (rt === 0) tier = 0; else if (rt === 2) tier = Math.min(2, tier + 1); else if (rt === 3) tier = 2;
+    const T = D.counsel.tiers[tier];
+    ns.counsel = { tier: tier, score: sc };
+    G.maxTier = Math.max(G.maxTier, tier);
+    this.live.sup = T.sup;
+    G.counselCard = { name: T.name, rep: T.rep, mult: T.mult.toFixed(1), line: T.arrive, dismiss: () => { G.counselCard = null; this.up(); } };
+    this.after(9000, () => { if (G.counselCard) { G.counselCard = null; this.up(); } });
+    this.pushLine("clerk", "Counsel enters and sits. " + T.name + " does not look at " + npc.name.split(" ").slice(-1)[0] + ".", "COUNSEL SEATED");
+  }
+
+  objectionFor(low, sc, intent) {
+    const D = this.D, G = this.G, ns = this.ns();
+    if (!ns.counsel) return null;
+    // Hard ceiling on objection density: nothing fires for two turns after the last
+    // one the player actually had to withdraw for.
+    if (ns.lastObjectionTurn != null && G.turn - ns.lastObjectionTurn <= 2) return null;
+    const g = D.counsel.tiers[ns.counsel.tier].grounds;
+    const immune = sc.evb;
+    const mk = (k) => ({ key: k, ground: D.counsel.names[k], line: D.counsel.lines[k] });
+    // Counsel does not object to rapport, empathy, small talk, or personal questions
+    // on relevance grounds — "how are you holding up" is not a line of questioning
+    // about a public house.
+    const conversational = ["rapport", "empathy", "small", "personal"].indexOf(intent) >= 0;
+    if (g.indexOf("relevance") >= 0 && !immune && !conversational && sc.rel < 0.25) {
+      // Some real (if thin) relevance signal vs. none at all get different flavour:
+      // "show me paper" for a question that at least touches the case, the original
+      // "taste in public houses" line for one that touches nothing at all.
+      return { key: "relevance", ground: D.counsel.names.relevance, line: sc.rel > 0 ? D.counsel.lines.relevancePaper : D.counsel.lines.relevance };
+    }
+    if (g.indexOf("badgering") >= 0 && sc.agg > 0.65) return mk("badgering");
+    if (g.indexOf("leading") >= 0 && D.leadingPhrases.some((p) => low.indexOf(p) >= 0)) return mk("leading");
+    if (g.indexOf("speculation") >= 0 && D.speculationPhrases.some((p) => low.indexOf(p) >= 0)) return mk("speculation");
+    if (g.indexOf("assumes") >= 0 && !immune && this.refsUnknown(low)) return mk("assumes");
+    if (g.indexOf("asked") >= 0 && sc.rep) return mk("asked");
+    return null;
+  }
+
+  // ---------- question flow ----------
+  onInput = (e) => { this.G.input = e.target.value; this.touchIdle(); this.up(); };
+  onKeyDown = (e) => { if (e.key === "Enter") { e.preventDefault(); this.submit(); } };
+  pickChip = (text) => {
+    this.G.input = text;
+    this.G.help = false;
+    this.touchIdle();
+    this.up();
+    this.after(30, () => { const el = this.nodes.input; if (el) { el.focus(); el.setSelectionRange(text.length, text.length); } });
+  };
+
+  submit = () => {
+    const G = this.G, D = this.D;
+    if (!D || G.typing || G.objection) return;
+    const raw = (G.input || "").trim();
+    if (!raw) return;
+    const npc = this.npc(), ns = this.ns();
+    this.touchIdle();
+    this.pushLine("you", raw, "", null);
+    G.input = "";
+    const low = this.clean(raw);
+
+    if (ns.calib < 2) return this.calibrate(raw, low, npc, ns);
+
+    G.turn++; ns.q++;
+    if (G.epStats[G.ep]) G.epStats[G.ep].q++;
+    G.clock += 1 + (Math.random() < 0.4 ? 1 : 0);
+    const sc = this.score(low, raw);
+    ns.relSum += sc.rel; ns.relN++; ns.aggSum += sc.agg;
+    ns.qtexts.push(low.trim());
+    if (npc.suspect && ns.q === 8 && !ns.counsel) this.arriveCounsel();
+    let intent = this.classify(low, raw);
+    if (intent === "bluff" && !this.isBluff(low)) intent = "pressure";
+    this._intent = intent;
+    G.tierTime[this.tierOf()]++;
+    if (intent === "bluff") {
+      this.adjust(-5, "Bluff called — you claimed material you do not hold");
+      this.trustBump(npc.id, -0.20);
+    }
+    if (intent === "accuse" && npc.suspect) {
+      this.trustBump(npc.id, -0.25);
+      if (!ns.counsel) this.arriveCounsel();
+    }
+    const m = this.match(low);
+    // Real engagement, for the episode-3 gate: a turn only counts once it actually
+    // landed on an authored, unlocked topic — not a fallback, a deflect, or a
+    // refusal the player has no grounds for yet.
+    if (m && !m.refused) ns.topicHits++;
+    // A bluff only draws an "assumes facts not in evidence" objection when that
+    // ground is actually available to the counsel currently seated — a duty
+    // solicitor (tier 0) doesn't get it, and shouldn't object as if they did.
+    const bluffGrounds = ns.counsel ? D.counsel.tiers[ns.counsel.tier].grounds : [];
+    const obj = (intent === "bluff" && ns.counsel && bluffGrounds.indexOf("assumes") >= 0)
+      ? { key: "assumes", ground: D.counsel.names.assumes, line: D.counsel.lines.assumes }
+      : this.objectionFor(low, sc, intent);
+    const built = this.build(raw, low, sc, m, npc, ns);
+    this.logDirector(raw, sc, m, built, obj);
+    if (obj) { ns.wasted++; built.obj = obj; }
+    if (G.presenting) { ns.ev++; built.presented = G.presenting; G.presenting = null; }
+    this.type(built);
+    
+    const postT = this.tierOf();
+    if (G.lastTier !== postT) {
+      const V = this.V();
+      const eff = V ? V.tierEffects[postT].join(" ") : "";
+      G.tierLog.unshift({ text: "Turn " + G.turn + " — you crossed into " + (V ? V.tiers[postT].name : "Tier " + postT) + ". " + eff });
+      G.lastTier = postT;
+    }
+    G.ratingCurve.push(Math.round(G.rating));
+    this.up();
+  };
+
+  calibrate(raw, low, npc, ns) {
+    const idx = ns.calib;
+    const ok = idx === 0 ? /(name|who are you|identify|state your|call you)/.test(low) : /(tuesday|today|date|what day|day is it|thursday)/.test(low);
+    if (!ok) {
+      this.type({ segs: [[idx === 0 ? "The card in front of you says ask me my name, Inspector. We do it in order or the machine sulks." : "The second control question. Ask me what day it is.", 0.2]], tag: "CALIBRATION", cause: "calibration" });
+      this.up();
+      return;
+    }
+    ns.calib++;
+    this.type({ segs: npc.calib[idx], tag: "CALIBRATION " + (idx + 1) + " OF 2", cause: "calibration" });
+    if (ns.calib === 2) {
+      this.resetTraces(npc.baseline);
+      this.toast("BASELINE ESTABLISHED", npc.name + " · RESTING AROUSAL " + npc.baseline.toFixed(2) + " · TRACES NOW READ DEVIATION, NOT ABSOLUTE");
+    }
+    this.up();
+  }
+
+  build(raw, low, sc, m, npc, ns) {
+    const G = this.G;
+    let segs = null, tag = "", cause = null, reveals = [], notes = [];
+
+    if (G.presenting) {
+      const pid = G.presenting;
+      const ck = Object.keys(npc.claims || {}).find((k) => (npc.claims[k].breaks || []).indexOf(pid) >= 0);
+      if (ck) {
+        const c = npc.claims[ck];
+        const cs = ns.claims[ck] = ns.claims[ck] || { hits: 0, conceded: false };
+        if (!cs.conceded) {
+          cs.hits++;
+          const needHits = this.concedeThreshold();
+          this.adjust(6, "Break condition presented to " + npc.name.split(" ").slice(-1)[0]);
+          this.noteProgress();
+          if (cs.hits < needHits) {
+            segs = c.strain; tag = "HOLDING THE LINE";
+            notes.push("break condition " + cs.hits + " of " + needHits + " (rating tier " + this.tierLabel() + ") — subject strains");
+          } else {
+            segs = c.concede; cs.conceded = true; tag = "CONCEDED";
+            this.live.anx = 0.95;
+            notes.push("second break condition — concession, anxiety 0.95");
+            if (ck === "location_2140") { ns.broken = true; notes.push("subject broken — deflection ends"); }
+            this.after(200, () => { this.syncObjectives(); this.up(); });
+          }
+          const person = npc.suspect ? npc.id.replace("hale", "marcus_hale").replace("priya", "priya_raman").replace("danny", "danny_okonkwo") : null;
+          if (person) this.after(600, () => this.contraPairRated(pid, person, npc.name + " cannot be where he says he was."));
+          cause = (npc.topics.find((t) => t.claim === ck) || {}).cause || null;
+        }
+      }
+      if (!segs && npc.presents && npc.presents[pid]) { segs = npc.presents[pid].r; cause = npc.presents[pid].cause; tag = "ON THE RECORD"; }
+    }
+
+    const intent = this._intent || "fact";
+    const bnk = this.bank(npc.id);
+    const ent = this.entityMatch(low);
+    const socialFirst = ["rapport", "empathy", "small", "personal", "meta", "opinion", "accuse", "bluff", "nonsense"].indexOf(intent) >= 0;
+    const weakTopic = !m || m.refused || (m.score || 0) < 3;
+    let composed = false;
+
+    if (!segs && socialFirst && weakTopic) {
+      const r = this.intentCore(intent, ent, npc, ns, bnk, low);
+      segs = this.compose(intent, r.core, { noTail: r.noTail });
+      tag = r.tag; cause = r.cause; composed = true;
+      notes.push("intent " + intent.toUpperCase() + " → composed response (mood " + this.moodOf(ns.trust) + ", trust " + ns.trust.toFixed(2) + ")");
+    }
+
+    if (!segs && m && m.refused) { segs = [[npc.refusal, npc.baseline + 0.18]]; tag = "REFUSED — NO GROUNDS"; notes.push("topic gated: requires " + m.topic.req.join(", ")); cause = "a locked topic"; }
+    if (!segs && m && !m.refused) {
+      const t = m.topic;
+      ns.asked[t.id] = (ns.asked[t.id] || 0) + 1;
+      ns.unmatched = 0;
+      cause = t.cause || cause;
+      reveals = (t.rev || []).slice();
+      if (t.claim) {
+        const c = npc.claims[t.claim];
+        const cs = ns.claims[t.claim] = ns.claims[t.claim] || { hits: 0, conceded: false };
+        if (cs.conceded) { segs = npc.broken || [["Yes.", 0.5]]; tag = "BROKEN"; }
+        else { segs = c.base; tag = "CLAIM"; }
+      } else if (t.twice && !ns.twice[t.id]) {
+        ns.twice[t.id] = 1; segs = t.stub; tag = "WITHHOLDING"; reveals = [];
+        notes.push("ask-twice topic: stub served");
+      } else if (ns.broken) {
+        segs = (t.r && t.r.length ? [[t.r[0][0], Math.min(0.55, t.r[0][1])]] : npc.broken);
+        tag = "BROKEN";
+      } else {
+        segs = t.r;
+      }
+    }
+
+    if (!segs && ent) {
+      const L = this.latticeLine(ent);
+      if (L) {
+        const fresh = !ns.latticeSaid[ent];
+        ns.latticeSaid[ent] = true;
+        ns.unmatched = 0;
+        segs = this.compose(intent, [[L.text, L.tension]]);
+        composed = true;
+        tag = "ON " + this.V().entities[ent].label.toUpperCase() + (fresh ? "" : " · AGAIN");
+        if (L.rev) reveals = reveals.concat([L.rev]);
+        notes.push("knowledge lattice " + npc.id + " × " + ent + (L.rev ? " (reveals " + L.rev + ")" : ""));
+      }
+    }
+
+    if (!segs && intent !== "fact") {
+      const r = this.intentCore(intent, ent, npc, ns, bnk, low);
+      segs = this.compose(intent, r.core, { noTail: r.noTail });
+      tag = r.tag; cause = r.cause; composed = true;
+      notes.push("intent-only composition: " + intent.toUpperCase());
+    }
+
+    // Deflection ladder. Every rung carries real content — nobody says "I don't know".
+    if (!segs) {
+      const step = Math.min(2, ns.unmatched);
+      ns.unmatched++; ns.wasted++;
+      const un = (npc.topics || []).filter((t) => !ns.asked[t.id]);
+      const core = [[this.pick(bnk.deflect, step + 1) || npc.deflect[0][0][0], npc.baseline + 0.05]];
+      if (step === 1 && un.length) core.push([" Ask me about " + un[0].recap + " and I shall have something to say.", npc.baseline + 0.09]);
+      if (step === 2 && un.length) core.push([" Are you going to ask me about " + un[0].recap + " or not?", npc.baseline + 0.14]);
+      segs = this.compose(intent, core, { noTail: step === 2 });
+      composed = true;
+      tag = ["DEFLECTED", "DEFLECTED · REDIRECT", "DEFLECTED · IMPATIENT"][step];
+      cause = "a question the subject would rather answer sideways";
+      notes.push("deflection ladder, rung " + (step + 1));
+      if (ns.unmatched >= 3) { this.adjust(-4, "Three unmatched questions in a row"); ns.unmatched = 0; }
+    }
+
+    // trust movement — volunteering only, never the ledger
+    if (intent === "rapport" || intent === "empathy") this.trustBump(npc.id, 0.08);
+    else if (intent === "pressure" && !sc.evb) this.trustBump(npc.id, -0.12);
+    if (G.presenting) this.trustBump(npc.id, -0.05);
+    if (!sc.rep && m && !m.refused) this.trustBump(npc.id, 0.03);
+
+    const rt = this.tierOf();
+    if (ns.trust > 0.7 && !ns.volunteered && rt < 2) {
+      const V = this.V();
+      const unsaid = Object.keys(V.lattice[npc.id] || {}).filter((k) => !ns.latticeSaid[k]);
+      if (unsaid.length) {
+        const k = unsaid[Math.floor(Math.random() * unsaid.length)];
+        const L = this.latticeLine(k);
+        ns.latticeSaid[k] = true; ns.volunteered = true;
+        segs = segs.concat([[" And — since you have been decent with me. " + L.text, L.tension]]);
+        if (L.rev) reveals = reveals.concat([L.rev]);
+        tag = tag ? tag + " · VOLUNTEERED" : "VOLUNTEERED";
+        notes.push("trust " + ns.trust.toFixed(2) + " → volunteered lattice line: " + k);
+        this.adjust(2, "Rapport unlocked a volunteered line");
+      }
+    }
+    if (rt === 0 && G.turn - ns.leakTurn >= 3) {
+      const un0 = (npc.topics || []).filter((t) => !ns.asked[t.id]);
+      if (un0.length) {
+        ns.leakTurn = G.turn;
+        segs = segs.concat([[" Ask me about " + un0[0].recap + ", Inspector. I shall make it easy for you.", Math.max(0.05, npc.baseline - 0.02)]]);
+        notes.push("rating tier STRUGGLING → extra hint leaked: " + un0[0].recap);
+      }
+    }
+    if (rt === 3 && bnk.counter && tag.indexOf("CONCEDED") < 0 && tag.indexOf("BROKEN") < 0) {
+      segs = segs.concat([[" " + this.pick(bnk.counter, 6), Math.max(0.05, npc.baseline - 0.02)]]);
+      tag = tag ? tag + " · COUNTER" : "COUNTER";
+      notes.push("rating tier DANGEROUS → subject counter-interrogates");
+    }
+    if (reveals.length && sc.nov > 0.5) this.adjust(4, "Relevant question turned up new material");
+    if (m && !m.refused && ns.lastTopic && ns.lastTopic !== m.topic.id && sc.nov > 0.35) this.adjust(3, "Follow-up built on the last answer");
+    ns.lastTopic = m && m.topic ? m.topic.id : ns.lastTopic;
+
+    segs = segs.map((s) => [s[0], s[1]]);
+
+    if (npc.secret) {
+      const hit = npc.secret.triggers.filter((w) => low.indexOf(w) >= 0);
+      if (hit.length) {
+        const mag = Math.min(1, npc.secret.mag + (hit.length > 1 ? 0.02 : 0));
+        segs = segs.map((s, i) => [s[0], i === segs.length - 1 || segs.length === 1 ? Math.max(s[1], mag) : Math.max(s[1], mag - 0.08)]);
+        cause = npc.secret.cause;
+        notes.push("concealment trigger [" + hit.slice(0, 3).join(", ") + "] → arousal " + mag.toFixed(2));
+        if (!tag) tag = "TRIGGERED";
+      }
+    }
+
+    if (sc.rel < 0.3) ns.lowRel++; else ns.lowRel = 0;
+    if (ns.lowRel >= 2 && this.tierOf() < 2 && intent !== "meta" && !composed) {
+      const un = (npc.topics || []).filter((t) => !ns.asked[t.id]);
+      const leak = un.length ? un[0].recap : "the thing you have not asked";
+      segs = segs.concat([[" And Inspector — you are circling. If it were me I should be asking about " + leak + ".", npc.baseline + 0.14]]);
+      notes.push("relevance<0.3 twice → impatient hint leaked: " + leak);
+      ns.lowRel = 0;
+    }
+    if (sc.agg > 0.6 && !sc.evb) {
+      this.adjust(-3, "Aggression with nothing in your hand");
+      this.live.anx = Math.max(0.05, this.live.base * 0.8);
+      this.live.decay = false;
+      const herrings = ["Shout at me if it helps. It will not change where I was.", "You are angry, which means you have nothing. I have sat in rooms like this before.", "If you want somebody to shout at, the security desk was empty all night. Start there."];
+      segs = segs.concat([[" " + herrings[Math.floor(Math.random() * herrings.length)], Math.max(0.06, npc.baseline - 0.06)]]);
+      tag = tag ? tag + " · SUBJECT RELAXED" : "SUBJECT RELAXED";
+      notes.push("aggression " + sc.agg.toFixed(2) + " unbacked → arousal DROPPED, red herring offered");
+    } else if (sc.evb && sc.rel >= 0.3) {
+      segs = segs.map((s, i) => i === 0 ? [this.stutter(s[0]), Math.min(1, s[1] * 1.15)] : s);
+      notes.push("evidence-backed + relevant → arousal ×1.4, stutter injected");
+      this._evBoost = true;
+    }
+    if (sc.rep) {
+      this.adjust(-2, "Re-asked something already answered");
+      const again = segs.map((s, i) => [(i === 0 ? " " : "") + String(s[0]).replace(/^\s+/, i === 0 ? "" : " "), s[1]]);
+      segs = [["I have answered that.", Math.min(1, npc.baseline + 0.2)]].concat(again).concat([[" Word for word, if you like. Shall I do it again?", npc.baseline + 0.22]]);
+      tag = tag ? tag + " · REPEATED" : "REPEATED";
+      notes.push("repeated question → flat repetition + irritation");
+    }
+
+    const maxT = segs.reduce((a, s) => Math.max(a, s[1]), 0);
+    let anx = this.live.base + (maxT - this.live.base) * 0.92;
+    if (this._evBoost) { anx = Math.min(1, anx * 1.4); this._evBoost = false; }
+    if (!(sc.agg > 0.6 && !sc.evb)) { this.live.anx = Math.max(this.live.anx * 0.5, anx); this.live.decay = true; }
+    this.live.deflect = tag.indexOf("NO MATCH") >= 0 || tag.indexOf("HOLDING") >= 0 || tag.indexOf("WITHHOLDING") >= 0;
+
+    return { segs, tag, cause, reveals, notes, src: this.srcLabel(npc) };
+  }
+
+  stutter(s) {
+    const t = s.replace(/^\s+/, "");
+    const w = t.split(" ")[0];
+    if (!w) return s;
+    return (s.match(/^\s+/) ? " " : "") + w.replace(/[,.]$/, "") + "— " + t;
+  }
+
+  srcLabel(npc) { return "MENTIONED BY: " + npc.name.split(" ").slice(-1)[0].toUpperCase() + ", EP" + this.G.ep; }
+
+  logDirector(raw, sc, m, built, obj) {
+    const G = this.G;
+    G.dirLog.push({
+      n: G.turn, at: this.clockStr(), npc: this.npc().name,
+      q: raw, rel: sc.rel, agg: sc.agg, evb: sc.evb, rep: sc.rep,
+      topic: m && m.topic ? m.topic.id : "—",
+      notes: built.notes.slice(),
+      obj: obj ? obj.ground : null
+    });
+  }
+
+  // ---------- typewriter ----------
+  type(meta) {
+    const G = this.G;
+    G.typing = true;
+    const npc = this.npc();
+    const li = this.pushLine(npc.name, "", meta.tag, npc.hue);
+    this.pend = { segs: meta.segs, si: 0, ci: 0, chars: 0, li, npcId: G.npcId, meta };
+    this.killAt = meta.obj ? 11 + Math.floor(Math.random() * 16) : -1;
+    if (this.reduced) {
+      const l = G.lines[G.npcId][li];
+      l.text = meta.segs.map((s) => s[0]).join("");
+      meta.segs.forEach((s) => this.peak(s, meta));
+      this.tgt.tremor = meta.segs.reduce((a, s) => Math.max(a, s[1]), 0);
+      if (meta.obj) return this.fireObjection();
+      return this.finish();
+    }
+    this.step();
+  }
+
+  step = () => {
+    const p = this.pend;
+    if (!p) return;
+    const G = this.G;
+    if (p.si >= p.segs.length) return this.finish();
+    const seg = p.segs[p.si];
+    if (p.ci === 0) { this.tgt.tremor = seg[1]; this.peak(seg, p.meta); }
+    p.ci++; p.chars++;
+    const line = G.lines[p.npcId][p.li];
+    line.text = p.segs.slice(0, p.si).map((s) => s[0]).join("") + seg[0].slice(0, p.ci);
+    if (this.killAt > 0 && p.chars >= this.killAt) { this.up(); return this.fireObjection(); }
+    if (p.ci >= seg[0].length) { p.si++; p.ci = 0; }
+    this.up();
+    this.tw = this.after(25, this.step);
+  };
+
+  peak(seg, meta) {
+    const n = this.norm(seg[1]);
+    if (n < 0.68) return;
+    const words = seg[0].trim().split(" ").slice(0, 7).join(" ");
+    const G = this.G;
+    G.peaks.push({
+      npc: this.npc().name, short: this.npc().name.split(" ").slice(-1)[0].toUpperCase(),
+      at: this.clockStr(), val: Math.min(0.99, n), raw: seg[1],
+      on: words, cause: meta.cause || "concealment unrelated to the homicide", id: G.npcId
+    });
+    if (this.uiFor().poly) {
+      G.spike = { head: "TREMOR SPIKE — " + n.toFixed(2) + " OVER BASELINE", quote: "“" + words + "…”" };
+      if (this.spikeT) clearTimeout(this.spikeT);
+      this.spikeT = this.after(4200, () => { G.spike = null; this.up(); });
+    }
+  }
+
+  finish() {
+    const G = this.G, p = this.pend;
+    this.pend = null;
+    G.typing = false;
+    this.live.deflect = false;
+    this.live.decay = true;
+    this.tgt.tremor = this.live.base * 0.95;
+    this.touchIdle();
+    if (p && p.meta.reveals && p.meta.reveals.length) {
+      this.after(this.reduced ? 0 : 800, () => {
+        p.meta.reveals.forEach((id) => this.spawn(id, p.meta.src));
+        this.checkEpisode();
+        this.up();
+      });
+    } else this.checkEpisode();
+    this.up();
+  }
+
+  fireObjection() {
+    const G = this.G, D = this.D, p = this.pend, ns = this.ns();
+    if (this.tw) clearTimeout(this.tw);
+    G.typing = false;
+    const obj = p.meta.obj;
+    const T = D.counsel.tiers[ns.counsel.tier];
+    const teach = !G.taught ? D.counsel.teach : null;
+    G.taught = true;
+    this.live.sup = 0.22;
+    G.objection = {
+      counsel: T.name, ground: obj.ground, line: obj.line, teach,
+      status: "THE TYPEWRITER STOPPED MID-WORD. THE QUESTION IS WASTED UNLESS YOU SPEND A CHALLENGE.",
+      overrulesLeft: ns.overrules, canOverrule: ns.overrules > 0,
+      overrule: this.overrule, sustain: this.sustain
+    };
+    this.up();
+  }
+
+  overrule = () => {
+    const G = this.G, ns = this.ns();
+    if (ns.overrules <= 0) return;
+    ns.overrules--; ns.wasted = Math.max(0, ns.wasted - 1);
+    this.adjust(2, "Survived an objection");
+    G.objection = null;
+    this.live.sup = this.D.counsel.tiers[ns.counsel.tier].sup;
+    this.pushLine("the chair", "Overruled. The witness will answer.", "CHALLENGE SPENT · " + ns.overrules + " REMAINING");
+    this.killAt = -1;
+    if (this.pend) { G.typing = true; this.step(); }
+    this.toast("OVERRULED", "COUNSEL SITS DOWN. " + ns.overrules + " CHALLENGE(S) REMAINING THIS INTERROGATION.");
+    this.up();
+  };
+
+  sustain = () => {
+    const G = this.G, ns = this.ns();
+    this.adjust(-3, "Objection sustained against you");
+    ns.lastObjectionTurn = G.turn;
+    G.objection = null;
+    this.live.sup = this.D.counsel.tiers[ns.counsel.tier].sup;
+    if (this.pend) {
+      const l = G.lines[this.pend.npcId][this.pend.li];
+      l.text = l.text + "—";
+      l.tag = "CUT OFF · SUSTAINED";
+    }
+    this.pend = null;
+    G.typing = false;
+    this.up();
+  };
+
+  // ---------- evidence ----------
+  present = (id) => {
+    const G = this.G;
+    if (!this.uiFor().board) return;
+    G.presenting = G.presenting === id ? null : id;
+    if (G.presenting && G.boardOpen) G.boardOpen = false;
+    if (G.presenting) this.after(30, () => { const el = this.nodes.input; if (el) el.focus(); });
+    this.up();
+  };
+  clearPresent = () => { this.G.presenting = null; this.up(); };
+  toggleBoard = () => { if (!this.uiFor().board) return; this.G.boardOpen = !this.G.boardOpen; this.up(); };
+  dismissCoach = () => { this.G.coach = null; this.up(); };
+  toggleHelp = () => { this.G.help = !this.G.help; this.up(); };
+  dismissHint = () => { const G = this.G; G.hintSeen[G.ep] = true; G.hintFor = 0; this.up(); };
+  // Responsive drawers (F11) — layout state only.
+  toggleRail = () => { this.G.railOpen = !this.G.railOpen; this.up(); };
+  closeRail = () => { this.G.railOpen = false; this.up(); };
+  toggleVeritas = () => { this.G.veritasOpen = !this.G.veritasOpen; this.up(); };
+
+  dragStart = (id, e) => {
+    const G = this.G, host = this.nodes.board;
+    if (!host) return;
+    const r = host.getBoundingClientRect(), it = G.board.find((b) => b.id === id);
+    if (!it) return;
+    this.drag = { id, ox: e.clientX - r.left - it.x, oy: e.clientY - r.top - it.y, r };
+    this.onMove = (ev) => {
+      const d = this.drag; if (!d) return;
+      const b = G.board.find((x) => x.id === d.id);
+      if (!b) return;
+      b.x = Math.max(0, Math.min(d.r.width - 150, ev.clientX - d.r.left - d.ox));
+      b.y = Math.max(0, Math.min(d.r.height - 150, ev.clientY - d.r.top - d.oy));
+      this.up();
+    };
+    this.onUp = () => {
+      this.drag = null;
+      window.removeEventListener("pointermove", this.onMove);
+      window.removeEventListener("pointerup", this.onUp);
+    };
+    window.addEventListener("pointermove", this.onMove);
+    window.addEventListener("pointerup", this.onUp);
+  };
+
+  // ---------- flow ----------
+  go(scr) { this.G.scr = scr; this.up(); }
+  beginBack = () => { const G = this.G; G.backI = 0; G.backLines = 0; G.scr = "back"; this.revealLines(); this.up(); };
+  openCaseFile = () => { const G = this.G; G.fromSelect = true; G.backI = 0; G.backLines = 0; G.scr = "back"; this.revealLines(); this.up(); };
+  backTiming() {
+    const b = (this.D.backstory[this.G.backI] || { lines: [] });
+    let acc = this.reduced ? 0 : 640;
+    const words = b.lines.map((line, li) => {
+      if (li === b.lines.length - 1 && b.lines.length > 1) acc += 400;   // the last line gets weight
+      const ws = line.split(" ").map((w, wi) => ({ t: w, d: Math.round(acc + wi * 55) }));
+      acc += ws.length * 55 + 240;
+      return ws;
+    });
+    return { words: words, total: acc };
+  }
+  revealLines() {
+    const G = this.G;
+    G.backReady = false;
+    const tm = this.backTiming();
+    this.backWords = tm.words;
+    this.backStart = (typeof performance !== "undefined" ? performance.now() : Date.now());
+    this.bw = null;
+    if (this.reduced) { G.backReady = true; this.up(); return; }
+    this.after(tm.total + 600, () => { this.G.backReady = true; this.up(); });
+    if (G.backI === 3) {
+      const line = tm.words[3] || [];
+      const hit = line.filter((w) => /detector/i.test(w.t))[0];
+      this.backSpikeAt = this.backStart + ((hit ? hit.d : 1400) + 300);
+    } else this.backSpikeAt = 0;
+    this.up();
+  }
+  backGo(delta) {
+    const G = this.G, D = this.D;
+    const ni = G.backI + delta;
+    if (ni < 0) return;
+    if (ni > D.backstory.length - 1) return this.backSkip();
+    if (this.reduced) { G.backI = ni; this.revealLines(); return; }
+    if (G.backOut || G.backHold) return;
+    G.backOut = true; this.up();
+    this.after(500, () => {
+      this.G.backOut = false; this.G.backHold = true; this.up();
+      this.after(180, () => { this.G.backHold = false; this.G.backI = ni; this.revealLines(); });
+    });
+  }
+  backNext = () => this.backGo(1);
+  backPrev = () => this.backGo(-1);
+
+  backAtmosphere() {
+    const G = this.G;
+    if (G.scr !== "back" || this.reduced) return;
+    const g = this.nodes.grain;
+    if (g) g.setAttribute("seed", String(Math.floor(Math.random() * 200)));
+    const now = (typeof performance !== "undefined" ? performance.now() : Date.now());
+    const el = (now - (this.backStart || now)) / 1000;
+    const ck = this.nodes.backClock;
+    if (ck && G.backI === 0) {
+      const secs = Math.min(120, Math.floor(el * 9));
+      const m = 8 + Math.floor(secs / 60), sc2 = secs % 60;
+      ck.textContent = "23:" + (m < 10 ? "0" : "") + m + ":" + (sc2 < 10 ? "0" : "") + sc2;
+    }
+    const cd = this.nodes.backCount;
+    if (cd && G.backI === 2) {
+      let left = 259200 - Math.floor(el * 60);
+      if (left < 0) left = 0;
+      const h = Math.floor(left / 3600), mm = Math.floor((left % 3600) / 60), ss = left % 60;
+      cd.textContent = (h < 10 ? "0" : "") + h + ":" + (mm < 10 ? "0" : "") + mm + ":" + (ss < 10 ? "0" : "") + ss;
+    }
+  }
+
+  // Screen four runs the real trace renderer on a synthetic feed.
+  paintBackWave() {
+    const el = this.nodes.backWave;
+    if (!el || this.G.scr !== "back") { return; }
+    if (!this.bw) { this.bw = []; for (let i = 0; i < 140; i++) this.bw.push(0); }
+    const now = (typeof performance !== "undefined" ? performance.now() : Date.now());
+    let v = 0.16 * Math.sin(this.t * 1.9) + 0.05 * Math.sin(this.t * 5.3) + (Math.random() - 0.5) * 0.07;
+    let hot = false;
+    if (this.backSpikeAt && now > this.backSpikeAt && now < this.backSpikeAt + 520) {
+      const k = (now - this.backSpikeAt) / 520;
+      v += (1 - k) * Math.sin(k * Math.PI * 3.2) * 1.25;
+      hot = true;
+    }
+    this.bw.push(v);
+    if (this.bw.length > 140) this.bw.shift();
+    let p = "";
+    for (let i = 0; i < this.bw.length; i++) p += ((i / 139) * 600).toFixed(1) + "," + (100 - this.bw[i] * 82).toFixed(1) + " ";
+    el.setAttribute("points", p);
+    el.setAttribute("stroke", hot ? "#c1121f" : "#d9a34b");
+    el.setAttribute("stroke-width", hot ? "2.6" : "1.6");
+  }
+  backSkip = () => {
+    const G = this.G;
+    if (this.backI2) { clearInterval(this.backI2); this.backI2 = null; }
+    G.fromSelect = false;
+    this.go("select");
+  };
+
+  epUnlocked(n) {
+    if (n === 1) return true;
+    return this.D.eps[n - 2].need.every((f) => this.G.facts[f]);
+  }
+  checkEpisode() {
+    const G = this.G, e = this.ep();
+    if (e.need.length && e.need.every((f) => G.facts[f])) G.doneEps[e.n] = true;
+  }
+
+  startEp = (n) => {
+    const G = this.G;
+    G.briefFor = n;
+    if (n > 1) { G.recapOf = n - 1; this.startRecap(); }
+    else this.go("brief");
+  };
+
+  startRecap() {
+    const G = this.G;
+    G.recapBeats = this.buildRecap(G.recapOf);
+    G.recapBeat = 0;
+    this.go("recap");
+    if (this.recapI) clearInterval(this.recapI);
+    this.recapI = setInterval(() => {
+      G.recapBeat++;
+      if (G.recapBeat >= G.recapBeats.length) { clearInterval(this.recapI); this.recapI = null; this.go("brief"); return; }
+      this.up();
+    }, this.reduced ? 400 : 2500);
+  }
+  recapSkip = () => {
+    if (this.recapI) { clearInterval(this.recapI); this.recapI = null; }
+    this.go("brief");
+  };
+
+  beginPlay = () => { this.enterEp(this.G.briefFor); };
+
+  enterEp(n) {
+    const G = this.G;
+    G.ep = n;
+    G.npcId = this.D.eps[n - 1].npcs[0];
+    this.ns();
+    const npc = this.npc();
+    this.resetTraces(npc.suspect && this.ns().calib < 2 ? 0.2 : npc.baseline);
+    G.boardOpen = false;
+    G.input = "";
+    G.presenting = null;
+    G.spike = null;
+    G.objDone = {};
+    this.live.sup = this.ns().counsel ? this.D.counsel.tiers[this.ns().counsel.tier].sup : 1;
+    if (!G.hintSeen[n]) G.hintFor = n;
+    if (n === 3 && !G.bootDone) {
+      G.bootDone = true;
+      G.booting = true;
+      this.after(this.reduced ? 0 : 1600, () => { G.booting = false; this.up(); });
+    }
+    this.syncObjectives();
+    this.touchIdle();
+    this.go("play");
+    this.after(60, () => { const el = this.nodes.input; if (el) el.focus(); });
+  }
+
+  pickNpc = (id) => {
+    const G = this.G;
+    if (G.typing) return;
+    G.npcId = id;
+    G.input = ""; G.presenting = null; G.spike = null;
+    const ns = this.ns(id), npc = this.npc(id);
+    this.resetTraces(npc.suspect && ns.calib < 2 ? 0.2 : npc.baseline);
+    this.live.sup = ns.counsel ? this.D.counsel.tiers[ns.counsel.tier].sup : 1;
+    this.touchIdle();
+    this.up();
+    this.after(40, () => { const el = this.nodes.input; if (el) el.focus(); });
+  };
+
+  conclude = () => {
+    const G = this.G;
+    if (G.ep === 3) { this.buildAcc(); return this.go("acc"); }
+    G.doneEps[G.ep] = true;
+    G.cliffCount = 5;
+    this.go("cliff");
+    if (this.cliffI) clearInterval(this.cliffI);
+    this.cliffI = setInterval(() => {
+      G.cliffCount--;
+      if (G.cliffCount <= 0) { clearInterval(this.cliffI); this.cliffI = null; this.startEp(Math.min(3, G.ep + 1)); }
+      this.up();
+    }, this.reduced ? 300 : 1000);
+  };
+
+  cliffSkip = () => {
+    if (this.cliffI) { clearInterval(this.cliffI); this.cliffI = null; }
+    this.startEp(Math.min(3, this.G.ep + 1));
+  };
+
+  toSelect = () => { this.G.boardOpen = false; this.G.help = false; this.go("select"); };
+
+  buildRecap(epN) {
+    const G = this.G, D = this.D, e = D.eps[(epN || 1) - 1];
+    const q = (id) => G.quotes[id] ? "“" + G.quotes[id] + "”" : null;
+    const beats = [];
+    const factId = e.need.find((f) => G.quotes[f]) || Object.keys(G.quotes)[0];
+    beats.push({
+      label: "YOU ESTABLISHED",
+      text: factId
+        ? "You put it on the board yourself. " + (q(factId) || "") + " That is not a rumour any more, Inspector. That is the file."
+        : "You have written almost nothing down, Inspector, and the night is getting on."
+    });
+    let hot = null, cold = null;
+    e.npcs.forEach((id) => {
+      const ns = G.ns[id];
+      if (!ns || !ns.relN) return;
+      if (!hot || ns.aggSum > G.ns[hot].aggSum) hot = id;
+      if (!cold || ns.aggSum < G.ns[cold].aggSum) cold = id;
+    });
+    if (hot && G.ns[hot].aggSum > 0.6) beats.push({ label: "YOU LEANED ON", text: "You went at " + D.npcs[hot].name + " hard, and the needle went the wrong way, and you wrote that down as guilt." });
+    else if (cold) beats.push({ label: "YOU WERE GENTLE WITH", text: "You were courteous with " + D.npcs[cold].name + " all evening. Courtesy is a lovely quality in a detective and a terrible one in an instrument." });
+    else beats.push({ label: "THE ROOM", text: "Nobody in that room was frightened of you. Consider whether that suits you." });
+    const c = G.contras[G.contras.length - 1];
+    beats.push({
+      label: c ? "YOU CAUGHT" : "YOU LET IT PASS",
+      text: c ? "You caught it. " + c.text : "You let the inconsistencies pass without comment. They are still sitting there, in the transcript, being true."
+    });
+    let missed = null;
+    e.npcs.forEach((id) => {
+      if (missed) return;
+      const ns = G.ns[id];
+      const un = (D.npcs[id].topics || []).filter((t) => !ns || !ns.asked[t.id]);
+      if (un.length) missed = { npc: D.npcs[id].name.split(" ").slice(-1)[0], topic: un[0].recap };
+    });
+    beats.push({
+      label: "AND YET",
+      text: missed ? "You never asked " + missed.npc + " about " + missed.topic + "." : "You asked everything there was to ask. Which means the lie is not in what was said."
+    });
+    return beats;
+  }
+
+  // ---------- accusation ----------
+  buildAcc() {
+    const G = this.G;
+    G.acc.sel = null; G.acc.msg = null;
+    G.board.forEach((b, i) => {
+      if (b.accX == null) { b.accX = 40 + (i % 5) * 178; b.accY = 34 + Math.floor(i / 5) * 190; }
+    });
+  }
+  slotFor(a, b) {
+    const D = this.D, ra = D.ev[a].role, rb = D.ev[b].role;
+    return D.slots.find((s) => (s.from === ra && s.to === rb) || (s.from === rb && s.to === ra)) || null;
+  }
+  strengthFor(slotId, a, b) {
+    const D = this.D, G = this.G;
+    let best = 0;
+    G.board.forEach((it) => {
+      const e = D.ev[it.id];
+      if (!e.supports || e.supports.indexOf(slotId) < 0) return;
+      // Evidence must relate to BOTH pinned items, not either — a record that only
+      // corroborates one end of the string proves nothing about the string itself.
+      const touchesA = it.id === a || (e.links || []).indexOf(a) >= 0;
+      const touchesB = it.id === b || (e.links || []).indexOf(b) >= 0;
+      if (!(touchesA && touchesB)) return;
+      best = Math.max(best, D.weights[e.type] || 0.2);
+    });
+    return best || 0.2;
+  }
+  pickPin = (id) => {
+    const G = this.G, D = this.D, A = G.acc;
+    if (A.sel === id) { A.sel = null; return this.up(); }
+    if (!A.sel) { A.sel = id; A.msg = "SELECTED: " + D.ev[id].label.toUpperCase() + " — NOW PICK ITS PARTNER"; return this.up(); }
+    const slot = this.slotFor(A.sel, id);
+    if (!slot) {
+      A.msg = "THAT STRING PROVES NOTHING. THE BOARD TAKES SUSPECT→WEAPON, SUSPECT→OPPORTUNITY, WEAPON→SCENE.";
+      A.sel = null;
+      return this.up();
+    }
+    const from = D.ev[A.sel].role === slot.from ? A.sel : id;
+    const to = from === A.sel ? id : A.sel;
+    A.made[slot.id] = { a: from, b: to, strength: this.strengthFor(slot.id, from, to) };
+    A.msg = "STRING PINNED · " + slot.label;
+    A.sel = null;
+    this.syncObjectives();
+    this.up();
+  };
+  caseStrength() {
+    const A = this.G.acc;
+    return this.D.slots.reduce((s, sl) => s + (A.made[sl.id] ? A.made[sl.id].strength : 0), 0) / 3;
+  }
+  lock = () => {
+    const G = this.G, D = this.D, A = G.acc;
+    if (D.slots.some((s) => !A.made[s.id])) { A.msg = "THREE STRINGS. THE DA WILL NOT LOOK AT TWO."; return this.up(); }
+    A.attempts++;
+    this.syncObjectives();
+    const accused = A.made.means ? A.made.means.a : A.made.timeline.a;
+    const strength = this.caseStrength();
+    const mult = D.counsel.tiers[G.maxTier].mult * (this.tierOf() === 3 ? 1.5 : 1);
+    if (accused === D.truth.killer) {
+      G.verdict = { win: true, accused, strength, mult, score: Math.round(strength * mult * 100) };
+      return this.go("verdict");
+    }
+    if (A.attempts >= 2) {
+      G.verdict = { win: false, accused, strength, mult, score: 0, walked: true };
+      return this.go("verdict");
+    }
+    A.msg = "THE CROWN DECLINES TO CHARGE " + D.ev[accused].label.toUpperCase() + ". ONE ATTEMPT REMAINS. RUN THE STRINGS AGAIN.";
+    this.up();
+  };
+
+  restart = () => {
+    [this.cliffI, this.recapI, this.backI2].forEach((i) => { if (i) clearInterval(i); });
+    this.cliffI = this.recapI = this.backI2 = null;
+    this.tms.forEach(clearTimeout); this.tms = [];
+    this.pend = null;
+    this.G = this.fresh();
+    this.G.scr = "select";
+    this.live.sup = 1;
+    this.resetTraces(0.2);
+    this.up();
+  };
+
+  // ---------- chips ----------
+  chipList() {
+    const G = this.G, D = this.D, npc = this.npc(), ns = this.ns();
+    if (!npc) return [];
+    if (npc.suspect && ns.calib < 2) {
+      const a = D.calibChips[ns.calib], b = D.calibChips[1 - ns.calib];
+      return [a, b, D.spareChips[0]];
+    }
+    const objFacts = [];
+    this.objList().forEach((o) => (o.facts || []).forEach((f) => { if (!G.facts[f]) objFacts.push(f); }));
+    const open = (npc.topics || []).filter((t) => t.chip && !ns.asked[t.id]);
+    const scored = open.map((t) => ({ t, pri: (t.rev || []).some((r) => objFacts.indexOf(r) >= 0) ? 0 : 1 }));
+    scored.sort((a, b) => a.pri - b.pri);
+    let out = scored.slice(0, 3).map((s) => s.t.chip);
+    if (out.length < 3) {
+      const asked = (npc.topics || []).filter((t) => t.chip && ns.asked[t.id]).map((t) => t.chip);
+      out = out.concat(asked.slice(0, 3 - out.length));
+    }
+    if (out.length < 3) out = out.concat(D.spareChips.slice(0, 3 - out.length));
+    const rt = this.tierOf();
+    if (rt >= 3) return [];
+    if (rt === 2) {
+      const verbs = ["Press them on", "Go at", "Push on"];
+      const vague = scored.slice(0, 3).map((x, i) => verbs[i % 3] + " " + x.t.recap + ".");
+      return vague.length ? vague : ["Press them on what they have not offered."];
+    }
+    return out.slice(0, 3);
+  }
+
+  // ---------- render helpers ----------
+  pinCss(b) {
+    const fresh = b.fresh && !this.reduced;
+    return "position:absolute;left:" + Math.round(b.x) + "px;top:" + Math.round(b.y) + "px;width:148px;transform:rotate(" + b.rot.toFixed(2) + "deg);cursor:grab;z-index:" + (this.G.flash[b.id] ? 20 : 5) + (fresh ? ";animation:drop .42s cubic-bezier(.2,.9,.3,1)" : "");
+  }
+  pinInner(b, selected) {
+    const flash = this.G.flash[b.id];
+    return "background:#efe9dd;padding:9px 9px 12px;box-shadow:0 10px 22px rgba(0,0,0,.55)" +
+      (selected ? ";outline:2px solid #c1121f;outline-offset:2px" : "") +
+      (flash ? ";animation:flash .6s ease-in-out 3" : "");
+  }
+  photoCss(b) {
+    const map = {
+      person: "linear-gradient(160deg,#3b3730,#22201c)", scene: "linear-gradient(150deg,#2a2f33,#14181b)",
+      weapon: "linear-gradient(150deg,#33262a,#191113)", record: "linear-gradient(150deg,#2e2c25,#191814)",
+      forensic: "linear-gradient(150deg,#26302c,#141a17)", document: "linear-gradient(150deg,#312d24,#1a1813)",
+      statement: "linear-gradient(150deg,#2c2a30,#17161a)", fact: "linear-gradient(150deg,#2f2a22,#181510)"
+    };
+    return "background:" + (map[b.kind] || map.fact) + ";background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px);border:1px solid #cfc7b8";
+  }
+
+  renderVals() {
+    const D = this.D, G = this.G;
+    const ui = this.uiFor();
+    // F11 — responsive breakpoints. Layout only: these never feed scoring, rating,
+    // objections, or any other game rule, only which markup/CSS renders.
+    const narrowLeft = G.vw < 1100;
+    const narrowRight = G.vw < 1280;
+    const V = {
+      scr: { cold: G.scr === "cold", back: G.scr === "back", select: G.scr === "select", brief: G.scr === "brief", play: G.scr === "play", cliff: G.scr === "cliff", recap: G.scr === "recap", acc: G.scr === "acc", verdict: G.scr === "verdict" && !!G.verdict, season2: G.scr === "season2", debrief: G.scr === "debrief", epilogue: G.scr === "epilogue" },
+      ui, toggleBoard: this.toggleBoard, toSelect: this.toSelect, restart: this.restart, beginBack: this.beginBack, openCaseFile: this.openCaseFile,
+      toggleHelp: this.toggleHelp, dismissHint: this.dismissHint, dismissCoach: this.dismissCoach, coach: G.coach,
+      narrowLeft, narrowRight, railOpen: G.railOpen, veritasOpen: G.veritasOpen,
+      toggleRail: this.toggleRail, closeRail: this.closeRail, toggleVeritas: this.toggleVeritas,
+      railMenuLabel: G.railOpen ? "CLOSE · ESC" : "☰ ROOM",
+      railScrimShow: narrowLeft && G.railOpen,
+      railStyle: narrowLeft
+        ? "position:fixed;left:0;top:54px;bottom:0;width:280px;z-index:36;padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;background:#0f0c0e;border-right:1px solid #27272a;box-shadow:12px 0 30px rgba(0,0,0,.55);transition:transform .2s ease-out;transform:" + (G.railOpen ? "translateX(0)" : "translateX(-100%)")
+        : "width:280px;flex:none;min-height:0;border-right:1px solid #27272a;padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;background:rgba(12,12,15,0.65)",
+      contentAreaStyle: narrowRight
+        ? "flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto"
+        : "flex:1;display:flex;min-height:0",
+      veritasStyle: narrowRight
+        ? "width:100%;flex:none;border-left:none;border-top:1px solid #27272a;display:flex;flex-direction:column;background:rgba(12,12,15,0.65);max-height:" + (G.veritasOpen ? "460px" : "0") + ";overflow-y:" + (G.veritasOpen ? "auto" : "hidden") + ";overflow-x:hidden;transition:max-height .2s ease-out"
+        : "width:320px;flex:none;border-left:1px solid #27272a;display:flex;flex-direction:column;background:rgba(12,12,15,0.65);min-height:0;animation:slidein .5s ease-out",
+      veritasToggleShow: narrowRight && ui.poly,
+      veritasToggleLabel: G.veritasOpen ? "HIDE VERITAS ▴" : "SHOW VERITAS ▾",
+      boardOpen: G.boardOpen, boardCount: G.board.length, boardMax: D ? Object.keys(D.ev).length : 0, contraCount: G.contras.length,
+      boardEmpty: G.board.length === 0, thesis: D ? D.thesis : "", review: D ? D.review : "",
+      caseNo: D ? D.caseMeta.no : "", force: D ? D.caseMeta.force : "", victim: D ? D.caseMeta.victim : "",
+      clockStr: this.clockStr(), toast: G.toast, counselCard: G.counselCard, objection: G.objection, spike: G.spike,
+      strings: [], pins: [], inputVal: G.input, onInput: this.onInput, onKeyDown: this.onKeyDown, submit: this.submit,
+      setBoard: this.ref("board"), setAccBoard: this.ref("accBoard"), setInput: this.ref("input"),
+      setScroll: this.ref("scroll"), setPressure: this.ref("pressure"), setPressureNum: this.ref("pressureNum"), setState1: this.ref("polyState"),
+      booting: G.booting, polyOn: !G.booting, help: null, hintStrip: null
+    };
+    if (!D) return V;
+
+    const doneCount = [1, 2, 3].filter((n) => G.doneEps[n]).length;
+    V.hoursLeft = 72 - 24 * doneCount;
+    V.allDone = doneCount === 3;
+    V.toAcc = () => { this.buildAcc(); this.go("acc"); };
+
+    // backstory
+    if (G.scr === "back") {
+      const b = D.backstory[G.backI] || { lines: [] };
+      const red = this.reduced;
+      const tm = this.backWords || this.backTiming().words;
+      V.back = {
+        kicker: b.kicker, stamp: b.stamp || "", showStamp: !!b.stamp, cta: b.cta || "",
+        showCta: !!b.cta && (G.backReady || red), showNext: !b.cta,
+        pressShow: G.backReady && !red,
+        isScene: G.backI === 0, isVictim: G.backI === 1, isYou: G.backI === 2, isWave: G.backI === 3, isJob: G.backI === 4,
+        bg: ["./alibi_intro_scene.jpg", "./alibi_intro_victim.jpg", "./alibi_intro_you.jpg", "./alibi_intro_instrument.jpg", "./evidenceboard.png"][G.backI] || "./alibi_intro_bg.jpg",
+        grain: !red,
+        stage: "position:absolute;inset:0;" + (G.backHold ? "opacity:0" : G.backOut ? "animation:backout .5s ease-in forwards" : (red ? "" : "animation:fadein .3s ease-out both")),
+        kb: "position:absolute;inset:0;overflow:hidden" + (red ? "" : ";animation:kb 20s ease-in-out infinite alternate"),
+        labelCss: "font-family:'Outfit',sans-serif;font-size:11px;color:#c1121f;text-transform:uppercase;letter-spacing:.25em" + (red ? "" : ";animation:labelin .9s cubic-bezier(.16,1,.3,1) both"),
+        ruleCss: "height:1px;background:linear-gradient(to right,#a4161a,rgba(164,22,26,0));margin:15px 0 28px;transform-origin:left" + (red ? "" : ";animation:rulein .8s cubic-bezier(.16,1,.3,1) .3s both"),
+        stampCss: "font-family:'Outfit',sans-serif;font-size:13px;letter-spacing:.2em;color:#d9a34b;text-transform:uppercase;margin-bottom:24px" + (red ? "" : ";animation:fadein .7s ease-out .5s both"),
+        lines: b.lines.map((line, li) => ({
+          words: (tm[li] || line.split(" ").map((w) => ({ t: w, d: 0 }))).map((w) => ({
+            t: w.t,
+            css: "display:inline-block" + (red ? "" : ";animation:wordin .7s cubic-bezier(.16,1,.3,1) both;animation-delay:" + w.d + "ms")
+          }))
+        })),
+        jobBars: [0, 1, 2].map((i) => ({
+          title: (D.eps[i] || {}).title || "",
+          fill: "position:absolute;left:0;right:0;bottom:0;height:100%;background:linear-gradient(to top," + ["#c1121f", "#d9a34b", "#a58ac6"][i] + ",rgba(255,255,255,.05));transform-origin:bottom" + (red ? "" : ";animation:fill 1s ease-out " + (0.3 + i * 0.75) + "s both"),
+          label: "font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#8b8378;text-transform:uppercase" + (red ? "" : ";animation:fadein .6s ease-out " + (1.1 + i * 0.75) + "s both")
+        })),
+        setGrain: this.ref("grain"), setClock: this.ref("backClock"), setCount: this.ref("backCount"), setWave: this.ref("backWave"),
+        next: this.backNext, skip: this.backSkip,
+        dots: D.backstory.map((x, i) => ({
+          css: "height:2px;width:" + (i === G.backI ? "34px" : "16px") + ";background:" + (i === G.backI ? "#c1121f" : i < G.backI ? "#6b1a1f" : "#33333a")
+        }))
+      };
+    }
+
+    // dashboard
+    V.eps = D.eps.map((e, idx) => {
+      const unlocked = this.epUnlocked(e.n);
+      const st = G.epStats[e.n] || { f: 0, c: 0, q: 0 };
+      const done = !!G.doneEps[e.n];
+      return {
+        n: e.n, title: e.title, brief: e.brief, unlocked,
+        anim: "animation:fadeup .5s ease-out " + (idx * 0.15) + "s both",
+        status: done ? "✓ COMPLETE" : unlocked ? "AVAILABLE" : e.lock,
+        statusColour: done ? "#5c8e63" : unlocked ? "#d9a34b" : "#71717a",
+        stats: done ? st.f + " facts · " + st.c + " contradiction" + (st.c === 1 ? "" : "s") + " · " + st.q + " questions" : null,
+        btn: done ? "REPLAY" : "PLAY", open: () => this.startEp(e.n)
+      };
+    });
+
+    const ep = this.ep();
+    V.epNo = ep ? ep.n : 1;
+    V.epTitle = ep ? ep.title : "";
+    const activeNs = G.npcId ? this.ns() : null;
+    const hasCounsel = activeNs && activeNs.counsel;
+    V.epBg = hasCounsel ? "./suitcase.png" : "./alibi_bg_ep" + (ep ? ep.n : 1) + ".jpg";
+    V.recapBgImage = ep && ep.n === 2 ? "./evidence2.png" : "./confidential.png";
+    V.cliffLine = (ep && ep.cliff) || "";
+    V.cliffCountLabel = "NEXT EPISODE IN " + Math.max(1, G.cliffCount) + "...";
+    V.cliffSkip = this.cliffSkip;
+
+    // briefing
+    if (G.scr === "brief") {
+      const n = G.briefFor, b = D.briefs[n], e = D.eps[n - 1];
+      V.brief = {
+        n, title: e ? e.title : "", objective: b ? b.objective : "",
+        meet: b ? b.meet.map((m) => ({ name: m[0], role: "— " + m[1], dot: "width:6px;height:6px;background:#c1121f;flex:none;display:inline-block" })) : [],
+        mechTitle: b ? b.mech[0] : "", mechBody: b ? b.mech[1] : "",
+        leave: b ? b.leave.map((x) => ({ text: x })) : [],
+        begin: this.beginPlay
+      };
+    }
+
+    // board pins
+    const mk = (b, forAcc) => ({
+      id: b.id, label: b.label, src: b.src, role: (D.ev[b.id] && D.ev[b.id].role ? D.ev[b.id].role : "support").toUpperCase(),
+      css: forAcc
+        ? "position:absolute;left:" + Math.round(b.accX) + "px;top:" + Math.round(b.accY) + "px;width:148px;transform:rotate(" + b.rot.toFixed(2) + "deg);cursor:pointer;z-index:5"
+        : this.pinCss(b),
+      inner: this.pinInner(b, forAcc && G.acc.sel === b.id), photo: this.photoCss(b),
+      down: (e) => this.dragStart(b.id, e),
+      pick: () => this.pickPin(b.id),
+      present: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.present(b.id); },
+      btnLabel: G.presenting === b.id ? "PRESENTING" : "PRESENT",
+      btnCss: "background:" + (G.presenting === b.id ? "#a4161a" : "#26241f") + ";border:none;padding:4px 7px;font-family:'Outfit',sans-serif;font-size:7px;letter-spacing:.12em;color:#efe9dd;text-transform:uppercase;flex:none"
+    });
+    V.pins = G.board.map((b) => mk(b, false));
+    const c1 = {};
+    G.board.forEach((b) => { c1[b.id] = { x: b.x + 74, y: b.y + 62 }; });
+    V.strings = G.strings.filter((s) => c1[s.a] && c1[s.b]).map((s) => ({ x1: c1[s.a].x, y1: c1[s.a].y, x2: c1[s.b].x, y2: c1[s.b].y }));
+
+    // play
+    if (G.npcId && ep && this.npc() && this.ns()) {
+      const npc = this.npc(), ns = this.ns();
+        V.roster = ep.npcs.map((id) => {
+          const n = D.npcs[id], s = G.ns[id];
+          const on = id === G.npcId;
+          return {
+            id, name: n ? n.name : id, tag: (n ? n.role : "") + (s && s.q ? " · " + s.q + "Q" : ""), pick: () => this.pickNpc(id),
+            bar: "width:3px;align-self:stretch;background:" + (n ? n.hue : "#a4161a") + ";flex:none;display:inline-block;min-height:30px",
+            css: "display:flex;gap:10px;align-items:stretch;text-align:left;background:" + (on ? "#1a1216" : "#131316") + ";border:1px solid " + (on ? "#a4161a" : "#27272a") + ";padding:10px 12px;color:" + (on ? "#f4efe5" : "#a1a1aa") + ";width:100%;text-transform:uppercase"
+          };
+        });
+        const cal = npc.suspect && ns.calib < 2;
+        const tier = ns.counsel && D.counsel && D.counsel.tiers ? D.counsel.tiers[ns.counsel.tier] : null;
+        V.cur = {
+          name: npc.name, role: npc.role, initials: npc.initials, asked: ns.q,
+          avatar: "width:52px;height:52px;flex:none;border:1px solid " + npc.hue + ";background:linear-gradient(160deg,#22222a,#14141a);display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-size:16px;letter-spacing:.06em;color:" + npc.hue,
+          baseLabel: cal ? "UNCALIBRATED" : (npc.baseline != null ? npc.baseline.toFixed(2) : "0.20"),
+          plainCount: !ui.poly,
+          counselBlock: !!(ui.counsel && npc.suspect && (ns.counsel || ns.q >= 5)),
+          counselCss: "border:1px solid " + (ns.counsel ? "#a4161a" : "#8a6a2f") + ";background:" + (ns.counsel ? "#170a0c" : "#171208") + ";padding:12px;color:" + (ns.counsel ? "#e0424a" : "#d9a34b"),
+          counselLine: ns.counsel ? "COUNSEL PRESENT · " + (tier ? tier.name : "") + " · ×" + (tier ? tier.mult.toFixed(1) : "1.0") : "COUNSEL: " + Math.max(1, 8 - ns.q) + " QUESTION(S) AWAY",
+          overruleLine: ns.counsel ? "OVERRULE CHALLENGES: " + "●".repeat(ns.overrules || 0) + "○".repeat(Math.max(0, 2 - (ns.overrules || 0))) : "SUPPRESSION PENDING"
+        };
+      V.lines = (G.lines[G.npcId] || []).map((l, i, arr) => {
+        const you = l.who === "you";
+        const sys = l.who === "the chair" || l.who === "clerk";
+        return {
+          name: you ? "YOU · INSPECTOR" : (sys ? l.who.toUpperCase() : l.who),
+          tag: l.tag ? " " + l.tag : "",
+          text: l.text, caret: G.typing && i === arr.length - 1,
+          wrap: you ? "margin:0 0 20px auto;max-width:60%;display:flex;flex-direction:column;align-items:flex-end" : "margin-bottom:22px",
+          head: "display:flex;align-items:center;gap:8px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.22em;color:#a1a1aa;margin-bottom:7px;text-transform:uppercase",
+          bar: you || sys ? "display:none" : "width:2px;height:12px;background:" + (l.hue || "#a4161a") + ";display:inline-block",
+          css: you
+            ? "background:#18181b;border:1px solid #27272a;padding:11px 14px;font-size:16px;line-height:1.65;color:#d4d4d8;text-align:right"
+            : sys
+              ? "font-size:15px;line-height:1.7;color:#a1a1aa;font-style:italic"
+              : "font-size:17px;line-height:1.7;color:#e4e4e7;max-width:68ch;text-wrap:pretty"
+        };
+      });
+      V.placeholder = cal
+        ? (ns.calib === 0 ? "CONTROL QUESTION 1 — ask the subject to state their name" : "CONTROL QUESTION 2 — ask whether today is Tuesday")
+        : (G.presenting ? "Put the question with the document in your hand…" : "Type your question, or tap one above.");
+      V.inputDisabled = G.typing || !!G.objection;
+      V.askCss = "background:" + (V.inputDisabled ? "#26262c" : "#a4161a") + ";border:none;padding:14px 20px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:" + (V.inputDisabled ? "#71717a" : "#f6f1e7") + ";text-transform:uppercase;flex:none";
+      V.calibBanner = cal ? "CALIBRATION PHASE " + (ns.calib + 1) + " OF 2 — the machine must learn this person's resting arousal before it can accuse them of anything" : null;
+      V.presenting = G.presenting ? { label: D.ev[G.presenting].label } : null;
+      V.clearPresent = this.clearPresent;
+      V.chips = this.chipList().map((t) => ({ text: t, pick: () => this.pickChip(t) }));
+      V.hintStrip = (G.hintFor === G.ep && G.scr === "play") ? D.keysHint : null;
+      const VO = this.V(), rt = this.tierOf(), rTier = VO.tiers[rt], rNum = Math.round(G.rating);
+      const floored = G.turn - G.lastProgress >= 8 && this.rawTier() !== rt;
+      V.rate = {
+        num: rNum, name: rTier.name, note: floored ? "You have stalled — they are easing off." : rTier.note,
+        wrap: "position:relative;padding:5px 11px;border:1px solid #27272a;background:#0f0f13;text-align:right" +
+          (G.ratePulse === "up" ? ";animation:ratepulse .9s ease-out" : G.ratePulse === "down" ? ";animation:ratedrop .9s ease-out" : ""),
+        numCss: "font-family:'Outfit',sans-serif;font-size:12px;letter-spacing:.1em;color:" + rTier.colour,
+        nameCss: "font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:" + rTier.colour + ";text-transform:uppercase",
+        cells: Array.from({ length: 10 }).map((x, i) => ({
+          css: "width:7px;height:9px;display:inline-block;background:" + (i < Math.round(G.rating / 10) ? rTier.colour : "#26262c")
+        })),
+        panel: G.ratePanel,
+        open: () => { this.G.ratePanel = true; this.up(); },
+        close: () => { this.G.ratePanel = false; this.up(); },
+        effect: VO.tierEffects[rt].join(" · "),
+        hist: (G.ratingHist.length ? G.ratingHist.slice(0, 5) : [{ d: 0, reason: "Nothing has moved it yet. It starts at fifty.", at: "" }]).map((h) => ({
+          d: (h.d > 0 ? "+" : "") + h.d,
+          reason: h.reason,
+          dCss: "width:34px;flex:none;color:" + (h.d > 0 ? "#5c8e63" : h.d < 0 ? "#d9a34b" : "#52525b")
+        }))
+      };
+      V.polyNote = ns.counsel ? "AMPLITUDE SUPPRESSED BY COUNSEL" : "READINGS ARE DEVIATION FROM THIS PERSON, NOT ABSOLUTE";
+      V.chans = [
+        { key: "eda", label: "EDA", desc: "accumulated stress" },
+        { key: "cardio", label: "CARDIO", desc: "reaction to this question" },
+        { key: "resp", label: "RESP", desc: "breathing pattern" },
+        { key: "tremor", label: "TREMOR", desc: "word-level strain" }
+      ].map((c) => ({ label: c.label, desc: c.desc, setLine: this.ref(c.key + "Line"), setBase: this.ref(c.key + "Base"), setDev: this.ref(c.key + "Dev") }));
+
+      V.objectives = this.objList().map((o) => {
+        const done = this.objIsDone(o);
+        return {
+          label: o.label, mark: done ? "☑" : "☐",
+          css: "display:flex;gap:10px;align-items:flex-start;padding:4px 6px;margin:-4px -6px" + (G.objFlash[o.label] ? ";animation:tick 1.4s ease-out" : ""),
+          markCss: "font-family:'Outfit',sans-serif;font-size:13px;color:" + (done ? "#5c8e63" : "#71717a") + ";flex:none;line-height:1.4",
+          textCss: "font-size:14px;line-height:1.45;color:" + (done ? "#5c8e63" : "#d4d4d8") + (done ? ";text-decoration:line-through" : "")
+        };
+      });
+
+      V.collectedLabel = (ui.board ? "EVIDENCE · " : "ESTABLISHED · ") + G.board.length;
+      V.collectedEmpty = G.board.length === 0;
+      V.collected = G.board.map((b) => ({
+        label: b.label,
+        css: "display:flex;gap:8px;align-items:center;border:1px solid " + (G.presenting === b.id ? "#a4161a" : "#27272a") + ";background:" + (G.presenting === b.id ? "#170a0c" : "#111114") + ";padding:8px 9px",
+        canPresent: ui.board,
+        present: () => this.present(b.id),
+        btnLabel: G.presenting === b.id ? "HELD" : "PRESENT",
+        btnCss: "background:" + (G.presenting === b.id ? "#a4161a" : "transparent") + ";border:1px solid " + (G.presenting === b.id ? "#a4161a" : "#3f3f46") + ";padding:6px 8px;font-family:'Outfit',sans-serif;font-size:8px;letter-spacing:.14em;color:#d4d4d8;text-transform:uppercase;flex:none"
+      }));
+
+      // Real engagement, not a headcount: every suspect must be calibrated and
+      // asked at least 5 real (topic-matched) questions before the accusation
+      // screen opens. Deliberately does not require a broken claim -- that would
+      // force Hale's confession before the player can accuse, which would hand
+      // them the answer and erase the false-positive lesson.
+      const ready3 = ep.npcs.every((id) => { const s = G.ns[id]; return s && s.calib >= 2 && s.topicHits >= 5; });
+      const need = ep.need.filter((f) => !G.facts[f]);
+      V.concludeShow = ep.n === 3 ? true : need.length === 0;
+      V.concludeLabel = ep.n === 3 ? (ready3 ? "MAKE THE ACCUSATION" : "CALIBRATE AND QUESTION ALL THREE SUSPECTS FIRST") : "CONCLUDE EPISODE " + ep.n;
+      V.concludeCss = "background:" + (ep.n === 3 && !ready3 ? "#26262c" : "#a4161a") + ";border:none;padding:12px 20px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:" + (ep.n === 3 && !ready3 ? "#71717a" : "#f6f1e7") + ";text-transform:uppercase;flex:none";
+      V.conclude = () => { if (ep.n === 3 && !ready3) return; this.conclude(); };
+      V.footNote = ep.n === 3
+        ? "EVIDENCE BREAKS CLAIMS · TWO OVERRULES PER INTERROGATION · COUNSEL AT QUESTION 8"
+        : (need.length ? "STILL WANTED: " + need.map((f) => D.ev[f].label).join(" · ") : "EVERYTHING THIS EPISODE OWED YOU IS ON THE BOARD");
+
+      if (G.help) {
+        const open = this.objList().filter((o) => !this.objIsDone(o));
+        const chip = (this.chipList() || [])[0] || "Ask them where they were at twenty to ten.";
+        V.help = {
+          objective: open.length ? open[0].label : "Everything this episode asked of you is done. Conclude the episode.",
+          collected: G.board.length ? G.board.map((b) => b.label).join(" · ") : "Nothing yet.",
+          suggestion: chip,
+          use: () => this.pickChip(chip)
+        };
+      }
+    }
+
+    // recap
+    if (G.scr === "recap") {
+      const b = G.recapBeats[Math.min(G.recapBeat, G.recapBeats.length - 1)] || { label: "", text: "" };
+      const i = Math.max(0, G.recapBeat);
+      const bgs = [
+        "background:linear-gradient(140deg,rgba(20,19,25,0.5),rgba(9,9,11,0.85) 70%)",
+        "background:linear-gradient(200deg,rgba(25,18,22,0.5),rgba(9,9,11,0.85) 65%)",
+        "background:linear-gradient(60deg,rgba(18,22,26,0.5),rgba(9,9,11,0.85) 70%)",
+        "background:linear-gradient(320deg,rgba(26,21,18,0.5),rgba(9,9,11,0.85) 68%)"
+      ];
+      V.recap = {
+        label: b.label, text: b.text, bg: bgs[i % 4], skip: this.recapSkip,
+        cx: 24 + i * 18, rx: 60 - i * 12, ly: 20 + i * 15, ly2: 80 - i * 12,
+        dots: G.recapBeats.map((x, j) => ({ css: "width:26px;height:2px;background:" + (j <= i ? "#c1121f" : "#3f3f46") }))
+      };
+    }
+
+    // accusation
+    if (G.scr === "acc") {
+      const A = G.acc, cs = this.caseStrength();
+      const rows = Math.max(2, Math.ceil(G.board.length / 5));
+      const accH = 44 + rows * 190;
+      // F11 — scale the fixed 940px board down to fit via CSS transform rather than
+      // reflowing pin x/y, so string endpoints (drawn in the same untouched
+      // coordinate space) stay attached to their pins at any width. 340 is the
+      // accusation screen's own fixed right sidebar; 24 is a scrollbar/edge margin.
+      const accScale = Math.min(1, Math.max(0.55, (G.vw - 340 - 24) / 940));
+      V.acc = {
+        attempts: A.attempts, msg: A.msg, pins: G.board.map((b) => mk(b, true)), lock: this.lock,
+        back: () => { if (G.doneEps[3] || !G.npcId) this.go("select"); else this.go("play"); },
+        backLabel: "BACK",
+        wrapStyle: "position:relative;width:" + Math.round(940 * accScale) + "px;height:" + Math.round(accH * accScale) + "px",
+        surface: "position:absolute;top:0;left:0;width:940px;height:" + accH + "px;transform:scale(" + accScale + ");transform-origin:top left",
+        slots: D.slots.map((s) => {
+          const m = A.made[s.id];
+          return {
+            label: s.label, desc: s.desc,
+            strengthLabel: m ? (m.strength >= 1 ? "HARD 1.00" : m.strength >= 0.5 ? "CIRCUMSTANTIAL " + m.strength.toFixed(2) : "HEARSAY " + m.strength.toFixed(2)) : "NO STRING",
+            detail: m ? D.ev[m.a].label + " → " + D.ev[m.b].label : "Not yet run.",
+            css: "border:1px solid " + (m ? "#8a6a2f" : "#27272a") + ";background:" + (m ? "#12100c" : "#111114") + ";padding:13px"
+          };
+        }),
+        strings: (() => {
+          const o = {}; G.board.forEach((b) => { o[b.id] = { x: b.accX + 74, y: b.accY + 62 }; });
+          return D.slots.filter((s) => A.made[s.id]).map((s) => {
+            const m = A.made[s.id];
+            return o[m.a] && o[m.b] ? { x1: o[m.a].x, y1: o[m.a].y, x2: o[m.b].x, y2: o[m.b].y } : null;
+          }).filter(Boolean);
+        })(),
+        strengthPct: Math.round(cs * 100) + "%",
+        meter: Array.from({ length: 10 }).map((_, i) => ({ css: "flex:1;height:12px;background:" + (i < Math.round(cs * 10) ? (cs < 0.5 ? "#a4161a" : "#d9a34b") : "#1c1c21") })),
+        warn: cs < 0.5 ? "THE DA WILL NOT FILE ON THIS." : null,
+        lockLabel: "LOCK THE ACCUSATION · ATTEMPT " + Math.min(2, A.attempts + 1) + " OF 2",
+        lockCss: "background:" + (D.slots.every((s) => A.made[s.id]) ? "#a4161a" : "#26262c") + ";border:none;padding:15px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.2em;color:" + (D.slots.every((s) => A.made[s.id]) ? "#f6f1e7" : "#71717a") + ";text-transform:uppercase"
+      };
+    }
+
+    // verdict / season 2
+    if (G.verdict) {
+      const v = G.verdict, name = D.ev[v.accused].label.split(",")[0];
+      V.verdict = {
+        kicker: v.win ? "CROWN COURT · " + D.caseMeta.no : "THE CROWN DECLINES · " + D.caseMeta.no,
+        head: v.win ? "CONVICTED" : "WALKED",
+        colour: v.win ? "#e6dcc6" : "#c1121f",
+        sub: v.win ? name.toUpperCase() + " · MURDER · LIFE" : name.toUpperCase() + " LEAVES BY THE FRONT DOORS",
+        body: v.win
+          ? "He held it twice and gave it up on the third. The string held because the paper held: a badge swipe at twenty-one thirty-eight and a cable with his employer's throat printed on it."
+          : "You had the right instrument and the wrong person. Somewhere in the transcript a man told you where he was and the needle barely moved, because he was not frightened of you. He was frightened of the paperwork.",
+        stats: [
+          { k: "CASE STRENGTH", v: Math.round(v.strength * 100) + "%" },
+          { k: "COUNSEL FACED", v: "×" + v.mult.toFixed(1) },
+          { k: "CONTRADICTIONS", v: G.contras.length },
+          { k: "FINAL SCORE", v: v.score }
+        ],
+        btn: v.walked && !G.seenSeason2 ? "SIX WEEKS LATER" : "OPEN THE CASE REVIEW",
+        next: () => this.go(v.walked && !G.seenSeason2 ? "season2" : "debrief")
+      };
+      V.season = {
+        kicker: "SIX WEEKS LATER · MERIDIAN DATA GROUP",
+        body: "The badge that opened the garage at twenty-one thirty-eight opens it again on a Tuesday in March, and this time there is nobody at the desk at all.",
+        next: () => { G.seenSeason2 = true; this.go("debrief"); }
+      };
+    }
+
+    // debrief
+    if (G.scr === "debrief") {
+      const accusedId = G.verdict ? G.verdict.accused : null;
+      const wrongOne = accusedId && accusedId !== D.truth.killer ? accusedId : null;
+      const peaks = G.peaks.slice().sort((a, b) => b.val - a.val).filter((p, i, arr) => arr.findIndex((x) => x.short === p.short && x.on === p.on) === i).slice(0, 8);
+      const key = wrongOne ? D.ev[wrongOne].label.split(",")[0].split(" ").slice(-1)[0].toUpperCase() : null;
+      peaks.sort((a, b) => (key && b.short === key ? 1 : 0) - (key && a.short === key ? 1 : 0));
+      V.deb = {
+        wrongOne: !!wrongOne,
+        p1css: "border:1px solid " + (wrongOne ? "#a4161a" : "#27272a") + ";background:" + (wrongOne ? "#120a0c" : "#0e0e11") + ";padding:24px;margin-bottom:26px",
+        p1lead: wrongOne
+          ? "You charged the person the machine shouted loudest about. Here is what the machine was shouting about."
+          : "Every reading above 0.70 that you acted on, with the cause the instrument could not print.",
+        peaks: peaks.map((p, i) => ({
+          head: p.at + " — " + p.short + " SPIKED TO " + p.val.toFixed(2) + (i === 0 && wrongOne ? "  ← YOU CHARGED THIS ONE" : ""),
+          quote: "“" + p.on + "…”",
+          cause: p.cause,
+          css: "border-left:2px solid " + (i === 0 && wrongOne ? "#c1121f" : "#8a6a2f") + ";padding:" + (i === 0 && wrongOne ? "20px 22px" : "12px 16px") + ";margin-bottom:12px;background:#0b0b0e"
+        })),
+        log: G.dirLog.map((r) => ({
+          n: "T" + r.n + " " + r.at,
+          scores: "REL " + r.rel.toFixed(2) + " AGG " + r.agg.toFixed(2) + " EVB " + (r.evb ? "1" : "0") + (r.rep ? " REP" : ""),
+          q: "“" + r.q + "” → " + r.topic,
+          inject: (r.obj ? "OBJECTION: " + r.obj + " · " : "") + (r.notes.length ? r.notes.join(" · ") : "authored response served unmodified")
+        })),
+        restart: this.restart,
+        toEpilogue: () => this.go("epilogue"),
+        rateLead: "You were being measured the entire time. So was the machine you were watching.",
+        chartPoints: G.ratingCurve.map((v, i) => {
+          const w = G.ratingCurve.length > 1 ? (i / (G.ratingCurve.length - 1)) * 100 : 50;
+          return w.toFixed(1) + "%," + (100 - v) + "%";
+        }).join(" "),
+        tierLog: G.tierLog.map(t => ({ text: t.text })),
+        rateLog: (G.ratingHist.length ? G.ratingHist.slice().reverse() : [{ d: 0, reason: "The rating never moved.", at: "—", tier: "COMPETENT", turn: 0 }]).map((h) => ({
+          at: h.at || "—",
+          turn: h.turn,
+          d: (h.d > 0 ? "+" : "") + h.d,
+          dCss: "width:34px;flex:none;color:" + (h.d > 0 ? "#5c8e63" : h.d < 0 ? "#d9a34b" : "#52525b"),
+          reason: h.reason,
+          tier: h.tier || ""
+        }))
+      };
+      if (!V.deb.peaks.length) V.deb.peaks = [{ head: "NO READING ABOVE 0.70 WAS RECORDED", quote: "“You never pushed anybody hard enough to make the needle lie to you.”", cause: "an instrument nobody consulted", css: "border-left:2px solid #8a6a2f;padding:12px 16px;margin-bottom:12px;background:#0b0b0e" }];
+      if (!V.deb.log.length) V.deb.log = [{ n: "—", scores: "NO TURNS LOGGED", q: "—", inject: "—" }];
+    }
+
+    return V;
+  }
+}
+
+</script>
+</body>
+</html>
