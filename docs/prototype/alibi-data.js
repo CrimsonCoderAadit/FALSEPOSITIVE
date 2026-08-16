@@ -274,13 +274,13 @@ window.FP_DATA = {
         [["You are going to ask me about my rounds eventually.", 0.5], [" Everybody does. So ask me and let us be finished.", 0.48]]
       ],
       presents: {
-        patrol_gap: { r: [["...", 0.7], [" I was asleep.", 0.72], [" From about nine. In the back office with the door shut. There. Sack me, that is fine, that is the least of it.", 0.66]], cause: "sleeping on shift. UNRELATED TO THE HOMICIDE." }
+        patrol_gap: { r: [["...", 0.7], [" I was asleep.", 0.9], [" From about nine. In the back office with the door shut. There. Sack me, that is fine, that is the least of it.", 0.66]], cause: "sleeping on shift. UNRELATED TO THE HOMICIDE." }
       },
       topics: [
         { id: "rounds", recap: "his rounds", cause: "sleeping on shift. UNRELATED TO THE HOMICIDE.", k: ["rounds", "patrol", "21:00", "monitors", "screens", "shift", "desk", "your job", "walk", "checks", "logged"],
-          r: [["...Rounds.", 0.7], [" I did my rounds.", 0.72], [" Half nine and half eleven, like it says.", 0.68]] },
+          r: [["...Rounds.", 0.7], [" I did my rounds.", 0.9], [" Half nine and half eleven, like it says.", 0.68]] },
         { id: "where", recap: "where he was", cause: "sleeping on shift. UNRELATED TO THE HOMICIDE.", k: ["where were you", "twenty to ten", "21:40", "alibi", "that night", "location", "whereabouts", "at the time"],
-          r: [["Front desk.", 0.7], [" ...Mostly the front desk.", 0.74]] },
+          r: [["Front desk.", 0.7], [" ...Mostly the front desk.", 0.9]] },
         { id: "saw", recap: "who he saw going down", cause: "not wanting to be the one who says it", k: ["who did you see", "anyone", "who went down", "saw", "notice", "visitors", "people", "lift"],
           r: [["Mr Hale. Going toward the lift.", 0.45], [" Late on. I could not tell you when, and I am not going to guess with that machine running.", 0.52]] },
         { id: "door", recap: "the basement door", cause: "not wanting to be the one who says it", k: ["door", "basement door", "server room door", "locked", "unlocked", "keys", "propped"],
