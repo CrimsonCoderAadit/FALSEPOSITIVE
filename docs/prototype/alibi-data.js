@@ -381,7 +381,8 @@ window.FP_DATA = {
         { label: "Name the three in the building", facts: ["marcus_hale", "priya_raman", "danny_okonkwo"] }],
     2: [{ label: "The partial plate from the garage", facts: ["plate_number"] },
         { label: "The badge swipe log", facts: ["garage_log_2138"] }],
-    3: [{ label: "Break a suspect's claim", kind: "concede" },
+    3: [{ label: "Calibrate all three suspects", kind: "calibrated" },
+        { label: "Put five real questions to each suspect", kind: "engaged" },
         { label: "Run three strings on the board", kind: "strings" },
         { label: "Lock the accusation", kind: "locked" }]
   };

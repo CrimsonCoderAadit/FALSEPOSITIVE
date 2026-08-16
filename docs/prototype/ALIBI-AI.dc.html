@@ -991,7 +991,7 @@ class Component extends DCLogic {
     if (!G.ns[k]) {
       const n = this.npc(k);
       G.ns[k] = { q: 0, asked: {}, qtexts: [], unmatched: 0, lowRel: 0, calib: (n && n.suspect) ? 0 : 2, claims: {}, broken: false, counsel: null, overrules: 2, ev: 0, wasted: 0, relSum: 0, relN: 0, aggSum: 0, twice: {},
-        trust: 0.3, latticeSaid: {}, volunteered: false, lastTopic: null, leakTurn: -9, lastObjectionTurn: null };
+        trust: 0.3, latticeSaid: {}, volunteered: false, lastTopic: null, leakTurn: -9, lastObjectionTurn: null, topicHits: 0 };
     }
     return G.ns[k];
   }
@@ -1054,6 +1054,8 @@ class Component extends DCLogic {
     const G = this.G;
     if (o.facts) return o.facts.every((f) => G.facts[f]);
     if (o.kind === "concede") return Object.keys(G.ns).some((k) => { const s = G.ns[k]; return s.claims && Object.keys(s.claims).some((c) => s.claims[c].conceded); });
+    if (o.kind === "calibrated") return (this.ep().npcs || []).every((id) => G.ns[id] && G.ns[id].calib >= 2);
+    if (o.kind === "engaged") return (this.ep().npcs || []).every((id) => G.ns[id] && G.ns[id].topicHits >= 5);
     if (o.kind === "strings") return this.D.slots.every((s) => G.acc.made[s.id]);
     if (o.kind === "locked") return G.acc.attempts > 0;
     return false;
@@ -1403,6 +1405,10 @@ class Component extends DCLogic {
       if (!ns.counsel) this.arriveCounsel();
     }
     const m = this.match(low);
+    // Real engagement, for the episode-3 gate: a turn only counts once it actually
+    // landed on an authored, unlocked topic — not a fallback, a deflect, or a
+    // refusal the player has no grounds for yet.
+    if (m && !m.refused) ns.topicHits++;
     const obj = (intent === "bluff" && ns.counsel)
       ? { key: "assumes", ground: D.counsel.names.assumes, line: D.counsel.lines.assumes }
       : this.objectionFor(low, sc, intent);
@@ -2387,10 +2393,15 @@ class Component extends DCLogic {
         btnCss: "background:" + (G.presenting === b.id ? "#a4161a" : "transparent") + ";border:1px solid " + (G.presenting === b.id ? "#a4161a" : "#3f3f46") + ";padding:6px 8px;font-family:'Outfit',sans-serif;font-size:8px;letter-spacing:.14em;color:#d4d4d8;text-transform:uppercase;flex:none"
       }));
 
-      const ready3 = ep.npcs.filter((id) => G.ns[id] && G.ns[id].q >= 3).length >= 2;
+      // Real engagement, not a headcount: every suspect must be calibrated and
+      // asked at least 5 real (topic-matched) questions before the accusation
+      // screen opens. Deliberately does not require a broken claim -- that would
+      // force Hale's confession before the player can accuse, which would hand
+      // them the answer and erase the false-positive lesson.
+      const ready3 = ep.npcs.every((id) => { const s = G.ns[id]; return s && s.calib >= 2 && s.topicHits >= 5; });
       const need = ep.need.filter((f) => !G.facts[f]);
       V.concludeShow = ep.n === 3 ? true : need.length === 0;
-      V.concludeLabel = ep.n === 3 ? (ready3 ? "MAKE THE ACCUSATION" : "INTERROGATE TWO SUSPECTS FIRST") : "CONCLUDE EPISODE " + ep.n;
+      V.concludeLabel = ep.n === 3 ? (ready3 ? "MAKE THE ACCUSATION" : "CALIBRATE AND QUESTION ALL THREE SUSPECTS FIRST") : "CONCLUDE EPISODE " + ep.n;
       V.concludeCss = "background:" + (ep.n === 3 && !ready3 ? "#26262c" : "#a4161a") + ";border:none;padding:12px 20px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:" + (ep.n === 3 && !ready3 ? "#71717a" : "#f6f1e7") + ";text-transform:uppercase;flex:none";
       V.conclude = () => { if (ep.n === 3 && !ready3) return; this.conclude(); };
       V.footNote = ep.n === 3
