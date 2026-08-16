@@ -1409,7 +1409,11 @@ class Component extends DCLogic {
     // landed on an authored, unlocked topic — not a fallback, a deflect, or a
     // refusal the player has no grounds for yet.
     if (m && !m.refused) ns.topicHits++;
-    const obj = (intent === "bluff" && ns.counsel)
+    // A bluff only draws an "assumes facts not in evidence" objection when that
+    // ground is actually available to the counsel currently seated — a duty
+    // solicitor (tier 0) doesn't get it, and shouldn't object as if they did.
+    const bluffGrounds = ns.counsel ? D.counsel.tiers[ns.counsel.tier].grounds : [];
+    const obj = (intent === "bluff" && ns.counsel && bluffGrounds.indexOf("assumes") >= 0)
       ? { key: "assumes", ground: D.counsel.names.assumes, line: D.counsel.lines.assumes }
       : this.objectionFor(low, sc, intent);
     const built = this.build(raw, low, sc, m, npc, ns);
