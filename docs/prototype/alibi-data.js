@@ -305,6 +305,7 @@ window.FP_DATA = {
     teach: "A word, Inspector, as we shall be here some time. Put a document in front of my client and I cannot object on relevance, nor on facts not in evidence. Wave your suspicions about and I shall object all evening.",
     lines: {
       relevance: "Objection. I cannot see what my client's taste in public houses has to do with a dead man in a basement.",
+      relevancePaper: "Objection. My client has answered that. If you have something on paper, show it.",
       badgering: "Objection — badgering. My client is a witness, Inspector, not a coconut at a fair.",
       leading: "Objection. The Inspector has put the answer into the question and left my client to sign it.",
       speculation: "Objection. You are inviting my client to imagine. Charge his imagination, if you like.",

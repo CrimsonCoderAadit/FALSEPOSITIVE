@@ -991,7 +991,7 @@ class Component extends DCLogic {
     if (!G.ns[k]) {
       const n = this.npc(k);
       G.ns[k] = { q: 0, asked: {}, qtexts: [], unmatched: 0, lowRel: 0, calib: (n && n.suspect) ? 0 : 2, claims: {}, broken: false, counsel: null, overrules: 2, ev: 0, wasted: 0, relSum: 0, relN: 0, aggSum: 0, twice: {},
-        trust: 0.3, latticeSaid: {}, volunteered: false, lastTopic: null, leakTurn: -9 };
+        trust: 0.3, latticeSaid: {}, volunteered: false, lastTopic: null, leakTurn: -9, lastObjectionTurn: null };
     }
     return G.ns[k];
   }
@@ -1238,11 +1238,33 @@ class Component extends DCLogic {
     return k;
   }
 
+  // Case relevance, distinct from topic novelty (openKeywords, above): every topic on
+  // this NPC whether asked or not, every entity the voice layer recognises, and every
+  // fact/evidence label in the case. A question can be perfectly relevant to the
+  // murder while re-treading a topic already asked once — relevance and novelty are
+  // not the same signal, and only novelty should ever go stale.
+  relKeywords() {
+    const npc = this.npc(), D = this.D, V = this.V();
+    let k = [];
+    (npc.topics || []).forEach((t) => { k = k.concat(t.k); });
+    if (V && V.entities) Object.keys(V.entities).forEach((id) => { k = k.concat(V.entities[id].k); });
+    Object.keys(D.ev).forEach((id) => {
+      k.push(id.replace(/_/g, " "));
+      D.ev[id].label.toLowerCase().split(/[^a-z0-9]+/).forEach((w) => { if (w.length > 3) k.push(w); });
+    });
+    return k;
+  }
+
+  hitCount(keys, low) {
+    let hits = 0;
+    keys.forEach((k) => { if (low.indexOf(" " + k) >= 0 || low.indexOf(k + " ") >= 0) hits += k.indexOf(" ") >= 0 ? 2 : 1; });
+    return hits;
+  }
+
   score(low, raw) {
     const D = this.D, G = this.G, ns = this.ns();
-    let hits = 0;
-    this.openKeywords().forEach((k) => { if (low.indexOf(" " + k) >= 0 || low.indexOf(k + " ") >= 0) hits += k.indexOf(" ") >= 0 ? 2 : 1; });
-    const rel = Math.min(1, hits / 4);
+    const rel = Math.min(1, this.hitCount(this.relKeywords(), low) / 4);
+    const nov = Math.min(1, this.hitCount(this.openKeywords(), low) / 4);
     let a = 0;
     D.hostile.forEach((h) => { if (low.indexOf(h) >= 0) a += 0.35; });
     const letters = raw.replace(/[^a-zA-Z]/g, "");
@@ -1263,7 +1285,7 @@ class Component extends DCLogic {
       const inter = words.filter((w) => pw.indexOf(w) >= 0).length;
       if (inter / Math.max(words.length, pw.length) > 0.6) rep = true;
     });
-    return { rel, agg, evb, rep };
+    return { rel, nov, agg, evb, rep };
   }
 
   match(low) {
@@ -1310,13 +1332,25 @@ class Component extends DCLogic {
     this.pushLine("clerk", "Counsel enters and sits. " + T.name + " does not look at " + npc.name.split(" ").slice(-1)[0] + ".", "COUNSEL SEATED");
   }
 
-  objectionFor(low, sc) {
-    const D = this.D, ns = this.ns();
+  objectionFor(low, sc, intent) {
+    const D = this.D, G = this.G, ns = this.ns();
     if (!ns.counsel) return null;
+    // Hard ceiling on objection density: nothing fires for two turns after the last
+    // one the player actually had to withdraw for.
+    if (ns.lastObjectionTurn != null && G.turn - ns.lastObjectionTurn <= 2) return null;
     const g = D.counsel.tiers[ns.counsel.tier].grounds;
     const immune = sc.evb;
     const mk = (k) => ({ key: k, ground: D.counsel.names[k], line: D.counsel.lines[k] });
-    if (g.indexOf("relevance") >= 0 && !immune && sc.rel < 0.25) return mk("relevance");
+    // Counsel does not object to rapport, empathy, small talk, or personal questions
+    // on relevance grounds — "how are you holding up" is not a line of questioning
+    // about a public house.
+    const conversational = ["rapport", "empathy", "small", "personal"].indexOf(intent) >= 0;
+    if (g.indexOf("relevance") >= 0 && !immune && !conversational && sc.rel < 0.25) {
+      // Some real (if thin) relevance signal vs. none at all get different flavour:
+      // "show me paper" for a question that at least touches the case, the original
+      // "taste in public houses" line for one that touches nothing at all.
+      return { key: "relevance", ground: D.counsel.names.relevance, line: sc.rel > 0 ? D.counsel.lines.relevancePaper : D.counsel.lines.relevance };
+    }
     if (g.indexOf("badgering") >= 0 && sc.agg > 0.65) return mk("badgering");
     if (g.indexOf("leading") >= 0 && D.leadingPhrases.some((p) => low.indexOf(p) >= 0)) return mk("leading");
     if (g.indexOf("speculation") >= 0 && D.speculationPhrases.some((p) => low.indexOf(p) >= 0)) return mk("speculation");
@@ -1371,7 +1405,7 @@ class Component extends DCLogic {
     const m = this.match(low);
     const obj = (intent === "bluff" && ns.counsel)
       ? { key: "assumes", ground: D.counsel.names.assumes, line: D.counsel.lines.assumes }
-      : this.objectionFor(low, sc);
+      : this.objectionFor(low, sc, intent);
     const built = this.build(raw, low, sc, m, npc, ns);
     this.logDirector(raw, sc, m, built, obj);
     if (obj) { ns.wasted++; built.obj = obj; }
@@ -1547,8 +1581,8 @@ class Component extends DCLogic {
       tag = tag ? tag + " · COUNTER" : "COUNTER";
       notes.push("rating tier DANGEROUS → subject counter-interrogates");
     }
-    if (reveals.length && sc.rel > 0.5) this.adjust(4, "Relevant question turned up new material");
-    if (m && !m.refused && ns.lastTopic && ns.lastTopic !== m.topic.id && sc.rel > 0.35) this.adjust(3, "Follow-up built on the last answer");
+    if (reveals.length && sc.nov > 0.5) this.adjust(4, "Relevant question turned up new material");
+    if (m && !m.refused && ns.lastTopic && ns.lastTopic !== m.topic.id && sc.nov > 0.35) this.adjust(3, "Follow-up built on the last answer");
     ns.lastTopic = m && m.topic ? m.topic.id : ns.lastTopic;
 
     segs = segs.map((s) => [s[0], s[1]]);
@@ -1727,6 +1761,7 @@ class Component extends DCLogic {
   sustain = () => {
     const G = this.G, ns = this.ns();
     this.adjust(-3, "Objection sustained against you");
+    ns.lastObjectionTurn = G.turn;
     G.objection = null;
     this.live.sup = this.D.counsel.tiers[ns.counsel.tier].sup;
     if (this.pend) {
