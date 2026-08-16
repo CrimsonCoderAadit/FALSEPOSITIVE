@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<title>FALSE POSITIVE — The Black Box Murders</title>
 <html>
 <head>
 <meta charset="utf-8">
@@ -8,8 +8,7 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;1,6..96,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;1,6..96,400&family=Outfit:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
 <style>
 html,body{margin:0;padding:0;background:#09090b}
 *{box-sizing:border-box}
@@ -54,23 +53,23 @@ button{cursor:pointer}
 <script src="./alibi-voice.js"></script>
 </helmet>
 
-<div style="height:100vh;width:100%;overflow:hidden;background:#09090b;color:#e4e4e7;font-family:'IBM Plex Sans',system-ui,sans-serif;position:relative">
+<div style="height:100vh;width:100%;overflow:hidden;background:#09090b;color:#e4e4e7;font-family:'Cormorant Garamond',serif;position:relative">
 
 <sc-if value="{{ scr.cold }}" hint-placeholder-val="{{ true }}">
-<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#17171c 0%,#09090b 70%);overflow:hidden">
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,rgba(23,23,28,0.85) 0%,rgba(9,9,11,0.95) 70%), url('./alibi_intro_bg.jpg') center/cover no-repeat;overflow:hidden">
   <div style="position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.035) 0px,rgba(255,255,255,.035) 1px,transparent 1px,transparent 3px);pointer-events:none"></div>
   <div style="position:absolute;left:0;right:0;height:120px;background:linear-gradient(to bottom,transparent,rgba(193,18,31,.10),transparent);animation:scan 4.5s linear infinite;pointer-events:none"></div>
-  <div style="font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.34em;font-size:11px;color:#8b8378;margin-bottom:26px">{{ force }} &nbsp;·&nbsp; {{ caseNo }}</div>
-  <div style="font-family:'Bodoni Moda',Didot,serif;font-size:96px;line-height:.9;letter-spacing:.02em;color:#f4efe5;animation:glitch 5s steps(1) infinite;text-align:center">ALIBI<span style="color:#c1121f">.</span>AI</div>
+  <div style="font-family:'Outfit',sans-serif;text-transform:uppercase;letter-spacing:.34em;font-size:11px;color:#8b8378;margin-bottom:26px">{{ force }} &nbsp;·&nbsp; {{ caseNo }}</div>
+  <div style="font-family:'Bodoni Moda',Didot,serif;font-size:96px;line-height:.9;letter-spacing:.02em;color:#f4efe5;animation:glitch 5s steps(1) infinite;text-align:center">FALSE P<span style="color:#c1121f">O</span>SITIVE</div>
   <div style="width:420px;height:1px;background:linear-gradient(to right,transparent,#a4161a,transparent);margin:26px 0 20px"></div>
-  <div style="font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.5em;font-size:14px;color:#d4d4d8">THE BLACK BOX MURDERS</div>
+  <div style="font-family:'Outfit',sans-serif;text-transform:uppercase;letter-spacing:.5em;font-size:14px;color:#d4d4d8">THE BLACK BOX MURDERS</div>
   <div style="margin-top:44px;max-width:520px;text-align:center;font-size:16px;line-height:1.75;color:#a1a1aa">A gentleman is dead in a basement in the City of London, and the machine on the table is about to be extremely confident about it.</div>
-  <button onClick="{{ beginBack }}" style="margin-top:44px;background:#a4161a;border:none;padding:14px 30px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.24em;color:#f6f1e7;text-transform:uppercase">PRESS SPACE TO BEGIN</button>
+  <button onClick="{{ beginBack }}" style="margin-top:44px;background:#a4161a;border:none;padding:14px 30px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.24em;color:#f6f1e7;text-transform:uppercase">PRESS SPACE TO BEGIN</button>
 </div>
 </sc-if>
 
 <sc-if value="{{ scr.back }}">
-<div style="position:absolute;inset:0;background:#050506;overflow:hidden">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.4),rgba(5,5,6,0.85)), url('{{ back.bg }}') center/cover no-repeat;overflow:hidden;transition:background 0.3s ease-in">
   <div style="{{ back.stage }}">
 
     <div style="{{ back.kb }}">
@@ -89,7 +88,7 @@ button{cursor:pointer}
           <rect x="75" y="59" width="26" height="20" fill="rgba(193,18,31,.10)" stroke="#c1121f" strokeWidth="0.55" style="animation:pulse 3.4s ease-in-out infinite"></rect>
           <text x="75" y="86" fill="#8a3237" font-size="3.2" font-family="monospace" letter-spacing="0.6">RACK 03</text>
         </svg>
-        <div ref="{{ back.setClock }}" style="position:absolute;right:54px;top:48px;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.22em;color:#8a3237">23:08:00</div>
+        <div ref="{{ back.setClock }}" style="position:absolute;right:54px;top:48px;font-family:'Outfit',sans-serif;font-size:13px;letter-spacing:.22em;color:#8a3237">23:08:00</div>
       </sc-if>
 
       <sc-if value="{{ back.isVictim }}">
@@ -126,7 +125,7 @@ button{cursor:pointer}
             <div style="position:absolute;left:0;right:0;top:0;height:56px;background:linear-gradient(to bottom,transparent,rgba(193,18,31,.30),transparent);animation:sweep 3.4s linear infinite"></div>
           </div>
         </div>
-        <div ref="{{ back.setCount }}" style="position:absolute;right:54px;top:48px;font-family:'IBM Plex Mono',monospace;font-size:15px;letter-spacing:.24em;color:#c1121f">72:00:00</div>
+        <div ref="{{ back.setCount }}" style="position:absolute;right:54px;top:48px;font-family:'Outfit',sans-serif;font-size:15px;letter-spacing:.24em;color:#c1121f">72:00:00</div>
       </sc-if>
 
       <sc-if value="{{ back.isWave }}">
@@ -136,7 +135,7 @@ button{cursor:pointer}
             <polyline ref="{{ back.setWave }}" fill="none" stroke="#d9a34b" strokeWidth="1.6" points="0,100 600,100"></polyline>
           </svg>
         </div>
-        <div style="position:absolute;left:54px;top:48px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.24em;color:#5a5a63;text-transform:uppercase">VERITAS · SYNTHETIC FEED · CHANNEL 01</div>
+        <div style="position:absolute;left:54px;top:48px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.24em;color:#5a5a63;text-transform:uppercase">VERITAS · SYNTHETIC FEED · CHANNEL 01</div>
       </sc-if>
 
       <sc-if value="{{ back.isJob }}">
@@ -178,7 +177,7 @@ button{cursor:pointer}
           </div>
         </sc-for>
         <sc-if value="{{ back.showCta }}">
-          <button onClick="{{ back.next }}" style="margin-top:30px;background:#a4161a;border:none;padding:15px 32px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.24em;color:#f6f1e7;text-transform:uppercase;animation:fadein .6s ease-out both">{{ back.cta }} ▸</button>
+          <button onClick="{{ back.next }}" style="margin-top:30px;background:#a4161a;border:none;padding:15px 32px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.24em;color:#f6f1e7;text-transform:uppercase;animation:fadein .6s ease-out both">{{ back.cta }} ▸</button>
         </sc-if>
       </div>
     </div>
@@ -190,50 +189,51 @@ button{cursor:pointer}
     </sc-for>
   </div>
   <sc-if value="{{ back.pressShow }}">
-    <div style="position:absolute;left:0;right:0;bottom:66px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.34em;color:#e8e4dc;opacity:.4;text-transform:uppercase;animation:fadein .8s ease-out both;pointer-events:none">PRESS SPACE</div>
+    <div style="position:absolute;left:0;right:0;bottom:66px;text-align:center;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.34em;color:#e8e4dc;opacity:.4;text-transform:uppercase;animation:fadein .8s ease-out both;pointer-events:none">PRESS SPACE</div>
   </sc-if>
-  <button onClick="{{ back.skip }}" style="position:absolute;left:44px;bottom:36px;background:transparent;border:none;padding:6px 0;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;color:#6b6b74;text-transform:uppercase">SKIP BRIEFING</button>
+  <button onClick="{{ back.skip }}" style="position:absolute;left:44px;bottom:36px;background:transparent;border:none;padding:6px 0;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.22em;color:#6b6b74;text-transform:uppercase">SKIP BRIEFING</button>
   <sc-if value="{{ back.showNext }}">
-    <button onClick="{{ back.next }}" style="position:absolute;right:44px;bottom:30px;background:transparent;border:1px solid #3f3f46;padding:12px 22px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;color:#d4d4d8;text-transform:uppercase">CONTINUE ▸</button>
+    <button onClick="{{ back.next }}" style="position:absolute;right:44px;bottom:30px;background:transparent;border:1px solid #3f3f46;padding:12px 22px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.22em;color:#d4d4d8;text-transform:uppercase">CONTINUE ▸</button>
   </sc-if>
 </div>
 </sc-if>
 
 <sc-if value="{{ scr.select }}">
-<div style="position:absolute;inset:0;padding:46px 56px;overflow-y:auto;animation:fadeup .3s ease-out">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(16,16,20,0.65),rgba(9,9,11,0.90)), url('{{ epBg }}') center/cover no-repeat;padding:46px 56px;overflow-y:auto;overflow-x:hidden;transition:background 0.4s ease-out">
   <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;border-bottom:1px solid #27272a;padding-bottom:22px">
     <div>
-      <div style="font-family:'Bodoni Moda',Didot,serif;font-size:32px;color:#f4efe5">ALIBI<span style="color:#c1121f">.</span>AI</div>
-      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.24em;color:#a1a1aa;text-transform:uppercase;margin-top:10px">{{ caseNo }} · {{ victim }} · KILLED 21:40 · FOUND 23:10</div>
+      <div style="font-family:'Bodoni Moda',Didot,serif;font-size:32px;color:#f4efe5">FALSE P<span style="color:#c1121f">O</span>SITIVE</div>
+      <div style="font-family:'Outfit',sans-serif;text-transform:uppercase;letter-spacing:.26em;font-size:10px;color:#71717a;margin-top:2px">THE BLACK BOX MURDERS · SERIES 1</div>
+      <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.24em;color:#a1a1aa;text-transform:uppercase;margin-top:10px">{{ caseNo }} · {{ victim }} · KILLED 21:40 · FOUND 23:10</div>
     </div>
     <div style="display:flex;align-items:center;gap:14px">
       <div style="text-align:right">
-        <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.24em;color:#71717a;text-transform:uppercase">BEFORE THE LAWYERS</div>
+        <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.24em;color:#71717a;text-transform:uppercase">BEFORE THE LAWYERS</div>
         <div style="font-family:'Bodoni Moda',Didot,serif;font-size:26px;color:#d9a34b;margin-top:2px">{{ hoursLeft }} HOURS</div>
       </div>
-      <button onClick="{{ openCaseFile }}" style="background:transparent;border:1px solid #3f3f46;padding:11px 18px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">CASE FILE</button>
+      <button onClick="{{ openCaseFile }}" style="background:transparent;border:1px solid #3f3f46;padding:11px 18px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">CASE FILE</button>
     </div>
   </div>
 
-  <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.3em;color:#a1a1aa;margin:34px 0 18px;text-transform:uppercase">SERIES 1 — THREE EPISODES</div>
-  <div style="display:flex;gap:20px;align-items:stretch;flex-wrap:wrap">
+  <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.3em;color:#a1a1aa;margin:34px 0 18px;text-transform:uppercase;text-align:center">SERIES 1 — THREE EPISODES</div>
+  <div style="display:flex;gap:20px;align-items:stretch;flex-wrap:wrap;justify-content:center">
     <sc-for list="{{ eps }}" as="e" hint-placeholder-count="3">
-      <div style="width:320px;min-height:340px;background:#131316;border:1px solid #27272a;display:flex;flex-direction:column">
+      <div style="width:320px;min-height:340px;background:#131316;border:1px solid #27272a;display:flex;flex-direction:column;{{ e.anim }}">
         <div style="height:120px;background:linear-gradient(150deg,#1d1d22,#101014 60%,#191319);border-bottom:1px solid #27272a;position:relative;display:flex;align-items:flex-end;padding:14px">
           <div style="position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.03) 0 2px,transparent 2px 9px)"></div>
           <div style="font-family:'Bodoni Moda',Didot,serif;font-size:60px;color:#26262c;position:absolute;right:14px;top:2px">{{ e.n }}</div>
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.26em;color:#a1a1aa;position:relative">EPISODE {{ e.n }}</div>
+          <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.26em;color:#a1a1aa;position:relative">EPISODE {{ e.n }}</div>
         </div>
         <div style="padding:18px;display:flex;flex-direction:column;gap:12px;flex:1">
           <div style="font-family:'Bodoni Moda',Didot,serif;font-size:25px;color:#f4efe5;line-height:1.15">{{ e.title }}</div>
           <div style="font-size:15px;line-height:1.6;color:#a1a1aa;text-wrap:pretty;flex:1">{{ e.brief }}</div>
           <sc-if value="{{ e.stats }}">
-            <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;color:#5c8e63;text-transform:uppercase">{{ e.stats }}</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.14em;color:#5c8e63;text-transform:uppercase">{{ e.stats }}</div>
           </sc-if>
           <div style="border-top:1px solid #27272a;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px">
-            <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.16em;line-height:1.7;color:{{ e.statusColour }};text-transform:uppercase;flex:1">{{ e.status }}</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.16em;line-height:1.7;color:{{ e.statusColour }};text-transform:uppercase;flex:1">{{ e.status }}</div>
             <sc-if value="{{ e.unlocked }}">
-              <button onClick="{{ e.open }}" style="background:#a4161a;border:none;padding:11px 22px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#f6f1e7;text-transform:uppercase;flex:none">{{ e.btn }}</button>
+              <button onClick="{{ e.open }}" style="background:#a4161a;border:none;padding:11px 22px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#f6f1e7;text-transform:uppercase;flex:none">{{ e.btn }}</button>
             </sc-if>
           </div>
         </div>
@@ -244,30 +244,31 @@ button{cursor:pointer}
       <div style="width:320px;min-height:340px;background:#150c0e;border:1px solid #a4161a;display:flex;flex-direction:column;animation:fadeup .4s ease-out">
         <div style="height:120px;background:linear-gradient(150deg,#2a1013,#120608);border-bottom:1px solid #a4161a;position:relative;display:flex;align-items:flex-end;padding:14px">
           <div style="position:absolute;inset:0;background:repeating-linear-gradient(48deg,rgba(0,0,0,.3) 0 3px,transparent 3px 7px)"></div>
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.26em;color:#e0424a;position:relative">FINAL</div>
+          <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.26em;color:#e0424a;position:relative">FINAL</div>
         </div>
         <div style="padding:18px;display:flex;flex-direction:column;gap:12px;flex:1">
           <div style="font-family:'Bodoni Moda',Didot,serif;font-size:25px;color:#f4efe5;line-height:1.15">Make your accusation</div>
           <div style="font-size:15px;line-height:1.6;color:#a1a1aa;flex:1;text-wrap:pretty">Three strings on the board — means, opportunity, and a physical link. The Crown gets two attempts and no more.</div>
-          <button onClick="{{ toAcc }}" style="background:#a4161a;border:none;padding:13px 22px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#f6f1e7;text-transform:uppercase">OPEN THE BOARD</button>
+          <button onClick="{{ toAcc }}" style="background:#a4161a;border:none;padding:13px 22px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#f6f1e7;text-transform:uppercase">OPEN THE BOARD</button>
         </div>
       </div>
     </sc-if>
   </div>
-  <div style="margin-top:30px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;color:#71717a;text-transform:uppercase;line-height:2">EVIDENCE COLLECTED: {{ boardCount }} / 20 &nbsp;·&nbsp; CONTRADICTIONS LOGGED: {{ contraCount }}</div>
+  <div style="margin-top:30px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#71717a;text-transform:uppercase;line-height:2">EVIDENCE COLLECTED: {{ boardCount }} / 20 &nbsp;·&nbsp; CONTRADICTIONS LOGGED: {{ contraCount }}</div>
 </div>
 </sc-if>
 
 <sc-if value="{{ scr.brief }}">
-<div style="position:absolute;inset:0;overflow-y:auto;background:radial-gradient(ellipse at 50% 0%,#16161b,#09090b 70%);animation:fadeup .5s ease-out">
-  <div style="max-width:760px;margin:0 auto;padding:56px 40px 70px">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.34em;color:#a1a1aa;text-transform:uppercase">EPISODE {{ brief.n }}</div>
+<div style="position:absolute;inset:0;overflow-y:auto;background:radial-gradient(ellipse at 50% 0%,rgba(22,22,27,0.92),rgba(9,9,11,0.95) 70%), url('./alibi_intro_bg.jpg') center/cover no-repeat;animation:fadeup .5s ease-out">
+  <div style="position:absolute;left:0;right:0;height:120px;background:linear-gradient(to bottom,transparent,rgba(193,18,31,.08),transparent);animation:scan 4.5s linear infinite;pointer-events:none"></div>
+  <div style="position:relative;max-width:760px;margin:0 auto;padding:56px 40px 70px;animation:glitch 8s steps(1) infinite">
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.34em;color:#a1a1aa;text-transform:uppercase">EPISODE {{ brief.n }}</div>
     <div style="font-family:'Bodoni Moda',Didot,serif;font-size:52px;color:#f4efe5;line-height:1.05;margin:10px 0 34px">{{ brief.title }}</div>
 
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.28em;color:#c1121f;text-transform:uppercase;margin-bottom:10px">OBJECTIVE</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#c1121f;text-transform:uppercase;margin-bottom:10px">OBJECTIVE</div>
     <div style="font-size:18px;line-height:1.7;color:#e4e4e7;max-width:64ch;text-wrap:pretty">{{ brief.objective }}</div>
 
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.28em;color:#c1121f;text-transform:uppercase;margin:34px 0 12px">YOU WILL MEET</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#c1121f;text-transform:uppercase;margin:34px 0 12px">YOU WILL MEET</div>
     <div style="display:flex;flex-direction:column;gap:10px">
       <sc-for list="{{ brief.meet }}" as="m" hint-placeholder-count="2">
         <div style="display:flex;gap:12px;align-items:baseline">
@@ -279,23 +280,23 @@ button{cursor:pointer}
     </div>
 
     <div style="border:1px solid #8a6a2f;background:#15110a;padding:20px 22px;margin:34px 0">
-      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.28em;color:#d9a34b;text-transform:uppercase">NEW THIS EPISODE</div>
-      <div style="font-family:'IBM Plex Mono',monospace;font-size:14px;letter-spacing:.14em;color:#f4efe5;text-transform:uppercase;margin:12px 0 10px">{{ brief.mechTitle }}</div>
+      <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#d9a34b;text-transform:uppercase">NEW THIS EPISODE</div>
+      <div style="font-family:'Outfit',sans-serif;font-size:14px;letter-spacing:.14em;color:#f4efe5;text-transform:uppercase;margin:12px 0 10px">{{ brief.mechTitle }}</div>
       <div style="font-size:17px;line-height:1.7;color:#d4d4d8;max-width:60ch;text-wrap:pretty">{{ brief.mechBody }}</div>
     </div>
 
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.28em;color:#c1121f;text-transform:uppercase;margin-bottom:12px">YOU NEED TO LEAVE WITH</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#c1121f;text-transform:uppercase;margin-bottom:12px">YOU NEED TO LEAVE WITH</div>
     <div style="display:flex;flex-direction:column;gap:9px">
       <sc-for list="{{ brief.leave }}" as="x" hint-placeholder-count="2">
         <div style="display:flex;gap:12px;align-items:center;font-size:17px;color:#e4e4e7">
-          <span style="font-family:'IBM Plex Mono',monospace;color:#71717a">☐</span>
+          <span style="font-family:'Outfit',sans-serif;color:#71717a">☐</span>
           <span>{{ x.text }}</span>
         </div>
       </sc-for>
     </div>
 
-    <button onClick="{{ brief.begin }}" style="margin-top:40px;background:#a4161a;border:none;padding:16px 36px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.24em;color:#f6f1e7;text-transform:uppercase">BEGIN ▸</button>
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;color:#52525b;text-transform:uppercase;margin-top:16px">OR PRESS SPACE</div>
+    <button onClick="{{ brief.begin }}" style="margin-top:40px;background:#a4161a;border:none;padding:16px 36px;font-family:'Outfit',sans-serif;font-size:12px;letter-spacing:.24em;color:#f6f1e7;text-transform:uppercase">BEGIN ▸</button>
+    <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#52525b;text-transform:uppercase;margin-top:16px">OR PRESS SPACE</div>
   </div>
 </div>
 </sc-if>
@@ -303,51 +304,26 @@ button{cursor:pointer}
 <sc-if value="{{ scr.play }}">
 <div style="position:absolute;inset:0;display:flex;flex-direction:column;animation:fadeup .3s ease-out">
   <div style="height:54px;flex:none;border-bottom:1px solid #27272a;display:flex;align-items:center;gap:18px;padding:0 20px;background:#0d0d10">
-    <div style="font-family:'Bodoni Moda',Didot,serif;font-size:19px;color:#f4efe5">ALIBI<span style="color:#c1121f">.</span>AI</div>
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;color:#a1a1aa;text-transform:uppercase">EP {{ epNo }} · {{ epTitle }}</div>
+    <div style="font-family:'Bodoni Moda',Didot,serif;font-size:19px;color:#f4efe5">FALSE P<span style="color:#c1121f">O</span>SITIVE</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#a1a1aa;text-transform:uppercase">EP {{ epNo }} · {{ epTitle }}</div>
     <div style="flex:1"></div>
-    <div style="{{ rate.wrap }}" onMouseEnter="{{ rate.open }}" onMouseLeave="{{ rate.close }}">
-      <div style="display:flex;align-items:center;gap:9px">
-        <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.2em;color:#71717a;text-transform:uppercase">INVESTIGATOR RATING</span>
-        <span style="display:flex;gap:2px">
-          <sc-for list="{{ rate.cells }}" as="c" hint-placeholder-count="10"><span style="{{ c.css }}"></span></sc-for>
-        </span>
-        <span style="{{ rate.numCss }}">{{ rate.num }}</span>
-        <span style="{{ rate.nameCss }}">{{ rate.name }}</span>
-      </div>
-      <div style="font-family:'IBM Plex Sans',sans-serif;font-size:10px;font-style:italic;color:#71717a;margin-top:2px;text-align:right">{{ rate.note }}</div>
-      <sc-if value="{{ rate.panel }}">
-        <div style="position:absolute;right:0;top:50px;width:420px;background:#111114;border:1px solid #3f3f46;padding:14px 16px;z-index:80;text-align:left;box-shadow:0 18px 40px rgba(0,0,0,.6)">
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.22em;color:#d9a34b;text-transform:uppercase">LAST FIVE ADJUSTMENTS</div>
-          <div style="display:flex;flex-direction:column;gap:7px;margin-top:11px">
-            <sc-for list="{{ rate.hist }}" as="h" hint-placeholder-count="3">
-              <div style="display:flex;gap:10px;align-items:baseline;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;line-height:1.6">
-                <span style="{{ h.dCss }}">{{ h.d }}</span>
-                <span style="flex:1;min-width:0;color:#a1a1aa">{{ h.reason }}</span>
-              </div>
-            </sc-for>
-          </div>
-          <div style="border-top:1px solid #27272a;margin-top:12px;padding-top:10px;font-size:11px;line-height:1.65;color:#71717a">{{ rate.effect }}</div>
-        </div>
-      </sc-if>
-    </div>
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;color:#d9a34b">{{ clockStr }}</div>
-    <button onClick="{{ toggleHelp }}" style="background:transparent;border:1px solid #8a6a2f;padding:8px 14px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;color:#d9a34b;text-transform:uppercase">WHAT DO I DO NOW?</button>
+    <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.2em;color:#d9a34b">{{ clockStr }}</div>
+    <button onClick="{{ toggleHelp }}" style="background:transparent;border:1px solid #8a6a2f;padding:8px 14px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#d9a34b;text-transform:uppercase">WHAT DO I DO NOW?</button>
     <sc-if value="{{ ui.board }}">
-      <button onClick="{{ toggleBoard }}" style="background:transparent;border:1px solid #3f3f46;padding:8px 14px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;color:#d4d4d8;text-transform:uppercase">EVIDENCE BOARD · B</button>
+      <button onClick="{{ toggleBoard }}" style="background:transparent;border:1px solid #3f3f46;padding:8px 14px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#d4d4d8;text-transform:uppercase">EVIDENCE BOARD · B</button>
     </sc-if>
-    <button onClick="{{ toSelect }}" style="background:transparent;border:1px solid #3f3f46;padding:8px 14px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;color:#a1a1aa;text-transform:uppercase">EPISODES</button>
+    <button onClick="{{ toSelect }}" style="background:transparent;border:1px solid #3f3f46;padding:8px 14px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#a1a1aa;text-transform:uppercase">EPISODES</button>
   </div>
 
-  <div style="flex:1;display:flex;min-height:0">
-    <div style="width:280px;flex:none;min-height:0;border-right:1px solid #27272a;padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;background:#0c0c0f">
-      <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.26em;color:#71717a;text-transform:uppercase">IN THE ROOM</div>
+  <div style="flex:1;display:flex;min-height:0;background:radial-gradient(ellipse at 50% 50%,rgba(14,14,17,0.88),rgba(9,9,11,0.98)), url('{{ epBg }}') center/cover no-repeat">
+    <div style="width:280px;flex:none;min-height:0;border-right:1px solid #27272a;padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;background:rgba(12,12,15,0.65)">
+      <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.26em;color:#71717a;text-transform:uppercase">IN THE ROOM</div>
       <sc-for list="{{ roster }}" as="r" hint-placeholder-count="2">
         <button onClick="{{ r.pick }}" style="{{ r.css }}">
           <span style="{{ r.bar }}"></span>
           <span style="flex:1;min-width:0">
-            <span style="display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em">{{ r.name }}</span>
-            <span style="display:block;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;color:#71717a;margin-top:4px">{{ r.tag }}</span>
+            <span style="display:block;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.12em">{{ r.name }}</span>
+            <span style="display:block;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.12em;color:#71717a;margin-top:4px">{{ r.tag }}</span>
           </span>
         </button>
       </sc-for>
@@ -357,23 +333,13 @@ button{cursor:pointer}
           <div style="{{ cur.avatar }}">{{ cur.initials }}</div>
           <div style="min-width:0">
             <div style="font-size:17px;line-height:1.25;color:#f4efe5;font-weight:500">{{ cur.name }}</div>
-            <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;color:#a1a1aa;margin-top:5px;text-transform:uppercase">{{ cur.role }}</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.12em;color:#a1a1aa;margin-top:5px;text-transform:uppercase">{{ cur.role }}</div>
           </div>
         </div>
-        <sc-if value="{{ ui.poly }}">
-          <div>
-            <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;color:#71717a;margin-bottom:6px"><span>PRESSURE</span><span ref="{{ setPressureNum }}">—</span></div>
-            <div style="height:6px;background:#1c1c21;border:1px solid #27272a"><div ref="{{ setPressure }}" style="height:100%;width:20%;background:linear-gradient(to right,#8a6a2f,#d9a34b)"></div></div>
-            <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;color:#71717a;line-height:1.9;text-transform:uppercase;margin-top:8px">BASELINE: {{ cur.baseLabel }} · QUESTIONS: {{ cur.asked }}</div>
-          </div>
-        </sc-if>
-        <sc-if value="{{ cur.plainCount }}">
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;color:#a1a1aa;text-transform:uppercase">QUESTIONS PUT: {{ cur.asked }}</div>
-        </sc-if>
       </div>
 
       <div style="border:1px solid #27272a;background:#131316;padding:14px">
-        <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.26em;color:#d9a34b;text-transform:uppercase;margin-bottom:12px">OBJECTIVES</div>
+        <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.26em;color:#d9a34b;text-transform:uppercase;margin-bottom:12px">OBJECTIVES</div>
         <div style="display:flex;flex-direction:column;gap:9px">
           <sc-for list="{{ objectives }}" as="o" hint-placeholder-count="3">
             <div style="{{ o.css }}">
@@ -385,9 +351,9 @@ button{cursor:pointer}
       </div>
 
       <div style="border:1px solid #27272a;background:#131316;padding:14px">
-        <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.26em;color:#a1a1aa;text-transform:uppercase;margin-bottom:12px">{{ collectedLabel }}</div>
+        <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.26em;color:#a1a1aa;text-transform:uppercase;margin-bottom:12px">{{ collectedLabel }}</div>
         <sc-if value="{{ collectedEmpty }}">
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;color:#52525b;text-transform:uppercase;line-height:1.8">NOTHING YET. ASK SOMEBODY SOMETHING.</div>
+          <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.12em;color:#52525b;text-transform:uppercase;line-height:1.8">NOTHING YET. ASK SOMEBODY SOMETHING.</div>
         </sc-if>
         <div style="display:flex;flex-direction:column;gap:7px">
           <sc-for list="{{ collected }}" as="c" hint-placeholder-count="0">
@@ -403,15 +369,15 @@ button{cursor:pointer}
 
       <sc-if value="{{ cur.counselBlock }}">
         <div style="{{ cur.counselCss }}">
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;line-height:1.9;text-transform:uppercase">{{ cur.counselLine }}</div>
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;color:#a1a1aa;margin-top:6px;text-transform:uppercase">{{ cur.overruleLine }}</div>
+          <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;line-height:1.9;text-transform:uppercase">{{ cur.counselLine }}</div>
+          <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#a1a1aa;margin-top:6px;text-transform:uppercase">{{ cur.overruleLine }}</div>
         </div>
       </sc-if>
     </div>
 
     <div style="flex:1;min-width:0;min-height:0;display:flex;flex-direction:column">
       <div ref="{{ setScroll }}" style="flex:1;overflow-y:auto;padding:24px 34px;min-height:0">
-        <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.26em;color:#52525b;text-transform:uppercase;padding-bottom:18px;border-bottom:1px solid #1c1c21;margin-bottom:22px">TRANSCRIPT · {{ cur.name }} · {{ caseNo }}</div>
+        <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.26em;color:#52525b;text-transform:uppercase;padding-bottom:18px;border-bottom:1px solid #1c1c21;margin-bottom:22px">TRANSCRIPT · {{ cur.name }} · {{ caseNo }}</div>
         <sc-for list="{{ lines }}" as="l" hint-placeholder-count="2">
           <div style="{{ l.wrap }}">
             <div style="{{ l.head }}">
@@ -427,18 +393,18 @@ button{cursor:pointer}
       <div style="flex:none;border-top:1px solid #27272a;padding:12px 34px 16px;background:#0c0c0f">
         <sc-if value="{{ hintStrip }}">
           <div style="display:flex;align-items:center;gap:14px;border:1px solid #3f3f46;background:#111114;padding:9px 12px;margin-bottom:11px">
-            <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.18em;color:#a1a1aa;text-transform:uppercase;flex:1">{{ hintStrip }}</div>
-            <button onClick="{{ dismissHint }}" style="background:transparent;border:1px solid #3f3f46;padding:5px 10px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.16em;color:#a1a1aa;text-transform:uppercase">GOT IT</button>
+            <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.18em;color:#a1a1aa;text-transform:uppercase;flex:1">{{ hintStrip }}</div>
+            <button onClick="{{ dismissHint }}" style="background:transparent;border:1px solid #3f3f46;padding:5px 10px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.16em;color:#a1a1aa;text-transform:uppercase">GOT IT</button>
           </div>
         </sc-if>
         <sc-if value="{{ calibBanner }}">
-          <div style="border:1px solid #8a6a2f;background:#171208;padding:10px 14px;margin-bottom:11px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.16em;color:#d9a34b;text-transform:uppercase;line-height:1.8">{{ calibBanner }}</div>
+          <div style="border:1px solid #8a6a2f;background:#171208;padding:10px 14px;margin-bottom:11px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.16em;color:#d9a34b;text-transform:uppercase;line-height:1.8">{{ calibBanner }}</div>
         </sc-if>
         <sc-if value="{{ presenting }}">
           <div style="display:flex;align-items:center;gap:12px;border:1px solid #a4161a;background:#170a0c;padding:9px 12px;margin-bottom:11px">
-            <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;color:#e0424a;text-transform:uppercase">PRESENTING: {{ presenting.label }}</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#e0424a;text-transform:uppercase">PRESENTING: {{ presenting.label }}</div>
             <div style="flex:1"></div>
-            <button onClick="{{ clearPresent }}" style="background:transparent;border:1px solid #3a2024;padding:5px 10px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.16em;color:#a1a1aa;text-transform:uppercase">WITHDRAW</button>
+            <button onClick="{{ clearPresent }}" style="background:transparent;border:1px solid #3a2024;padding:5px 10px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.16em;color:#a1a1aa;text-transform:uppercase">WITHDRAW</button>
           </div>
         </sc-if>
 
@@ -449,11 +415,11 @@ button{cursor:pointer}
         </div>
 
         <div style="display:flex;gap:12px;align-items:center">
-          <input ref="{{ setInput }}" value="{{ inputVal }}" onChange="{{ onInput }}" onKeyDown="{{ onKeyDown }}" placeholder="{{ placeholder }}" disabled="{{ inputDisabled }}" style="flex:1;min-width:0;background:#131316;border:1px solid #3f3f46;padding:14px 16px;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:16px;color:#e4e4e7;outline:none" />
+          <input ref="{{ setInput }}" value="{{ inputVal }}" onChange="{{ onInput }}" onKeyDown="{{ onKeyDown }}" placeholder="{{ placeholder }}" disabled="{{ inputDisabled }}" style="flex:1;min-width:0;background:#131316;border:1px solid #3f3f46;padding:14px 16px;font-family:'Cormorant Garamond',serif;font-size:16px;color:#e4e4e7;outline:none" />
           <button onClick="{{ submit }}" disabled="{{ inputDisabled }}" style="{{ askCss }}">PUT THE QUESTION</button>
         </div>
         <div style="display:flex;gap:16px;align-items:center;margin-top:11px">
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.18em;color:#71717a;text-transform:uppercase;flex:1">{{ footNote }}</div>
+          <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.18em;color:#71717a;text-transform:uppercase;flex:1">{{ footNote }}</div>
           <sc-if value="{{ concludeShow }}">
             <button onClick="{{ conclude }}" style="{{ concludeCss }}">{{ concludeLabel }}</button>
           </sc-if>
@@ -462,31 +428,31 @@ button{cursor:pointer}
     </div>
 
     <sc-if value="{{ ui.poly }}">
-      <div style="width:320px;flex:none;border-left:1px solid #27272a;display:flex;flex-direction:column;background:#0c0c0f;min-height:0;animation:slidein .5s ease-out">
+      <div style="width:320px;flex:none;border-left:1px solid #27272a;display:flex;flex-direction:column;background:rgba(12,12,15,0.65);min-height:0;animation:slidein .5s ease-out">
         <sc-if value="{{ booting }}">
           <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px">
-            <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.3em;color:#d9a34b;text-transform:uppercase;text-align:center;animation:pulse 1s ease-in-out infinite">VERITAS ONLINE</div>
-            <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.24em;color:#71717a;text-transform:uppercase">CALIBRATING</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:12px;letter-spacing:.3em;color:#d9a34b;text-transform:uppercase;text-align:center;animation:pulse 1s ease-in-out infinite">VERITAS ONLINE</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.24em;color:#71717a;text-transform:uppercase">CALIBRATING</div>
             <div style="width:180px;height:2px;background:#1c1c21;overflow:hidden"><div style="height:100%;width:40%;background:#a4161a;animation:scan 1.2s linear infinite"></div></div>
           </div>
         </sc-if>
         <sc-if value="{{ polyOn }}">
           <div style="padding:14px;border-bottom:1px solid #27272a;flex:none">
             <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px">
-              <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.26em;color:#d4d4d8;text-transform:uppercase">VERITAS · 30s WINDOW</div>
-              <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.18em;color:#d9a34b" ref="{{ setState1 }}">LIVE</div>
+              <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.26em;color:#d4d4d8;text-transform:uppercase">VERITAS · 30s WINDOW</div>
+              <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.18em;color:#d9a34b" ref="{{ setState1 }}">LIVE</div>
             </div>
             <sc-if value="{{ spike }}">
               <div style="border:1px solid #c1121f;background:#170a0c;padding:9px 11px;margin-bottom:11px;animation:slam .12s linear">
-                <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.16em;color:#e0424a;text-transform:uppercase">{{ spike.head }}</div>
+                <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.16em;color:#e0424a;text-transform:uppercase">{{ spike.head }}</div>
                 <div style="font-size:14px;line-height:1.5;color:#e4e4e7;margin-top:6px">{{ spike.quote }}</div>
               </div>
             </sc-if>
             <sc-for list="{{ chans }}" as="c" hint-placeholder-count="4">
               <div style="margin-bottom:10px">
                 <div style="display:flex;justify-content:space-between;align-items:baseline">
-                  <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;color:#d4d4d8">{{ c.label }}</span>
-                  <span ref="{{ c.setDev }}" style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;color:#d9a34b">+0.00</span>
+                  <span style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8">{{ c.label }}</span>
+                  <span ref="{{ c.setDev }}" style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.14em;color:#d9a34b">+0.00</span>
                 </div>
                 <div style="font-size:12px;color:#a1a1aa;margin:2px 0 4px">{{ c.desc }}</div>
                 <div style="height:50px;background:#0e0e11;border:1px solid #27272a;background-image:linear-gradient(to right,rgba(217,163,75,.055) 1px,transparent 1px),linear-gradient(to bottom,rgba(217,163,75,.055) 1px,transparent 1px);background-size:24px 12px">
@@ -499,9 +465,9 @@ button{cursor:pointer}
             </sc-for>
             <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
               <span style="width:22px;height:0;border-top:1px dashed #7a5f2c;flex:none"></span>
-              <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;color:#a1a1aa;text-transform:uppercase">THIS SUSPECT'S NORMAL</span>
+              <span style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.14em;color:#a1a1aa;text-transform:uppercase">THIS SUSPECT'S NORMAL</span>
             </div>
-            <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.14em;line-height:1.8;text-transform:uppercase;margin-top:8px;color:#71717a">{{ polyNote }}</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.14em;line-height:1.8;text-transform:uppercase;margin-top:8px;color:#71717a">{{ polyNote }}</div>
           </div>
         </sc-if>
       </div>
@@ -512,24 +478,20 @@ button{cursor:pointer}
 
 <sc-if value="{{ scr.cliff }}">
 <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 50%,#16161b,#09090b 72%);padding:60px;animation:fadeup .3s ease-out">
-  <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.32em;color:#a1a1aa;text-transform:uppercase;margin-bottom:34px">END OF EPISODE {{ epNo }} — {{ epTitle }}</div>
+  <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.32em;color:#a1a1aa;text-transform:uppercase;margin-bottom:34px">END OF EPISODE {{ epNo }} — {{ epTitle }}</div>
   <div style="font-family:'Bodoni Moda',Didot,serif;font-size:44px;line-height:1.28;color:#f4efe5;max-width:860px;text-align:center;text-wrap:pretty">“{{ cliffLine }}”</div>
   <div style="width:200px;height:1px;background:#a4161a;margin:44px 0 30px"></div>
-  <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.28em;color:#a1a1aa;text-transform:uppercase">{{ cliffCountLabel }}</div>
-  <button onClick="{{ cliffSkip }}" style="margin-top:34px;background:#a4161a;border:none;padding:13px 26px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#f6f1e7;text-transform:uppercase">CONTINUE ▸</button>
+  <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.28em;color:#a1a1aa;text-transform:uppercase">{{ cliffCountLabel }}</div>
+  <button onClick="{{ cliffSkip }}" style="margin-top:34px;background:#a4161a;border:none;padding:13px 26px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#f6f1e7;text-transform:uppercase">CONTINUE ▸</button>
 </div>
 </sc-if>
 
 <sc-if value="{{ scr.recap }}">
-<div style="position:absolute;inset:0;background:#09090b;animation:fadeup .2s ease-out">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.4),rgba(5,5,6,0.85)), url('{{ recapBgImage }}') center/cover no-repeat;overflow-y:auto;overflow-x:hidden;animation:fadein .3s ease-out">
   <div style="position:absolute;inset:0;{{ recap.bg }}"></div>
-  <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;opacity:.5">
-    <circle cx="{{ recap.cx }}" cy="34" r="17" fill="none" stroke="#a4161a" strokeWidth="0.25"></circle>
-    <rect x="{{ recap.rx }}" y="52" width="26" height="26" fill="none" stroke="#d9a34b" strokeWidth="0.2"></rect>
-    <line x1="0" y1="{{ recap.ly }}" x2="100" y2="{{ recap.ly2 }}" stroke="#3f3f46" strokeWidth="0.2"></line>
-  </svg>
+
   <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 90px">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.34em;color:#c1121f;text-transform:uppercase;margin-bottom:22px">PREVIOUSLY ON ALIBI.AI · {{ recap.label }}</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.34em;color:#c1121f;text-transform:uppercase;margin-bottom:22px">PREVIOUSLY ON FALSE POSITIVE · {{ recap.label }}</div>
     <div style="font-family:'Bodoni Moda',Didot,serif;font-size:38px;line-height:1.34;color:#f4efe5;max-width:900px;text-wrap:pretty">{{ recap.text }}</div>
   </div>
   <div style="position:absolute;left:90px;bottom:44px;display:flex;gap:6px">
@@ -537,17 +499,17 @@ button{cursor:pointer}
       <div style="{{ d.css }}"></div>
     </sc-for>
   </div>
-  <button onClick="{{ recap.skip }}" style="position:absolute;right:44px;bottom:38px;background:transparent;border:1px solid #3f3f46;padding:11px 20px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;color:#d4d4d8;text-transform:uppercase">SKIP RECAP ▸</button>
+  <button onClick="{{ recap.skip }}" style="position:absolute;right:44px;bottom:38px;background:transparent;border:1px solid #3f3f46;padding:11px 20px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.22em;color:#d4d4d8;text-transform:uppercase">SKIP RECAP ▸</button>
 </div>
 </sc-if>
 
 <sc-if value="{{ scr.acc }}">
-<div style="position:absolute;inset:0;display:flex;flex-direction:column;animation:fadeup .3s ease-out">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.5),rgba(5,5,6,0.85)), url('./confession.png') center/cover no-repeat;display:flex;flex-direction:column;animation:fadein .3s ease-out">
   <div style="height:54px;flex:none;border-bottom:1px solid #27272a;display:flex;align-items:center;gap:20px;padding:0 20px;background:#0d0d10">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.26em;color:#c1121f;text-transform:uppercase">THE ACCUSATION</div>
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;color:#a1a1aa;text-transform:uppercase">CLICK ONE PHOTOGRAPH, THEN ANOTHER, TO RUN STRING</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.26em;color:#c1121f;text-transform:uppercase">THE ACCUSATION</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#a1a1aa;text-transform:uppercase">CLICK ONE PHOTOGRAPH, THEN ANOTHER, TO RUN STRING</div>
     <div style="flex:1"></div>
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;color:#d4d4d8;text-transform:uppercase">ATTEMPTS USED: {{ acc.attempts }} / 2</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#d4d4d8;text-transform:uppercase">ATTEMPTS USED: {{ acc.attempts }} / 2</div>
   </div>
   <div style="flex:1;display:flex;min-height:0">
     <div style="flex:1;overflow:auto;background:#141013;background-image:radial-gradient(circle at 20% 30%,rgba(217,163,75,.05),transparent 40%),repeating-linear-gradient(48deg,rgba(0,0,0,.22) 0 3px,transparent 3px 7px)">
@@ -561,27 +523,27 @@ button{cursor:pointer}
           <div style="{{ p.css }}" onClick="{{ p.pick }}">
             <div style="{{ p.inner }}">
               <div style="height:62px;{{ p.photo }}"></div>
-              <div style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.08em;color:#26241f;line-height:1.4;margin-top:7px;text-transform:uppercase">{{ p.label }}</div>
-              <div style="font-family:'IBM Plex Mono',monospace;font-size:7px;letter-spacing:.14em;color:#6d675c;margin-top:3px;text-transform:uppercase">{{ p.role }}</div>
+              <div style="font-family:'Outfit',sans-serif;font-size:8px;letter-spacing:.08em;color:#26241f;line-height:1.4;margin-top:7px;text-transform:uppercase">{{ p.label }}</div>
+              <div style="font-family:'Outfit',sans-serif;font-size:7px;letter-spacing:.14em;color:#6d675c;margin-top:3px;text-transform:uppercase">{{ p.role }}</div>
             </div>
           </div>
         </sc-for>
       </div>
     </div>
     <div style="width:340px;flex:none;border-left:1px solid #27272a;background:#0c0c0f;padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:16px">
-      <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.26em;color:#d4d4d8;text-transform:uppercase">THREE STRINGS REQUIRED</div>
+      <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.26em;color:#d4d4d8;text-transform:uppercase">THREE STRINGS REQUIRED</div>
       <sc-for list="{{ acc.slots }}" as="s" hint-placeholder-count="3">
         <div style="{{ s.css }}">
           <div style="display:flex;justify-content:space-between;align-items:baseline">
-            <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;color:#e4e4e7">{{ s.label }}</div>
-            <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.16em;color:#d9a34b">{{ s.strengthLabel }}</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#e4e4e7">{{ s.label }}</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.16em;color:#d9a34b">{{ s.strengthLabel }}</div>
           </div>
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.16em;color:#71717a;margin-top:5px;text-transform:uppercase">{{ s.desc }}</div>
+          <div style="font-family:'Outfit',sans-serif;font-size:8px;letter-spacing:.16em;color:#71717a;margin-top:5px;text-transform:uppercase">{{ s.desc }}</div>
           <div style="font-size:14px;color:#a1a1aa;margin-top:8px;line-height:1.55">{{ s.detail }}</div>
         </div>
       </sc-for>
       <div>
-        <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase;margin-bottom:8px">CASE STRENGTH · {{ acc.strengthPct }}</div>
+        <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase;margin-bottom:8px">CASE STRENGTH · {{ acc.strengthPct }}</div>
         <div style="display:flex;gap:3px">
           <sc-for list="{{ acc.meter }}" as="m" hint-placeholder-count="10">
             <div style="{{ m.css }}"></div>
@@ -589,13 +551,13 @@ button{cursor:pointer}
         </div>
       </div>
       <sc-if value="{{ acc.warn }}">
-        <div style="border:1px solid #a4161a;background:#170a0c;padding:11px 13px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;color:#e0424a;line-height:1.8;text-transform:uppercase">{{ acc.warn }}</div>
+        <div style="border:1px solid #a4161a;background:#170a0c;padding:11px 13px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.14em;color:#e0424a;line-height:1.8;text-transform:uppercase">{{ acc.warn }}</div>
       </sc-if>
       <sc-if value="{{ acc.msg }}">
-        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;color:#d9a34b;line-height:1.8;text-transform:uppercase">{{ acc.msg }}</div>
+        <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.14em;color:#d9a34b;line-height:1.8;text-transform:uppercase">{{ acc.msg }}</div>
       </sc-if>
       <button onClick="{{ acc.lock }}" style="{{ acc.lockCss }}">{{ acc.lockLabel }}</button>
-      <button onClick="{{ acc.back }}" style="background:transparent;border:1px solid #27272a;padding:11px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;color:#a1a1aa;text-transform:uppercase">{{ acc.backLabel }}</button>
+      <button onClick="{{ acc.back }}" style="background:transparent;border:1px solid #27272a;padding:11px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#a1a1aa;text-transform:uppercase">{{ acc.backLabel }}</button>
     </div>
   </div>
 </div>
@@ -603,55 +565,55 @@ button{cursor:pointer}
 
 <sc-if value="{{ scr.verdict }}">
 <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px;text-align:center;background:radial-gradient(ellipse at 50% 40%,#16161b,#09090b 72%);animation:fadeup .3s ease-out">
-  <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.34em;color:#a1a1aa;text-transform:uppercase">{{ verdict.kicker }}</div>
+  <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.34em;color:#a1a1aa;text-transform:uppercase">{{ verdict.kicker }}</div>
   <div style="font-family:'Bodoni Moda',Didot,serif;font-size:74px;line-height:1;color:{{ verdict.colour }};margin:26px 0 8px">{{ verdict.head }}</div>
-  <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.26em;color:#d4d4d8;text-transform:uppercase">{{ verdict.sub }}</div>
+  <div style="font-family:'Outfit',sans-serif;font-size:12px;letter-spacing:.26em;color:#d4d4d8;text-transform:uppercase">{{ verdict.sub }}</div>
   <div style="max-width:660px;font-size:18px;line-height:1.75;color:#d4d4d8;margin-top:34px;text-wrap:pretty">{{ verdict.body }}</div>
   <div style="display:flex;gap:34px;margin-top:40px;border-top:1px solid #27272a;border-bottom:1px solid #27272a;padding:20px 0">
     <sc-for list="{{ verdict.stats }}" as="s" hint-placeholder-count="4">
       <div>
-        <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;color:#71717a;text-transform:uppercase">{{ s.k }}</div>
+        <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#71717a;text-transform:uppercase">{{ s.k }}</div>
         <div style="font-family:'Bodoni Moda',Didot,serif;font-size:27px;color:#f4efe5;margin-top:6px">{{ s.v }}</div>
       </div>
     </sc-for>
   </div>
-  <button onClick="{{ verdict.next }}" style="margin-top:38px;background:#a4161a;border:none;padding:14px 28px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#f6f1e7;text-transform:uppercase">{{ verdict.btn }} ▸</button>
+  <button onClick="{{ verdict.next }}" style="margin-top:38px;background:#a4161a;border:none;padding:14px 28px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#f6f1e7;text-transform:uppercase">{{ verdict.btn }} ▸</button>
 </div>
 </sc-if>
 
 <sc-if value="{{ scr.season2 }}">
 <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#09090b;overflow:hidden">
   <div style="position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.03) 0 1px,transparent 1px 4px)"></div>
-  <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.34em;color:#a1a1aa;text-transform:uppercase;position:relative">{{ season.kicker }}</div>
+  <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.34em;color:#a1a1aa;text-transform:uppercase;position:relative">{{ season.kicker }}</div>
   <div style="font-family:'Bodoni Moda',Didot,serif;font-size:88px;color:#c1121f;line-height:1;margin:22px 0;position:relative;animation:glitch 4s steps(1) infinite">SERIES TWO</div>
   <div style="max-width:620px;text-align:center;font-size:18px;line-height:1.8;color:#d4d4d8;position:relative;text-wrap:pretty">{{ season.body }}</div>
-  <button onClick="{{ season.next }}" style="margin-top:44px;background:transparent;border:1px solid #a4161a;padding:14px 28px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.22em;color:#e0424a;text-transform:uppercase;position:relative">READ THE CASE REVIEW ▸</button>
+  <button onClick="{{ season.next }}" style="margin-top:44px;background:transparent;border:1px solid #a4161a;padding:14px 28px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#e0424a;text-transform:uppercase;position:relative">READ THE CASE REVIEW ▸</button>
 </div>
 </sc-if>
 
 <sc-if value="{{ scr.debrief }}">
-<div style="position:absolute;inset:0;overflow-y:auto;padding:50px 60px 90px;animation:fadeup .3s ease-out">
-  <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.34em;color:#c1121f;text-transform:uppercase">{{ review }}</div>
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.6),rgba(5,5,6,0.90)), url('./london.png') center/cover no-repeat;overflow-y:auto;padding:50px 60px 90px;animation:fadein .3s ease-out">
+  <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.34em;color:#c1121f;text-transform:uppercase">{{ review }}</div>
   <div style="font-family:'Bodoni Moda',Didot,serif;font-size:40px;color:#f4efe5;margin:14px 0 40px">What the machine was actually measuring</div>
 
   <div style="{{ deb.p1css }}">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.28em;color:#c1121f;text-transform:uppercase;margin-bottom:6px">PANEL ONE — YOUR VERITAS READS</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#c1121f;text-transform:uppercase;margin-bottom:6px">PANEL ONE — YOUR VERITAS READS</div>
     <div style="font-size:16px;line-height:1.75;color:#a1a1aa;margin-bottom:20px;max-width:74ch">{{ deb.p1lead }}</div>
     <sc-for list="{{ deb.peaks }}" as="p" hint-placeholder-count="3">
       <div style="{{ p.css }}">
-        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;color:#d9a34b;text-transform:uppercase">{{ p.head }}</div>
+        <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.14em;color:#d9a34b;text-transform:uppercase">{{ p.head }}</div>
         <div style="font-size:16px;line-height:1.7;color:#e4e4e7;margin-top:8px">{{ p.quote }}</div>
-        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.16em;margin-top:10px;text-transform:uppercase;color:#e0424a;line-height:1.7">CAUSE: {{ p.cause }}</div>
+        <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.16em;margin-top:10px;text-transform:uppercase;color:#e0424a;line-height:1.7">CAUSE: {{ p.cause }}</div>
       </div>
     </sc-for>
   </div>
 
   <div style="border:1px solid #27272a;background:#0e0e11;padding:24px;margin-bottom:26px">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.28em;color:#d4d4d8;text-transform:uppercase;margin-bottom:6px">PANEL TWO — DIRECTOR DECISION LOG</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#d4d4d8;text-transform:uppercase;margin-bottom:6px">PANEL TWO — DIRECTOR DECISION LOG</div>
     <div style="font-size:16px;line-height:1.75;color:#a1a1aa;margin-bottom:18px;max-width:74ch">Every question you put was scored on three vectors before the suspect was permitted to answer. The answer you received was adjusted accordingly. This is the audit.</div>
     <div style="max-height:340px;overflow-y:auto;border-top:1px solid #27272a">
       <sc-for list="{{ deb.log }}" as="r" hint-placeholder-count="4">
-        <div style="border-bottom:1px solid #1c1c21;padding:10px 0;display:flex;gap:14px;align-items:flex-start;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;line-height:1.7">
+        <div style="border-bottom:1px solid #1c1c21;padding:10px 0;display:flex;gap:14px;align-items:flex-start;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.08em;line-height:1.7">
           <div style="width:66px;flex:none;color:#71717a">{{ r.n }}</div>
           <div style="width:190px;flex:none;color:#a1a1aa">{{ r.scores }}</div>
           <div style="flex:1;min-width:0;color:#d4d4d8">{{ r.q }}</div>
@@ -662,41 +624,69 @@ button{cursor:pointer}
   </div>
 
   <div style="border:1px solid #27272a;background:#0e0e11;padding:24px;margin-bottom:26px">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.28em;color:#d9a34b;text-transform:uppercase;margin-bottom:6px">PANEL THREE — THE SYSTEM WAS ADAPTING TO YOU</div>
-    <div style="font-size:16px;line-height:1.75;color:#a1a1aa;margin-bottom:20px;max-width:74ch">{{ deb.rateLead }}</div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px">
-      <sc-for list="{{ deb.tiers }}" as="t" hint-placeholder-count="4">
-        <div style="{{ t.css }}">
-          <div style="{{ t.head }}">{{ t.name }}</div>
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;color:#71717a;margin-top:4px">{{ t.spent }}</div>
-          <div style="display:flex;flex-direction:column;gap:5px;margin-top:11px">
-            <sc-for list="{{ t.effects }}" as="e" hint-placeholder-count="4">
-              <div style="font-size:12px;line-height:1.5;color:#a1a1aa">{{ e.text }}</div>
-            </sc-for>
-          </div>
-        </div>
-      </sc-for>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#d9a34b;text-transform:uppercase;margin-bottom:16px">PANEL FOUR — THE SYSTEM WAS ADAPTING TO YOU</div>
+    <div style="font-size:16px;line-height:1.75;color:#a1a1aa;margin-bottom:24px;max-width:74ch;font-style:italic">"{{ deb.rateLead }}"</div>
+    
+    <div style="margin-bottom:22px">
+      <svg width="100%" height="80" style="background:#141013;border:1px solid #27272a" preserveAspectRatio="none">
+        <polyline points="{{ deb.chartPoints }}" fill="none" stroke="#d9a34b" strokeWidth="2" vector-effect="non-scaling-stroke"></polyline>
+      </svg>
     </div>
-    <div style="max-height:260px;overflow-y:auto;border-top:1px solid #27272a">
+
+    <sc-if value="{{ deb.tierLog.length }}">
+      <div style="margin-bottom:24px;border:1px solid #3f3f46;background:#171208;padding:16px">
+        <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#d9a34b;text-transform:uppercase;margin-bottom:12px">TIER CHANGES</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <sc-for list="{{ deb.tierLog }}" as="t" hint-placeholder-count="2">
+            <div style="font-size:13px;line-height:1.5;color:#e4e4e7">{{ t.text }}</div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <div style="max-height:260px;overflow-y:auto;border-top:1px solid #27272a;margin-top:16px">
       <sc-for list="{{ deb.rateLog }}" as="r" hint-placeholder-count="4">
-        <div style="border-bottom:1px solid #1c1c21;padding:9px 0;display:flex;gap:14px;align-items:baseline;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;line-height:1.7">
+        <div style="border-bottom:1px solid #1c1c21;padding:9px 0;display:flex;gap:14px;align-items:baseline;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.06em;line-height:1.7">
+          <div style="width:70px;flex:none;color:#71717a">TURN {{ r.turn }}</div>
           <div style="width:60px;flex:none;color:#71717a">{{ r.at }}</div>
           <div style="{{ r.dCss }}">{{ r.d }}</div>
           <div style="flex:1;min-width:0;color:#d4d4d8">{{ r.reason }}</div>
-          <div style="width:120px;flex:none;color:#71717a;text-align:right">{{ r.tier }}</div>
         </div>
       </sc-for>
     </div>
   </div>
 
   <div style="padding:70px 20px;text-align:center;border-top:1px solid #27272a">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.28em;color:#71717a;text-transform:uppercase;margin-bottom:30px">PANEL FOUR — WHAT THE INSTRUMENT COULD NOT KNOW</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#71717a;text-transform:uppercase;margin-bottom:30px">PANEL FIVE — WHAT THE INSTRUMENT COULD NOT KNOW</div>
     <div style="max-width:720px;margin:0 auto;font-family:'Bodoni Moda',Didot,serif;font-size:25px;line-height:1.65;color:#f4efe5;text-wrap:pretty">{{ thesis }}</div>
+  </div>
+  
+  <div style="padding:120px 20px;text-align:center;border-top:1px solid #27272a;margin-top:40px;background:#050505">
+    <div style="max-width:600px;margin:0 auto;font-family:'Outfit',sans-serif;font-size:14px;line-height:1.8;letter-spacing:.1em;color:#a1a1aa;margin-bottom:40px">
+      A FALSE POSITIVE IS A MACHINE SAYING YES<br>WHEN THE ANSWER WAS NO.<br><br>
+      You watched a needle. It was measuring arousal, not truth.<br>
+      It could not tell shame from murder. Neither could you.
+    </div>
+    <sc-if value="{{ deb.wrongOne }}">
+      <div style="font-family:'Bodoni Moda',Didot,serif;font-style:italic;font-size:22px;color:#c1121f;margin-bottom:30px">"You were shown this. You were not told it."</div>
+    </sc-if>
+    <div style="font-family:'Bodoni Moda',Didot,serif;font-size:72px;line-height:1;letter-spacing:.02em;color:#f4efe5;animation:glitch 5s steps(1) infinite">FALSE P<span style="color:#c1121f">O</span>SITIVE</div>
   </div>
 
   <div style="display:flex;justify-content:center;gap:14px;margin-top:20px">
-    <button onClick="{{ toSelect }}" style="background:transparent;border:1px solid #3f3f46;padding:13px 24px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">BACK TO EPISODES</button>
-    <button onClick="{{ deb.restart }}" style="background:#a4161a;border:none;padding:13px 24px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;color:#f6f1e7;text-transform:uppercase">RUN THE CASE AGAIN</button>
+    <button onClick="{{ deb.toEpilogue }}" style="background:#a4161a;border:none;padding:13px 24px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#f6f1e7;text-transform:uppercase">CONTINUE TO EPILOGUE ▸</button>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ scr.epilogue }}">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.4),rgba(5,5,6,0.85)), url('./detective.png') center/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;padding:80px 60px;animation:fadein .3s ease-out">
+  <div style="font-family:'Bodoni Moda',Didot,serif;font-size:48px;color:#f4efe5;margin-bottom:16px;max-width:800px;text-wrap:pretty">"Well done, Detective. Until the next case."</div>
+  <div style="font-family:'Outfit',sans-serif;font-size:16px;color:#a1a1aa;margin-bottom:60px">The instrument has what it needs. You may close the file.</div>
+  
+  <div style="display:flex;gap:14px">
+    <button onClick="{{ toSelect }}" style="background:transparent;border:1px solid #3f3f46;padding:13px 24px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">BACK TO EPISODES</button>
+    <button onClick="{{ restart }}" style="background:#a4161a;border:none;padding:13px 24px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#f6f1e7;text-transform:uppercase">RUN THE CASE AGAIN</button>
   </div>
 </div>
 </sc-if>
@@ -704,16 +694,16 @@ button{cursor:pointer}
 <sc-if value="{{ boardOpen }}">
 <div style="position:absolute;inset:0;background:#141013;z-index:40;display:flex;flex-direction:column">
   <div style="height:52px;flex:none;border-bottom:1px solid #2a2119;display:flex;align-items:center;gap:18px;padding:0 20px;background:#0f0c0e">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.28em;color:#d9a34b;text-transform:uppercase">THE BOARD</div>
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.16em;color:#a1a1aa;text-transform:uppercase">{{ boardCount }} / 20 PINNED · DRAG TO ARRANGE · {{ contraCount }} CONTRADICTIONS</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.28em;color:#d9a34b;text-transform:uppercase">THE BOARD</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.16em;color:#a1a1aa;text-transform:uppercase">{{ boardCount }} / 20 PINNED · DRAG TO ARRANGE · {{ contraCount }} CONTRADICTIONS</div>
     <div style="flex:1"></div>
-    <button onClick="{{ toggleBoard }}" style="background:transparent;border:1px solid #3f3f46;padding:8px 16px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">CLOSE · B</button>
+    <button onClick="{{ toggleBoard }}" style="background:transparent;border:1px solid #3f3f46;padding:8px 16px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">CLOSE · B</button>
   </div>
   <sc-if value="{{ coach }}">
     <div style="position:absolute;left:50%;top:78px;transform:translateX(-50%);z-index:45;background:#15110a;border:1px solid #8a6a2f;padding:14px 20px;max-width:520px;animation:slam .14s linear">
-      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;color:#d9a34b;text-transform:uppercase">THE EVIDENCE BOARD</div>
+      <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.22em;color:#d9a34b;text-transform:uppercase">THE EVIDENCE BOARD</div>
       <div style="font-size:16px;line-height:1.6;color:#e4e4e7;margin-top:8px">{{ coach }}</div>
-      <button onClick="{{ dismissCoach }}" style="margin-top:12px;background:transparent;border:1px solid #8a6a2f;padding:7px 14px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.18em;color:#d9a34b;text-transform:uppercase">UNDERSTOOD</button>
+      <button onClick="{{ dismissCoach }}" style="margin-top:12px;background:transparent;border:1px solid #8a6a2f;padding:7px 14px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.18em;color:#d9a34b;text-transform:uppercase">UNDERSTOOD</button>
     </div>
   </sc-if>
   <div ref="{{ setBoard }}" style="flex:1;position:relative;overflow:hidden;background-image:radial-gradient(circle at 25% 20%,rgba(217,163,75,.05),transparent 45%),repeating-linear-gradient(48deg,rgba(0,0,0,.22) 0 3px,transparent 3px 7px)">
@@ -726,16 +716,16 @@ button{cursor:pointer}
       <div style="{{ p.css }}" onPointerDown="{{ p.down }}">
         <div style="{{ p.inner }}">
           <div style="height:66px;{{ p.photo }}"></div>
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.08em;color:#26241f;line-height:1.45;margin-top:8px;text-transform:uppercase">{{ p.label }}</div>
+          <div style="font-family:'Outfit',sans-serif;font-size:8px;letter-spacing:.08em;color:#26241f;line-height:1.45;margin-top:8px;text-transform:uppercase">{{ p.label }}</div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px">
-            <div style="font-family:'IBM Plex Mono',monospace;font-size:7px;letter-spacing:.12em;color:#6d675c;text-transform:uppercase;line-height:1.4">{{ p.src }}</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:7px;letter-spacing:.12em;color:#6d675c;text-transform:uppercase;line-height:1.4">{{ p.src }}</div>
             <button onClick="{{ p.present }}" style="{{ p.btnCss }}">{{ p.btnLabel }}</button>
           </div>
         </div>
       </div>
     </sc-for>
     <sc-if value="{{ boardEmpty }}">
-      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.24em;color:#52525b;text-transform:uppercase">NOTHING PINNED YET. GO AND ASK SOMEBODY SOMETHING.</div>
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.24em;color:#52525b;text-transform:uppercase">NOTHING PINNED YET. GO AND ASK SOMEBODY SOMETHING.</div>
     </sc-if>
   </div>
 </div>
@@ -744,16 +734,16 @@ button{cursor:pointer}
 <sc-if value="{{ help }}">
 <div style="position:absolute;right:20px;top:62px;width:400px;z-index:55;background:#111114;border:1px solid #8a6a2f;padding:20px;animation:fadeup .18s ease-out">
   <div style="display:flex;justify-content:space-between;align-items:baseline">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.26em;color:#d9a34b;text-transform:uppercase">WHERE YOU ARE</div>
-    <button onClick="{{ toggleHelp }}" style="background:transparent;border:none;padding:0;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;color:#a1a1aa">CLOSE ✕</button>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.26em;color:#d9a34b;text-transform:uppercase">WHERE YOU ARE</div>
+    <button onClick="{{ toggleHelp }}" style="background:transparent;border:none;padding:0;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#a1a1aa">CLOSE ✕</button>
   </div>
-  <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;color:#71717a;text-transform:uppercase;margin:18px 0 6px">CURRENT OBJECTIVE</div>
+  <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#71717a;text-transform:uppercase;margin:18px 0 6px">CURRENT OBJECTIVE</div>
   <div style="font-size:17px;line-height:1.6;color:#e4e4e7">{{ help.objective }}</div>
-  <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;color:#71717a;text-transform:uppercase;margin:18px 0 6px">YOU HAVE COLLECTED</div>
+  <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#71717a;text-transform:uppercase;margin:18px 0 6px">YOU HAVE COLLECTED</div>
   <div style="font-size:15px;line-height:1.7;color:#a1a1aa">{{ help.collected }}</div>
-  <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;color:#71717a;text-transform:uppercase;margin:18px 0 6px">TRY THIS</div>
+  <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#71717a;text-transform:uppercase;margin:18px 0 6px">TRY THIS</div>
   <div style="border-left:2px solid #c1121f;padding-left:12px;font-size:17px;line-height:1.6;color:#f4efe5">{{ help.suggestion }}</div>
-  <button onClick="{{ help.use }}" style="margin-top:16px;background:#a4161a;border:none;padding:11px 18px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;color:#f6f1e7;text-transform:uppercase">PUT IT IN THE BOX</button>
+  <button onClick="{{ help.use }}" style="margin-top:16px;background:#a4161a;border:none;padding:11px 18px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#f6f1e7;text-transform:uppercase">PUT IT IN THE BOX</button>
 </div>
 </sc-if>
 
@@ -762,19 +752,19 @@ button{cursor:pointer}
   <div style="width:620px;background:#140a0c;border:1px solid #a4161a;padding:30px;animation:slam .12s linear">
     <div style="display:flex;justify-content:space-between;align-items:baseline">
       <div style="font-family:'Bodoni Moda',Didot,serif;font-size:34px;color:#e0424a">Objection.</div>
-      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;color:#a1a1aa;text-transform:uppercase">{{ objection.counsel }}</div>
+      <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.22em;color:#a1a1aa;text-transform:uppercase">{{ objection.counsel }}</div>
     </div>
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.24em;color:#d9a34b;text-transform:uppercase;margin-top:14px">GROUND: {{ objection.ground }}</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.24em;color:#d9a34b;text-transform:uppercase;margin-top:14px">GROUND: {{ objection.ground }}</div>
     <div style="font-size:18px;line-height:1.7;color:#e4e4e7;margin-top:16px;text-wrap:pretty">“{{ objection.line }}”</div>
     <sc-if value="{{ objection.teach }}">
       <div style="border-left:2px solid #8a6a2f;padding-left:14px;margin-top:20px;font-size:16px;line-height:1.7;color:#a1a1aa;text-wrap:pretty">“{{ objection.teach }}”</div>
     </sc-if>
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;color:#a1a1aa;text-transform:uppercase;margin-top:22px;line-height:1.9">{{ objection.status }}</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#a1a1aa;text-transform:uppercase;margin-top:22px;line-height:1.9">{{ objection.status }}</div>
     <div style="display:flex;gap:12px;margin-top:20px">
       <sc-if value="{{ objection.canOverrule }}">
-        <button onClick="{{ objection.overrule }}" style="background:#a4161a;border:none;padding:13px 22px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;color:#f6f1e7;text-transform:uppercase">OVERRULE · {{ objection.overrulesLeft }} LEFT</button>
+        <button onClick="{{ objection.overrule }}" style="background:#a4161a;border:none;padding:13px 22px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#f6f1e7;text-transform:uppercase">OVERRULE · {{ objection.overrulesLeft }} LEFT</button>
       </sc-if>
-      <button onClick="{{ objection.sustain }}" style="background:transparent;border:1px solid #3a2024;padding:13px 22px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">WITHDRAW THE QUESTION</button>
+      <button onClick="{{ objection.sustain }}" style="background:transparent;border:1px solid #3a2024;padding:13px 22px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">WITHDRAW THE QUESTION</button>
     </div>
   </div>
 </div>
@@ -783,17 +773,17 @@ button{cursor:pointer}
 <sc-if value="{{ counselCard }}">
 <div style="position:absolute;left:0;right:0;top:54px;z-index:50;padding:0 20px">
   <div style="background:#140a0c;border:1px solid #a4161a;padding:18px 22px;display:flex;gap:24px;align-items:center;animation:slam .12s linear">
-    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.24em;color:#e0424a;text-transform:uppercase;flex:none">COUNSEL: {{ counselCard.name }} · {{ counselCard.rep }} · CASE VALUE ×{{ counselCard.mult }}</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.24em;color:#e0424a;text-transform:uppercase;flex:none">COUNSEL: {{ counselCard.name }} · {{ counselCard.rep }} · CASE VALUE ×{{ counselCard.mult }}</div>
     <div style="flex:1;font-size:16px;line-height:1.6;color:#d4d4d8">“{{ counselCard.line }}”</div>
-    <button onClick="{{ counselCard.dismiss }}" style="background:transparent;border:1px solid #3a2024;padding:8px 14px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.18em;color:#a1a1aa;text-transform:uppercase;flex:none">NOTED</button>
+    <button onClick="{{ counselCard.dismiss }}" style="background:transparent;border:1px solid #3a2024;padding:8px 14px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.18em;color:#a1a1aa;text-transform:uppercase;flex:none">NOTED</button>
   </div>
 </div>
 </sc-if>
 
 <sc-if value="{{ toast }}">
 <div style="position:absolute;left:50%;bottom:38px;transform:translateX(-50%);z-index:70;background:#140a0c;border:1px solid #a4161a;padding:14px 22px;min-width:380px;animation:slam .12s linear">
-  <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.26em;color:#e0424a;text-transform:uppercase">{{ toast.title }}</div>
-  <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;color:#d4d4d8;margin-top:7px;line-height:1.7;text-transform:uppercase">{{ toast.body }}</div>
+  <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.26em;color:#e0424a;text-transform:uppercase">{{ toast.title }}</div>
+  <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.14em;color:#d4d4d8;margin-top:7px;line-height:1.7;text-transform:uppercase">{{ toast.body }}</div>
 </div>
 </sc-if>
 
@@ -826,7 +816,7 @@ class Component extends DCLogic {
       objDone: {}, objFlash: {}, help: false, hintSeen: {}, hintFor: 0,
       booting: false, bootDone: false, coach: null, coachDone: false,
       spike: null, idleAt: 0, fromSelect: false,
-      rating: 50, ratingHist: [], ratePanel: false, ratePulse: null, lastProgress: 0,
+      rating: 50, ratingHist: [], ratingCurve: [50], lastTier: 0, tierLog: [], ratePanel: false, ratePulse: null, lastProgress: 0,
       tierTime: { 0: 0, 1: 0, 2: 0, 3: 0 }, rateLow: 50, rateHigh: 50,
       backReady: false, backOut: false, backHold: false
     };
@@ -838,9 +828,9 @@ class Component extends DCLogic {
   componentDidMount() {
     this.reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     const boot = () => {
-      if (!window.ALIBI_DATA || !window.ALIBI_VOICE) return false;
-      this.D = window.ALIBI_DATA;
-      this.VO = window.ALIBI_VOICE;
+      if (!window.FP_DATA || !window.FP_VOICE) return false;
+      this.D = window.FP_DATA;
+      this.VO = window.FP_VOICE;
       this.resetTraces(0.2);
       this.up();
       return true;
@@ -848,8 +838,8 @@ class Component extends DCLogic {
     if (!boot()) {
       this.bootI = setInterval(() => { if (boot()) { clearInterval(this.bootI); this.bootI = null; } }, 50);
       this.onData = () => boot();
-      window.addEventListener("alibi-data-ready", this.onData);
-      window.addEventListener("alibi-voice-ready", this.onData);
+      window.addEventListener("fp-data-ready", this.onData);
+      window.addEventListener("fp-voice-ready", this.onData);
     }
     this.onKey = (e) => {
       const tag = (e.target && e.target.tagName) || "";
@@ -883,7 +873,7 @@ class Component extends DCLogic {
     [this.bootI, this.cliffI, this.recapI, this.backI2].forEach((i) => { if (i) clearInterval(i); });
     if (this.rafId) cancelAnimationFrame(this.rafId);
     window.removeEventListener("keydown", this.onKey);
-    if (this.onData) window.removeEventListener("alibi-data-ready", this.onData);
+    if (this.onData) window.removeEventListener("fp-data-ready", this.onData);
     window.removeEventListener("pointermove", this.onMove);
     window.removeEventListener("pointerup", this.onUp);
   }
@@ -991,17 +981,21 @@ class Component extends DCLogic {
   }
 
   // ---------- helpers ----------
-  npc(id) { return this.D.npcs[id || this.G.npcId]; }
+  npc(id) {
+    const k = id || this.G.npcId;
+    return (this.D && this.D.npcs && k) ? (this.D.npcs[k] || null) : null;
+  }
   ns(id) {
     const G = this.G, k = id || G.npcId;
+    if (!k) return null;
     if (!G.ns[k]) {
-      const n = this.D.npcs[k];
-      G.ns[k] = { q: 0, asked: {}, qtexts: [], unmatched: 0, lowRel: 0, calib: n.suspect ? 0 : 2, claims: {}, broken: false, counsel: null, overrules: 2, ev: 0, wasted: 0, relSum: 0, relN: 0, aggSum: 0, twice: {},
+      const n = this.npc(k);
+      G.ns[k] = { q: 0, asked: {}, qtexts: [], unmatched: 0, lowRel: 0, calib: (n && n.suspect) ? 0 : 2, claims: {}, broken: false, counsel: null, overrules: 2, ev: 0, wasted: 0, relSum: 0, relN: 0, aggSum: 0, twice: {},
         trust: 0.3, latticeSaid: {}, volunteered: false, lastTopic: null, leakTurn: -9 };
     }
     return G.ns[k];
   }
-  ep() { return this.D.eps[this.G.ep - 1]; }
+  ep() { return (this.D && this.D.eps) ? (this.D.eps[this.G.ep - 1] || this.D.eps[0]) : null; }
   clockStr() { const c = this.G.clock; const h = Math.floor(c / 60) % 24, m = c % 60; return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m; }
   toast(title, body) { this.G.toast = { title, body }; this.after(3600, () => { this.G.toast = null; this.up(); }); }
   norm(v) { const b = this.live.base; return (v - b) / Math.max(0.1, 1 - b); }
@@ -1095,7 +1089,7 @@ class Component extends DCLogic {
   touchIdle() { this.G.idleAt = Date.now(); }
 
   // ---------- voice: intent, lattice, trust, rating ----------
-  V() { return this.VO || window.ALIBI_VOICE; }
+  V() { return this.VO || window.FP_VOICE; }
   bank(id) { const V = this.V(); return (V && V.banks[id]) || {}; }
   pick(arr, k) {
     if (!arr || !arr.length) return "";
@@ -1161,6 +1155,7 @@ class Component extends DCLogic {
   adjust(delta, reason) {
     const G = this.G;
     const before = G.rating;
+    const preT = this.tierOf();
     G.rating = Math.max(0, Math.min(100, G.rating + delta * 0.4));
     if (Math.abs(G.rating - before) < 0.005) return;
     G.rateLow = Math.min(G.rateLow, G.rating);
@@ -1382,6 +1377,15 @@ class Component extends DCLogic {
     if (obj) { ns.wasted++; built.obj = obj; }
     if (G.presenting) { ns.ev++; built.presented = G.presenting; G.presenting = null; }
     this.type(built);
+    
+    const postT = this.tierOf();
+    if (G.lastTier !== postT) {
+      const V = this.V();
+      const eff = V ? V.tierEffects[postT].join(" ") : "";
+      G.tierLog.unshift({ text: "Turn " + G.turn + " — you crossed into " + (V ? V.tiers[postT].name : "Tier " + postT) + ". " + eff });
+      G.lastTier = postT;
+    }
+    G.ratingCurve.push(Math.round(G.rating));
     this.up();
   };
 
@@ -2136,8 +2140,8 @@ class Component extends DCLogic {
     const D = this.D, G = this.G;
     const ui = this.uiFor();
     const V = {
-      scr: { cold: G.scr === "cold", back: G.scr === "back", select: G.scr === "select", brief: G.scr === "brief", play: G.scr === "play", cliff: G.scr === "cliff", recap: G.scr === "recap", acc: G.scr === "acc", verdict: G.scr === "verdict" && !!G.verdict, season2: G.scr === "season2", debrief: G.scr === "debrief" },
-      ui, toggleBoard: this.toggleBoard, toSelect: this.toSelect, beginBack: this.beginBack, openCaseFile: this.openCaseFile,
+      scr: { cold: G.scr === "cold", back: G.scr === "back", select: G.scr === "select", brief: G.scr === "brief", play: G.scr === "play", cliff: G.scr === "cliff", recap: G.scr === "recap", acc: G.scr === "acc", verdict: G.scr === "verdict" && !!G.verdict, season2: G.scr === "season2", debrief: G.scr === "debrief", epilogue: G.scr === "epilogue" },
+      ui, toggleBoard: this.toggleBoard, toSelect: this.toSelect, restart: this.restart, beginBack: this.beginBack, openCaseFile: this.openCaseFile,
       toggleHelp: this.toggleHelp, dismissHint: this.dismissHint, dismissCoach: this.dismissCoach, coach: G.coach,
       boardOpen: G.boardOpen, boardCount: G.board.length, contraCount: G.contras.length,
       boardEmpty: G.board.length === 0, thesis: D ? D.thesis : "", review: D ? D.review : "",
@@ -2165,12 +2169,13 @@ class Component extends DCLogic {
         showCta: !!b.cta && (G.backReady || red), showNext: !b.cta,
         pressShow: G.backReady && !red,
         isScene: G.backI === 0, isVictim: G.backI === 1, isYou: G.backI === 2, isWave: G.backI === 3, isJob: G.backI === 4,
+        bg: ["./alibi_intro_scene.jpg", "./alibi_intro_victim.jpg", "./alibi_intro_you.jpg", "./alibi_intro_instrument.jpg", "./evidenceboard.png"][G.backI] || "./alibi_intro_bg.jpg",
         grain: !red,
         stage: "position:absolute;inset:0;" + (G.backHold ? "opacity:0" : G.backOut ? "animation:backout .5s ease-in forwards" : (red ? "" : "animation:fadein .3s ease-out both")),
         kb: "position:absolute;inset:0;overflow:hidden" + (red ? "" : ";animation:kb 20s ease-in-out infinite alternate"),
-        labelCss: "font-family:'IBM Plex Mono',monospace;font-size:11px;color:#c1121f;text-transform:uppercase;letter-spacing:.25em" + (red ? "" : ";animation:labelin .9s cubic-bezier(.16,1,.3,1) both"),
+        labelCss: "font-family:'Outfit',sans-serif;font-size:11px;color:#c1121f;text-transform:uppercase;letter-spacing:.25em" + (red ? "" : ";animation:labelin .9s cubic-bezier(.16,1,.3,1) both"),
         ruleCss: "height:1px;background:linear-gradient(to right,#a4161a,rgba(164,22,26,0));margin:15px 0 28px;transform-origin:left" + (red ? "" : ";animation:rulein .8s cubic-bezier(.16,1,.3,1) .3s both"),
-        stampCss: "font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.2em;color:#d9a34b;text-transform:uppercase;margin-bottom:24px" + (red ? "" : ";animation:fadein .7s ease-out .5s both"),
+        stampCss: "font-family:'Outfit',sans-serif;font-size:13px;letter-spacing:.2em;color:#d9a34b;text-transform:uppercase;margin-bottom:24px" + (red ? "" : ";animation:fadein .7s ease-out .5s both"),
         lines: b.lines.map((line, li) => ({
           words: (tm[li] || line.split(" ").map((w) => ({ t: w, d: 0 }))).map((w) => ({
             t: w.t,
@@ -2180,7 +2185,7 @@ class Component extends DCLogic {
         jobBars: [0, 1, 2].map((i) => ({
           title: (D.eps[i] || {}).title || "",
           fill: "position:absolute;left:0;right:0;bottom:0;height:100%;background:linear-gradient(to top," + ["#c1121f", "#d9a34b", "#a58ac6"][i] + ",rgba(255,255,255,.05));transform-origin:bottom" + (red ? "" : ";animation:fill 1s ease-out " + (0.3 + i * 0.75) + "s both"),
-          label: "font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;color:#8b8378;text-transform:uppercase" + (red ? "" : ";animation:fadein .6s ease-out " + (1.1 + i * 0.75) + "s both")
+          label: "font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#8b8378;text-transform:uppercase" + (red ? "" : ";animation:fadein .6s ease-out " + (1.1 + i * 0.75) + "s both")
         })),
         setGrain: this.ref("grain"), setClock: this.ref("backClock"), setCount: this.ref("backCount"), setWave: this.ref("backWave"),
         next: this.backNext, skip: this.backSkip,
@@ -2191,12 +2196,13 @@ class Component extends DCLogic {
     }
 
     // dashboard
-    V.eps = D.eps.map((e) => {
+    V.eps = D.eps.map((e, idx) => {
       const unlocked = this.epUnlocked(e.n);
       const st = G.epStats[e.n] || { f: 0, c: 0, q: 0 };
       const done = !!G.doneEps[e.n];
       return {
         n: e.n, title: e.title, brief: e.brief, unlocked,
+        anim: "animation:fadeup .5s ease-out " + (idx * 0.15) + "s both",
         status: done ? "✓ COMPLETE" : unlocked ? "AVAILABLE" : e.lock,
         statusColour: done ? "#5c8e63" : unlocked ? "#d9a34b" : "#71717a",
         stats: done ? st.f + " facts · " + st.c + " contradiction" + (st.c === 1 ? "" : "s") + " · " + st.q + " questions" : null,
@@ -2205,8 +2211,13 @@ class Component extends DCLogic {
     });
 
     const ep = this.ep();
-    V.epNo = ep.n; V.epTitle = ep.title;
-    V.cliffLine = ep.cliff || "";
+    V.epNo = ep ? ep.n : 1;
+    V.epTitle = ep ? ep.title : "";
+    const activeNs = G.npcId ? this.ns() : null;
+    const hasCounsel = activeNs && activeNs.counsel;
+    V.epBg = hasCounsel ? "./suitcase.png" : "./alibi_bg_ep" + (ep ? ep.n : 1) + ".jpg";
+    V.recapBgImage = ep && ep.n === 2 ? "./evidence2.png" : "./confidential.png";
+    V.cliffLine = (ep && ep.cliff) || "";
     V.cliffCountLabel = "NEXT EPISODE IN " + Math.max(1, G.cliffCount) + "...";
     V.cliffSkip = this.cliffSkip;
 
@@ -2214,17 +2225,17 @@ class Component extends DCLogic {
     if (G.scr === "brief") {
       const n = G.briefFor, b = D.briefs[n], e = D.eps[n - 1];
       V.brief = {
-        n, title: e.title, objective: b.objective,
-        meet: b.meet.map((m) => ({ name: m[0], role: "— " + m[1], dot: "width:6px;height:6px;background:#c1121f;flex:none;display:inline-block" })),
-        mechTitle: b.mech[0], mechBody: b.mech[1],
-        leave: b.leave.map((x) => ({ text: x })),
+        n, title: e ? e.title : "", objective: b ? b.objective : "",
+        meet: b ? b.meet.map((m) => ({ name: m[0], role: "— " + m[1], dot: "width:6px;height:6px;background:#c1121f;flex:none;display:inline-block" })) : [],
+        mechTitle: b ? b.mech[0] : "", mechBody: b ? b.mech[1] : "",
+        leave: b ? b.leave.map((x) => ({ text: x })) : [],
         begin: this.beginPlay
       };
     }
 
     // board pins
     const mk = (b, forAcc) => ({
-      id: b.id, label: b.label, src: b.src, role: (D.ev[b.id].role || "support").toUpperCase(),
+      id: b.id, label: b.label, src: b.src, role: (D.ev[b.id] && D.ev[b.id].role ? D.ev[b.id].role : "support").toUpperCase(),
       css: forAcc
         ? "position:absolute;left:" + Math.round(b.accX) + "px;top:" + Math.round(b.accY) + "px;width:148px;transform:rotate(" + b.rot.toFixed(2) + "deg);cursor:pointer;z-index:5"
         : this.pinCss(b),
@@ -2233,7 +2244,7 @@ class Component extends DCLogic {
       pick: () => this.pickPin(b.id),
       present: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.present(b.id); },
       btnLabel: G.presenting === b.id ? "PRESENTING" : "PRESENT",
-      btnCss: "background:" + (G.presenting === b.id ? "#a4161a" : "#26241f") + ";border:none;padding:4px 7px;font-family:'IBM Plex Mono',monospace;font-size:7px;letter-spacing:.12em;color:#efe9dd;text-transform:uppercase;flex:none"
+      btnCss: "background:" + (G.presenting === b.id ? "#a4161a" : "#26241f") + ";border:none;padding:4px 7px;font-family:'Outfit',sans-serif;font-size:7px;letter-spacing:.12em;color:#efe9dd;text-transform:uppercase;flex:none"
     });
     V.pins = G.board.map((b) => mk(b, false));
     const c1 = {};
@@ -2241,29 +2252,29 @@ class Component extends DCLogic {
     V.strings = G.strings.filter((s) => c1[s.a] && c1[s.b]).map((s) => ({ x1: c1[s.a].x, y1: c1[s.a].y, x2: c1[s.b].x, y2: c1[s.b].y }));
 
     // play
-    if (G.npcId) {
+    if (G.npcId && ep && this.npc() && this.ns()) {
       const npc = this.npc(), ns = this.ns();
-      V.roster = ep.npcs.map((id) => {
-        const n = D.npcs[id], s = G.ns[id];
-        const on = id === G.npcId;
-        return {
-          id, name: n.name, tag: n.role + (s && s.q ? " · " + s.q + "Q" : ""), pick: () => this.pickNpc(id),
-          bar: "width:3px;align-self:stretch;background:" + n.hue + ";flex:none;display:inline-block;min-height:30px",
-          css: "display:flex;gap:10px;align-items:stretch;text-align:left;background:" + (on ? "#1a1216" : "#131316") + ";border:1px solid " + (on ? "#a4161a" : "#27272a") + ";padding:10px 12px;color:" + (on ? "#f4efe5" : "#a1a1aa") + ";width:100%;text-transform:uppercase"
+        V.roster = ep.npcs.map((id) => {
+          const n = D.npcs[id], s = G.ns[id];
+          const on = id === G.npcId;
+          return {
+            id, name: n ? n.name : id, tag: (n ? n.role : "") + (s && s.q ? " · " + s.q + "Q" : ""), pick: () => this.pickNpc(id),
+            bar: "width:3px;align-self:stretch;background:" + (n ? n.hue : "#a4161a") + ";flex:none;display:inline-block;min-height:30px",
+            css: "display:flex;gap:10px;align-items:stretch;text-align:left;background:" + (on ? "#1a1216" : "#131316") + ";border:1px solid " + (on ? "#a4161a" : "#27272a") + ";padding:10px 12px;color:" + (on ? "#f4efe5" : "#a1a1aa") + ";width:100%;text-transform:uppercase"
+          };
+        });
+        const cal = npc.suspect && ns.calib < 2;
+        const tier = ns.counsel && D.counsel && D.counsel.tiers ? D.counsel.tiers[ns.counsel.tier] : null;
+        V.cur = {
+          name: npc.name, role: npc.role, initials: npc.initials, asked: ns.q,
+          avatar: "width:52px;height:52px;flex:none;border:1px solid " + npc.hue + ";background:linear-gradient(160deg,#22222a,#14141a);display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-size:16px;letter-spacing:.06em;color:" + npc.hue,
+          baseLabel: cal ? "UNCALIBRATED" : (npc.baseline != null ? npc.baseline.toFixed(2) : "0.20"),
+          plainCount: !ui.poly,
+          counselBlock: !!(ui.counsel && npc.suspect && (ns.counsel || ns.q >= 5)),
+          counselCss: "border:1px solid " + (ns.counsel ? "#a4161a" : "#8a6a2f") + ";background:" + (ns.counsel ? "#170a0c" : "#171208") + ";padding:12px;color:" + (ns.counsel ? "#e0424a" : "#d9a34b"),
+          counselLine: ns.counsel ? "COUNSEL PRESENT · " + (tier ? tier.name : "") + " · ×" + (tier ? tier.mult.toFixed(1) : "1.0") : "COUNSEL: " + Math.max(1, 8 - ns.q) + " QUESTION(S) AWAY",
+          overruleLine: ns.counsel ? "OVERRULE CHALLENGES: " + "●".repeat(ns.overrules || 0) + "○".repeat(Math.max(0, 2 - (ns.overrules || 0))) : "SUPPRESSION PENDING"
         };
-      });
-      const cal = npc.suspect && ns.calib < 2;
-      const tier = ns.counsel ? D.counsel.tiers[ns.counsel.tier] : null;
-      V.cur = {
-        name: npc.name, role: npc.role, initials: npc.initials, asked: ns.q,
-        avatar: "width:52px;height:52px;flex:none;border:1px solid " + npc.hue + ";background:linear-gradient(160deg,#22222a,#14141a);display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:16px;letter-spacing:.06em;color:" + npc.hue,
-        baseLabel: cal ? "UNCALIBRATED" : npc.baseline.toFixed(2),
-        plainCount: !ui.poly,
-        counselBlock: !!(ui.counsel && npc.suspect && (ns.counsel || ns.q >= 5)),
-        counselCss: "border:1px solid " + (ns.counsel ? "#a4161a" : "#8a6a2f") + ";background:" + (ns.counsel ? "#170a0c" : "#171208") + ";padding:12px;color:" + (ns.counsel ? "#e0424a" : "#d9a34b"),
-        counselLine: ns.counsel ? "COUNSEL PRESENT · " + tier.name + " · ×" + tier.mult.toFixed(1) : "COUNSEL: " + Math.max(1, 8 - ns.q) + " QUESTION(S) AWAY",
-        overruleLine: ns.counsel ? "OVERRULE CHALLENGES: " + "●".repeat(ns.overrules) + "○".repeat(2 - ns.overrules) : "SUPPRESSION PENDING"
-      };
       V.lines = (G.lines[G.npcId] || []).map((l, i, arr) => {
         const you = l.who === "you";
         const sys = l.who === "the chair" || l.who === "clerk";
@@ -2272,7 +2283,7 @@ class Component extends DCLogic {
           tag: l.tag ? " " + l.tag : "",
           text: l.text, caret: G.typing && i === arr.length - 1,
           wrap: you ? "margin:0 0 20px auto;max-width:60%;display:flex;flex-direction:column;align-items:flex-end" : "margin-bottom:22px",
-          head: "display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.22em;color:#a1a1aa;margin-bottom:7px;text-transform:uppercase",
+          head: "display:flex;align-items:center;gap:8px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.22em;color:#a1a1aa;margin-bottom:7px;text-transform:uppercase",
           bar: you || sys ? "display:none" : "width:2px;height:12px;background:" + (l.hue || "#a4161a") + ";display:inline-block",
           css: you
             ? "background:#18181b;border:1px solid #27272a;padding:11px 14px;font-size:16px;line-height:1.65;color:#d4d4d8;text-align:right"
@@ -2285,7 +2296,7 @@ class Component extends DCLogic {
         ? (ns.calib === 0 ? "CONTROL QUESTION 1 — ask the subject to state their name" : "CONTROL QUESTION 2 — ask whether today is Tuesday")
         : (G.presenting ? "Put the question with the document in your hand…" : "Type your question, or tap one above.");
       V.inputDisabled = G.typing || !!G.objection;
-      V.askCss = "background:" + (V.inputDisabled ? "#26262c" : "#a4161a") + ";border:none;padding:14px 20px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;color:" + (V.inputDisabled ? "#71717a" : "#f6f1e7") + ";text-transform:uppercase;flex:none";
+      V.askCss = "background:" + (V.inputDisabled ? "#26262c" : "#a4161a") + ";border:none;padding:14px 20px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:" + (V.inputDisabled ? "#71717a" : "#f6f1e7") + ";text-transform:uppercase;flex:none";
       V.calibBanner = cal ? "CALIBRATION PHASE " + (ns.calib + 1) + " OF 2 — the machine must learn this person's resting arousal before it can accuse them of anything" : null;
       V.presenting = G.presenting ? { label: D.ev[G.presenting].label } : null;
       V.clearPresent = this.clearPresent;
@@ -2297,8 +2308,8 @@ class Component extends DCLogic {
         num: rNum, name: rTier.name, note: floored ? "You have stalled — they are easing off." : rTier.note,
         wrap: "position:relative;padding:5px 11px;border:1px solid #27272a;background:#0f0f13;text-align:right" +
           (G.ratePulse === "up" ? ";animation:ratepulse .9s ease-out" : G.ratePulse === "down" ? ";animation:ratedrop .9s ease-out" : ""),
-        numCss: "font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;color:" + rTier.colour,
-        nameCss: "font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;color:" + rTier.colour + ";text-transform:uppercase",
+        numCss: "font-family:'Outfit',sans-serif;font-size:12px;letter-spacing:.1em;color:" + rTier.colour,
+        nameCss: "font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:" + rTier.colour + ";text-transform:uppercase",
         cells: Array.from({ length: 10 }).map((x, i) => ({
           css: "width:7px;height:9px;display:inline-block;background:" + (i < Math.round(G.rating / 10) ? rTier.colour : "#26262c")
         })),
@@ -2325,7 +2336,7 @@ class Component extends DCLogic {
         return {
           label: o.label, mark: done ? "☑" : "☐",
           css: "display:flex;gap:10px;align-items:flex-start;padding:4px 6px;margin:-4px -6px" + (G.objFlash[o.label] ? ";animation:tick 1.4s ease-out" : ""),
-          markCss: "font-family:'IBM Plex Mono',monospace;font-size:13px;color:" + (done ? "#5c8e63" : "#71717a") + ";flex:none;line-height:1.4",
+          markCss: "font-family:'Outfit',sans-serif;font-size:13px;color:" + (done ? "#5c8e63" : "#71717a") + ";flex:none;line-height:1.4",
           textCss: "font-size:14px;line-height:1.45;color:" + (done ? "#5c8e63" : "#d4d4d8") + (done ? ";text-decoration:line-through" : "")
         };
       });
@@ -2338,14 +2349,14 @@ class Component extends DCLogic {
         canPresent: ui.board,
         present: () => this.present(b.id),
         btnLabel: G.presenting === b.id ? "HELD" : "PRESENT",
-        btnCss: "background:" + (G.presenting === b.id ? "#a4161a" : "transparent") + ";border:1px solid " + (G.presenting === b.id ? "#a4161a" : "#3f3f46") + ";padding:6px 8px;font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.14em;color:#d4d4d8;text-transform:uppercase;flex:none"
+        btnCss: "background:" + (G.presenting === b.id ? "#a4161a" : "transparent") + ";border:1px solid " + (G.presenting === b.id ? "#a4161a" : "#3f3f46") + ";padding:6px 8px;font-family:'Outfit',sans-serif;font-size:8px;letter-spacing:.14em;color:#d4d4d8;text-transform:uppercase;flex:none"
       }));
 
       const ready3 = ep.npcs.filter((id) => G.ns[id] && G.ns[id].q >= 3).length >= 2;
       const need = ep.need.filter((f) => !G.facts[f]);
       V.concludeShow = ep.n === 3 ? true : need.length === 0;
       V.concludeLabel = ep.n === 3 ? (ready3 ? "MAKE THE ACCUSATION" : "INTERROGATE TWO SUSPECTS FIRST") : "CONCLUDE EPISODE " + ep.n;
-      V.concludeCss = "background:" + (ep.n === 3 && !ready3 ? "#26262c" : "#a4161a") + ";border:none;padding:12px 20px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;color:" + (ep.n === 3 && !ready3 ? "#71717a" : "#f6f1e7") + ";text-transform:uppercase;flex:none";
+      V.concludeCss = "background:" + (ep.n === 3 && !ready3 ? "#26262c" : "#a4161a") + ";border:none;padding:12px 20px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:" + (ep.n === 3 && !ready3 ? "#71717a" : "#f6f1e7") + ";text-transform:uppercase;flex:none";
       V.conclude = () => { if (ep.n === 3 && !ready3) return; this.conclude(); };
       V.footNote = ep.n === 3
         ? "EVIDENCE BREAKS CLAIMS · TWO OVERRULES PER INTERROGATION · COUNSEL AT QUESTION 8"
@@ -2368,10 +2379,10 @@ class Component extends DCLogic {
       const b = G.recapBeats[Math.min(G.recapBeat, G.recapBeats.length - 1)] || { label: "", text: "" };
       const i = Math.max(0, G.recapBeat);
       const bgs = [
-        "background:linear-gradient(140deg,#141319,#09090b 70%)",
-        "background:linear-gradient(200deg,#191216,#09090b 65%)",
-        "background:linear-gradient(60deg,#12161a,#09090b 70%)",
-        "background:linear-gradient(320deg,#1a1512,#09090b 68%)"
+        "background:linear-gradient(140deg,rgba(20,19,25,0.5),rgba(9,9,11,0.85) 70%)",
+        "background:linear-gradient(200deg,rgba(25,18,22,0.5),rgba(9,9,11,0.85) 65%)",
+        "background:linear-gradient(60deg,rgba(18,22,26,0.5),rgba(9,9,11,0.85) 70%)",
+        "background:linear-gradient(320deg,rgba(26,21,18,0.5),rgba(9,9,11,0.85) 68%)"
       ];
       V.recap = {
         label: b.label, text: b.text, bg: bgs[i % 4], skip: this.recapSkip,
@@ -2409,7 +2420,7 @@ class Component extends DCLogic {
         meter: Array.from({ length: 10 }).map((_, i) => ({ css: "flex:1;height:12px;background:" + (i < Math.round(cs * 10) ? (cs < 0.5 ? "#a4161a" : "#d9a34b") : "#1c1c21") })),
         warn: cs < 0.5 ? "THE DA WILL NOT FILE ON THIS." : null,
         lockLabel: "LOCK THE ACCUSATION · ATTEMPT " + Math.min(2, A.attempts + 1) + " OF 2",
-        lockCss: "background:" + (D.slots.every((s) => A.made[s.id]) ? "#a4161a" : "#26262c") + ";border:none;padding:15px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;color:" + (D.slots.every((s) => A.made[s.id]) ? "#f6f1e7" : "#71717a") + ";text-transform:uppercase"
+        lockCss: "background:" + (D.slots.every((s) => A.made[s.id]) ? "#a4161a" : "#26262c") + ";border:none;padding:15px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.2em;color:" + (D.slots.every((s) => A.made[s.id]) ? "#f6f1e7" : "#71717a") + ";text-transform:uppercase"
       };
     }
 
@@ -2448,6 +2459,7 @@ class Component extends DCLogic {
       const key = wrongOne ? D.ev[wrongOne].label.split(",")[0].split(" ").slice(-1)[0].toUpperCase() : null;
       peaks.sort((a, b) => (key && b.short === key ? 1 : 0) - (key && a.short === key ? 1 : 0));
       V.deb = {
+        wrongOne: !!wrongOne,
         p1css: "border:1px solid " + (wrongOne ? "#a4161a" : "#27272a") + ";background:" + (wrongOne ? "#120a0c" : "#0e0e11") + ";padding:24px;margin-bottom:26px",
         p1lead: wrongOne
           ? "You charged the person the machine shouted loudest about. Here is what the machine was shouting about."
@@ -2465,20 +2477,16 @@ class Component extends DCLogic {
           inject: (r.obj ? "OBJECTION: " + r.obj + " · " : "") + (r.notes.length ? r.notes.join(" · ") : "authored response served unmodified")
         })),
         restart: this.restart,
-        rateLead: "The case did not sit still while you worked it. A single rating tracked how you were investigating and quietly re-tuned the suspects, their counsel, and the instrument around you. It changed how hard the case was. It never changed who did it.",
-        tiers: (this.V().tiers).map((t, i) => {
-          const spent = G.tierTime[i] || 0;
-          const here = this.tierOf() === i;
-          return {
-            name: t.name,
-            spent: spent + " turn" + (spent === 1 ? "" : "s") + (here ? " · FINISHED HERE" : ""),
-            css: "border:1px solid " + (spent ? t.colour : "#27272a") + ";background:" + (spent ? "#0c0c0f" : "#0a0a0c") + ";padding:14px;opacity:" + (spent ? "1" : ".45"),
-            head: "font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:" + t.colour,
-            effects: this.V().tierEffects[i].map((e) => ({ text: e }))
-          };
-        }),
-        rateLog: (G.ratingHist.length ? G.ratingHist.slice().reverse() : [{ d: 0, reason: "The rating never moved.", at: "—", tier: "COMPETENT" }]).map((h) => ({
+        toEpilogue: () => this.go("epilogue"),
+        rateLead: "You were being measured the entire time. So was the machine you were watching.",
+        chartPoints: G.ratingCurve.map((v, i) => {
+          const w = G.ratingCurve.length > 1 ? (i / (G.ratingCurve.length - 1)) * 100 : 50;
+          return w.toFixed(1) + "%," + (100 - v) + "%";
+        }).join(" "),
+        tierLog: G.tierLog.map(t => ({ text: t.text })),
+        rateLog: (G.ratingHist.length ? G.ratingHist.slice().reverse() : [{ d: 0, reason: "The rating never moved.", at: "—", tier: "COMPETENT", turn: 0 }]).map((h) => ({
           at: h.at || "—",
+          turn: h.turn,
           d: (h.d > 0 ? "+" : "") + h.d,
           dCss: "width:34px;flex:none;color:" + (h.d > 0 ? "#5c8e63" : h.d < 0 ? "#d9a34b" : "#52525b"),
           reason: h.reason,

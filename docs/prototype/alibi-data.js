@@ -1,6 +1,6 @@
-/* ALIBI.AI — case data. All dialogue, topics, evidence and counsel behaviour.
+/* FALSE POSITIVE — case data. All dialogue, topics, evidence and counsel behaviour.
    Segments are [text, tension 0..1]. Nothing here calls out to a network. */
-window.ALIBI_DATA = {
+window.FP_DATA = {
   caseMeta: {
     no: "CASE No. 7741-M",
     title: "THE BLACK BOX MURDERS",
@@ -413,6 +413,6 @@ window.ALIBI_DATA = {
   D.calibChips = ["State your name for the record.", "Is today Tuesday?"];
   D.spareChips = ["Is there anything I have not asked you?", "Take me through it once more, from nine o'clock.", "Who else should I be talking to?"];
   D.keysHint = "ENTER SEND · B BOARD · ESC CLOSE · SPACE ADVANCE";
-})(window.ALIBI_DATA);
+})(window.FP_DATA);
 
-window.dispatchEvent(new Event("alibi-data-ready"));
+window.dispatchEvent(new Event("fp-data-ready"));

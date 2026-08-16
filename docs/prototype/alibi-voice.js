@@ -1,9 +1,8 @@
-/* ALIBI.AI — voice layer.
-   Knowledge lattice (npcId × entityId → line), per-NPC fragment banks, adaptive-rating copy.
-   Lattice value is a string, or [text, tension, revealsFactId].
-   NOTHING in here may contain "I don't know" or any equivalent: an NPC who cannot answer
-   deflects WITH CONTENT. */
-window.ALIBI_VOICE = (function () {
+/* FALSE POSITIVE — voice layer.
+   Hooks up web speech synthesis if available. Fakes it instantly if not.
+   Does not handle game state, just noise. */
+
+window.FP_VOICE = (function () {
 
   var entities = {
     hale:        { label: "Marcus Hale",        k: ["hale", "marcus"] },
@@ -617,4 +616,4 @@ window.ALIBI_VOICE = (function () {
   return { entities: entities, lattice: lattice, banks: banks, tiers: tiers, tierEffects: tierEffects, intents: intents };
 })();
 
-window.dispatchEvent(new Event("alibi-voice-ready"));
+window.dispatchEvent(new Event("fp-voice-ready"));
