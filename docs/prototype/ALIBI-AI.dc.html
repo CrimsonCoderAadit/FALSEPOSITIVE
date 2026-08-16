@@ -254,7 +254,7 @@ button{cursor:pointer}
       </div>
     </sc-if>
   </div>
-  <div style="margin-top:30px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#71717a;text-transform:uppercase;line-height:2">EVIDENCE COLLECTED: {{ boardCount }} / 20 &nbsp;·&nbsp; CONTRADICTIONS LOGGED: {{ contraCount }}</div>
+  <div style="margin-top:30px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#71717a;text-transform:uppercase;line-height:2">EVIDENCE COLLECTED: {{ boardCount }} / {{ boardMax }} &nbsp;·&nbsp; CONTRADICTIONS LOGGED: {{ contraCount }}</div>
 </div>
 </sc-if>
 
@@ -695,7 +695,7 @@ button{cursor:pointer}
 <div style="position:absolute;inset:0;background:#141013;z-index:40;display:flex;flex-direction:column">
   <div style="height:52px;flex:none;border-bottom:1px solid #2a2119;display:flex;align-items:center;gap:18px;padding:0 20px;background:#0f0c0e">
     <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.28em;color:#d9a34b;text-transform:uppercase">THE BOARD</div>
-    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.16em;color:#a1a1aa;text-transform:uppercase">{{ boardCount }} / 20 PINNED · DRAG TO ARRANGE · {{ contraCount }} CONTRADICTIONS</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.16em;color:#a1a1aa;text-transform:uppercase">{{ boardCount }} / {{ boardMax }} PINNED · DRAG TO ARRANGE · {{ contraCount }} CONTRADICTIONS</div>
     <div style="flex:1"></div>
     <button onClick="{{ toggleBoard }}" style="background:transparent;border:1px solid #3f3f46;padding:8px 16px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">CLOSE · B</button>
   </div>
@@ -1010,7 +1010,7 @@ class Component extends DCLogic {
 
   spawn(id, src) {
     const G = this.G, D = this.D;
-    if (G.facts[id] || G.board.length >= 20 || !D.ev[id]) return;
+    if (G.facts[id] || G.board.length >= Object.keys(D.ev).length || !D.ev[id]) return;
     this.noteProgress();
     G.facts[id] = true;
     if (G.epStats[G.ep]) G.epStats[G.ep].f++;
@@ -2191,7 +2191,7 @@ class Component extends DCLogic {
       scr: { cold: G.scr === "cold", back: G.scr === "back", select: G.scr === "select", brief: G.scr === "brief", play: G.scr === "play", cliff: G.scr === "cliff", recap: G.scr === "recap", acc: G.scr === "acc", verdict: G.scr === "verdict" && !!G.verdict, season2: G.scr === "season2", debrief: G.scr === "debrief", epilogue: G.scr === "epilogue" },
       ui, toggleBoard: this.toggleBoard, toSelect: this.toSelect, restart: this.restart, beginBack: this.beginBack, openCaseFile: this.openCaseFile,
       toggleHelp: this.toggleHelp, dismissHint: this.dismissHint, dismissCoach: this.dismissCoach, coach: G.coach,
-      boardOpen: G.boardOpen, boardCount: G.board.length, contraCount: G.contras.length,
+      boardOpen: G.boardOpen, boardCount: G.board.length, boardMax: D ? Object.keys(D.ev).length : 0, contraCount: G.contras.length,
       boardEmpty: G.board.length === 0, thesis: D ? D.thesis : "", review: D ? D.review : "",
       caseNo: D ? D.caseMeta.no : "", force: D ? D.caseMeta.force : "", victim: D ? D.caseMeta.victim : "",
       clockStr: this.clockStr(), toast: G.toast, counselCard: G.counselCard, objection: G.objection, spike: G.spike,
