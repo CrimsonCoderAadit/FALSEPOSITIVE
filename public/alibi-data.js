@@ -45,6 +45,23 @@ window.FP_DATA = {
     { id: "physical", label: "PHYSICAL LINK", desc: "WEAPON → SCENE", from: "weapon", to: "scene" }
   ],
 
+  // Shown on the accusation board when a slot cannot be filled with anything the
+  // player collected. Names the episode and the kind of source, never the fact or
+  // the witness — enough to send them back, not enough to solve it for them. The
+  // episode number is worked out from what is actually missing, not hardcoded.
+  slotHints: {
+    means: "you have nothing tying your suspect to the weapon",
+    timeline: "you have nothing putting your suspect there at the time",
+    physical: "you have nothing tying the weapon to the scene"
+  },
+  // The second half of the card is keyed to the episode the missing material is
+  // actually in, so the redirect and the sentence never disagree.
+  epHints: {
+    1: "The first hour on the scene was never fully worked",
+    2: "Forensics had more to say",
+    3: "The suspects were never pressed on it"
+  },
+
   eps: [
     {
       n: 1, title: "The Golden Hour", npcs: ["reyes", "nadia"],
@@ -407,7 +424,9 @@ window.FP_DATA = {
     2: [{ label: "The partial plate from the garage", facts: ["plate_number"] },
         { label: "The badge swipe log", facts: ["garage_log_2138"] }],
     3: [{ label: "Calibrate all three suspects", kind: "calibrated" },
-        { label: "Put five real questions to each suspect", kind: "engaged" },
+        // Three questions each, and the two calibration controls count towards
+        // them — calibration plus one real question opens the accusation.
+        { label: "Three questions to each suspect", kind: "contact" },
         { label: "Run three strings on the board", kind: "strings" },
         { label: "Lock the accusation", kind: "locked" }]
   };

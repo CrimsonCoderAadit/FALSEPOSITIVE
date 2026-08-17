@@ -40,6 +40,7 @@ button{cursor:pointer}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.06)}}
 @keyframes draw{to{stroke-dashoffset:0}}
+@keyframes runstring{to{stroke-dashoffset:0}}
 @keyframes dimout{from{opacity:1}to{opacity:.06}}
 @keyframes slackout{from{opacity:.85}to{opacity:.09}}
 @keyframes sweep{from{transform:translateY(-120%)}to{transform:translateY(520%)}}
@@ -355,7 +356,7 @@ button{cursor:pointer}
           <sc-for list="{{ objectives }}" as="o" hint-placeholder-count="3">
             <div style="{{ o.css }}">
               <span style="{{ o.markCss }}">{{ o.mark }}</span>
-              <span style="{{ o.textCss }}">{{ o.label }}</span>
+              <span style="{{ o.textCss }}">{{ o.label }}<span style="{{ o.subCss }}">{{ o.sub }}</span></span>
             </div>
           </sc-for>
         </div>
@@ -525,12 +526,30 @@ button{cursor:pointer}
     <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#d4d4d8;text-transform:uppercase">ATTEMPTS USED: {{ acc.attempts }} / 2</div>
   </div>
   <div style="flex:1;display:flex;min-height:0">
-    <div style="flex:1;overflow:auto;background:#141013;background-image:radial-gradient(circle at 20% 30%,rgba(217,163,75,.05),transparent 40%),repeating-linear-gradient(48deg,rgba(0,0,0,.22) 0 3px,transparent 3px 7px)">
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column;background:#141013;background-image:radial-gradient(circle at 20% 30%,rgba(217,163,75,.05),transparent 40%),repeating-linear-gradient(48deg,rgba(0,0,0,.22) 0 3px,transparent 3px 7px)">
+      <div style="flex:none;display:flex;flex-direction:column;gap:8px;padding:0 14px">
+        <sc-for list="{{ acc.gaps }}" as="g" hint-placeholder-count="0">
+          <div style="border:1px solid #8a6a2f;border-left:3px solid #d9a34b;background:#191308;padding:12px 14px;display:flex;gap:16px;align-items:center;margin-top:12px;animation:fadeup .3s ease-out">
+            <div style="flex:1">
+              <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.24em;color:#d9a34b;text-transform:uppercase">{{ g.label }}</div>
+              <div style="font-size:15px;line-height:1.6;color:#e4e4e7;margin-top:6px;text-wrap:pretty">{{ g.text }}</div>
+            </div>
+            <button onClick="{{ g.revisit }}" style="background:transparent;border:1px solid #8a6a2f;padding:11px 16px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#d9a34b;text-transform:uppercase;flex:none">{{ g.revisitLabel }}</button>
+          </div>
+        </sc-for>
+      </div>
+      <div style="flex:1;min-height:0;overflow:auto">
       <div style="{{ acc.wrapStyle }}">
         <div ref="{{ setAccBoard }}" style="{{ acc.surface }}">
-          <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
+          <sc-for list="{{ acc.sections }}" as="sec" hint-placeholder-count="4">
+            <div style="{{ sec.css }}">{{ sec.label }}</div>
+          </sc-for>
+          <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:14;overflow:visible">
             <sc-for list="{{ acc.strings }}" as="s" hint-placeholder-count="0">
-              <line x1="{{ s.x1 }}" y1="{{ s.y1 }}" x2="{{ s.x2 }}" y2="{{ s.y2 }}" stroke="#c1121f" strokeWidth="2"></line>
+              <line x1="{{ s.x1 }}" y1="{{ s.y1 }}" x2="{{ s.x2 }}" y2="{{ s.y2 }}" style="{{ s.glowCss }}"></line>
+            </sc-for>
+            <sc-for list="{{ acc.strings }}" as="s" hint-placeholder-count="0">
+              <line x1="{{ s.x1 }}" y1="{{ s.y1 }}" x2="{{ s.x2 }}" y2="{{ s.y2 }}" style="{{ s.css }}"></line>
             </sc-for>
           </svg>
           <sc-for list="{{ acc.pins }}" as="p" hint-placeholder-count="4">
@@ -543,6 +562,7 @@ button{cursor:pointer}
             </div>
           </sc-for>
         </div>
+      </div>
       </div>
     </div>
     <div style="width:340px;flex:none;border-left:1px solid #27272a;background:#0c0c0f;padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:16px">
@@ -820,6 +840,9 @@ class Component extends DCLogic {
   // MAX_SUSTAINED sustained objections in a single interrogation.
   OBJ_GAP = 3;
   MAX_SUSTAINED = 5;
+  // Questions owed to each suspect before the accusation opens. The two
+  // calibration controls count towards it.
+  CONTACT_NEED = 3;
 
   fresh() {
     return {
@@ -830,7 +853,7 @@ class Component extends DCLogic {
       counselCard: null, toast: null, doneEps: {}, clock: 1420, typing: false,
       recapBeat: -1, recapBeats: [], cliffCount: 5, peaks: [], flash: {},
       taught: false, maxTier: 0, turn: 0, nadiaContra: false, seenSeason2: false,
-      acc: { sel: null, made: {}, attempts: 0, msg: null }, verdict: null,
+      acc: { sel: null, made: {}, attempts: 0, msg: null, lastPair: [] }, verdict: null,
       epStats: { 1: { f: 0, c: 0, q: 0 }, 2: { f: 0, c: 0, q: 0 }, 3: { f: 0, c: 0, q: 0 } },
       objDone: {}, objFlash: {}, help: false, hintSeen: {}, hintFor: 0,
       booting: false, bootDone: false, coach: null, coachDone: false,
@@ -1095,6 +1118,24 @@ class Component extends DCLogic {
     this.up();
   }
 
+  // ---------- accusation gate ----------
+  // Three questions to each suspect, with the two calibration controls counting
+  // towards the three. Calibration plus one real question opens the accusation.
+  contactOf(id) {
+    const s = this.G.ns[id];
+    if (!s) return 0;
+    return Math.min(2, s.calib || 0) + (s.q || 0);
+  }
+  contactCounts() {
+    const D = this.D;
+    return (this.ep().npcs || []).map((id) => {
+      const n = D.npcs[id];
+      return { id, short: n ? n.name.split(" ").slice(-1)[0] : id, n: Math.min(this.CONTACT_NEED, this.contactOf(id)), need: this.CONTACT_NEED, done: this.contactOf(id) >= this.CONTACT_NEED };
+    });
+  }
+  contactLine() { return this.contactCounts().map((c) => c.short + " " + c.n + "/" + c.need).join(" · "); }
+  accReady() { return (this.ep().npcs || []).every((id) => this.contactOf(id) >= this.CONTACT_NEED); }
+
   // ---------- objectives ----------
   objList() { return (this.D.objectives[this.G.ep] || []); }
   objIsDone(o) {
@@ -1103,6 +1144,7 @@ class Component extends DCLogic {
     if (o.kind === "concede") return Object.keys(G.ns).some((k) => { const s = G.ns[k]; return s.claims && Object.keys(s.claims).some((c) => s.claims[c].conceded); });
     if (o.kind === "calibrated") return (this.ep().npcs || []).every((id) => G.ns[id] && G.ns[id].calib >= 2);
     if (o.kind === "engaged") return (this.ep().npcs || []).every((id) => G.ns[id] && G.ns[id].topicHits >= 5);
+    if (o.kind === "contact") return this.accReady();
     if (o.kind === "strings") return this.D.slots.every((s) => G.acc.made[s.id]);
     if (o.kind === "locked") return G.acc.attempts > 0;
     return false;
@@ -2218,12 +2260,59 @@ class Component extends DCLogic {
   }
 
   // ---------- accusation ----------
+  // Board geometry. The old grid was 178×190; these are +60% on both axes, which
+  // is what opens enough air for the strings to be readable across the board.
+  ACC_COL = 285;
+  ACC_ROW = 304;
+  ACC_PAD = 40;
+  ACC_HEAD = 44;   // room for a section label above each cluster
+  ACC_COLS = 3;    // clusters flow three pins wide, then wrap to the next shelf
+
+  // Pins group loosely by what they are, not where they landed.
+  accGroupOf(id) {
+    const r = (this.D.ev[id] || {}).role;
+    if (r === "suspect") return "suspects";
+    if (r === "weapon") return "weapon";
+    if (r === "scene") return "scene";
+    return "records";
+  }
+
+  // Lays the board out in labelled clusters and writes accX/accY onto each pin.
+  // Clusters sit side by side on a shelf until one will not fit, then wrap. Pure
+  // geometry — safe to call on every render.
+  accLayout() {
+    const G = this.G;
+    const groups = [["suspects", "SUSPECTS"], ["weapon", "WEAPON"], ["scene", "SCENE"], ["records", "RECORDS"]];
+    const sections = [];
+    let shelfY = this.ACC_PAD, shelfCol = 0, shelfRows = 0;
+    groups.forEach(([key, label]) => {
+      const items = G.board.filter((b) => this.accGroupOf(b.id) === key);
+      if (!items.length) return;
+      const wide = Math.min(this.ACC_COLS, items.length);
+      if (shelfCol > 0 && shelfCol + wide > this.ACC_COLS) {
+        shelfY += this.ACC_HEAD + shelfRows * this.ACC_ROW;
+        shelfCol = 0; shelfRows = 0;
+      }
+      const x0 = this.ACC_PAD + shelfCol * this.ACC_COL;
+      sections.push({ key, label, x: x0, y: shelfY, wide });
+      items.forEach((b, i) => {
+        b.accX = x0 + (i % wide) * this.ACC_COL;
+        b.accY = shelfY + this.ACC_HEAD + Math.floor(i / wide) * this.ACC_ROW;
+      });
+      shelfRows = Math.max(shelfRows, Math.ceil(items.length / wide));
+      shelfCol += wide;
+    });
+    return {
+      sections,
+      width: this.ACC_PAD * 2 + this.ACC_COLS * this.ACC_COL,
+      height: shelfY + this.ACC_HEAD + shelfRows * this.ACC_ROW + this.ACC_PAD
+    };
+  }
+
   buildAcc() {
     const G = this.G;
     G.acc.sel = null; G.acc.msg = null;
-    G.board.forEach((b, i) => {
-      if (b.accX == null) { b.accX = 40 + (i % 5) * 178; b.accY = 34 + Math.floor(i / 5) * 190; }
-    });
+    this.accLayout();
   }
   slotFor(a, b) {
     const D = this.D, ra = D.ev[a].role, rb = D.ev[b].role;
@@ -2259,9 +2348,83 @@ class Component extends DCLogic {
     A.made[slot.id] = { a: from, b: to, strength: this.strengthFor(slot.id, from, to) };
     A.msg = "STRING PINNED · " + slot.label;
     A.sel = null;
+    A.lastPair = [from, to];
     this.syncObjectives();
     this.up();
   };
+  // Which episode's questioning can turn a given piece of evidence up. Built once
+  // by walking every NPC's topics and the knowledge lattice, so it stays true if
+  // the case data is re-authored.
+  evEpisode(id) {
+    if (!this._evEp) {
+      const idx = {}, D = this.D, V = this.V();
+      const put = (evId, ep) => { if (evId && ep && (idx[evId] == null || ep < idx[evId])) idx[evId] = ep; };
+      Object.keys(D.npcs || {}).forEach((k) => {
+        const n = D.npcs[k];
+        (n.topics || []).forEach((t) => (t.rev || []).forEach((r) => put(r, n.ep)));
+      });
+      Object.keys((V && V.lattice) || {}).forEach((k) => {
+        const n = D.npcs[k];
+        if (!n) return;
+        const row = V.lattice[k];
+        Object.keys(row).forEach((e) => { const raw = row[e]; if (Array.isArray(raw) && raw[2]) put(raw[2], n.ep); });
+      });
+      this._evEp = idx;
+    }
+    return this._evEp[id] || null;
+  }
+
+  // A slot is fillable when some pair of collected items with the right roles has
+  // real supporting evidence behind it. strengthFor returns its 0.2 floor when
+  // nothing supports the pair, so anything above the floor is a genuine link.
+  slotFillable(slot) {
+    const G = this.G, D = this.D;
+    const ends = (role) => G.board.filter((b) => (D.ev[b.id] || {}).role === role);
+    return ends(slot.from).some((a) => ends(slot.to).some((b) => a.id !== b.id && this.strengthFor(slot.id, a.id, b.id) > 0.2));
+  }
+
+  // The earliest episode holding something that would open this slot. A missing
+  // item at either end of the string blocks it outright, so those are considered
+  // first; only when both ends are on the board does a missing supporter decide.
+  slotHintEp(slot) {
+    const D = this.D, G = this.G;
+    const has = (role) => G.board.some((b) => (D.ev[b.id] || {}).role === role);
+    const wantEnds = !has(slot.from) || !has(slot.to);
+    const earliest = (pred) => {
+      let ep = null;
+      Object.keys(D.ev).forEach((id) => {
+        if (G.facts[id] || !pred(D.ev[id])) return;
+        const n = this.evEpisode(id);
+        if (n && (ep == null || n < ep)) ep = n;
+      });
+      return ep;
+    };
+    if (wantEnds) {
+      const ep = earliest((e) => (!has(slot.from) && e.role === slot.from) || (!has(slot.to) && e.role === slot.to));
+      if (ep) return ep;
+    }
+    return earliest((e) => (e.supports || []).indexOf(slot.id) >= 0);
+  }
+
+  // Cards for the slots the player cannot fill with what they hold.
+  slotGaps() {
+    const D = this.D;
+    return D.slots.map((s) => {
+      if (this.slotFillable(s)) return null;
+      const ep = this.slotHintEp(s);
+      if (!ep) return null;   // nothing left to find — the hint would only mislead
+      const miss = (D.slotHints || {})[s.id] || "you have nothing to run this string with";
+      const where = (D.epHints || {})[ep] || "There is more to find";
+      return { id: s.id, label: s.label, text: miss + ". " + where + " in Episode " + ep + ".", ep };
+    }).filter(Boolean);
+  }
+
+  revisitEp = (n) => {
+    const G = this.G;
+    G.boardOpen = false; G.help = false; G.acc.sel = null; G.acc.msg = null;
+    this.enterEp(n);
+  };
+
   caseStrength() {
     const A = this.G.acc;
     return this.D.slots.reduce((s, sl) => s + (A.made[sl.id] ? A.made[sl.id].strength : 0), 0) / 3;
@@ -2334,8 +2497,12 @@ class Component extends DCLogic {
   }
   pinInner(b, selected) {
     const flash = this.G.flash[b.id];
+    // `selected` covers the pin waiting for a partner and both ends of the string
+    // just run — the glow is what tells you which two the board is holding.
     return "background:#efe9dd;padding:9px 9px 12px;box-shadow:0 10px 22px rgba(0,0,0,.55)" +
-      (selected ? ";outline:2px solid #c1121f;outline-offset:2px" : "") +
+      (selected
+        ? ";outline:2px solid #e0424a;outline-offset:3px;box-shadow:0 0 0 4px rgba(193,18,31,.22),0 0 28px 8px rgba(224,66,74,.5),0 10px 22px rgba(0,0,0,.55)"
+        : "") +
       (flash ? ";animation:flash .6s ease-in-out 3" : "");
   }
   photoCss(b) {
@@ -2470,7 +2637,7 @@ class Component extends DCLogic {
       css: forAcc
         ? "position:absolute;left:" + Math.round(b.accX) + "px;top:" + Math.round(b.accY) + "px;width:148px;transform:rotate(" + b.rot.toFixed(2) + "deg);cursor:pointer;z-index:5"
         : this.pinCss(b),
-      inner: this.pinInner(b, forAcc && G.acc.sel === b.id), photo: this.photoCss(b),
+      inner: this.pinInner(b, forAcc && (G.acc.sel === b.id || (G.acc.lastPair || []).indexOf(b.id) >= 0)), photo: this.photoCss(b),
       down: (e) => this.dragStart(b.id, e),
       pick: () => this.pickPin(b.id),
       present: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.present(b.id); },
@@ -2574,11 +2741,17 @@ class Component extends DCLogic {
 
       V.objectives = this.objList().map((o) => {
         const done = this.objIsDone(o);
+        // The three-questions-each objective carries a live per-suspect counter so
+        // the requirement is legible without counting turns in your head.
+        const sub = o.kind === "contact" ? this.contactLine() : "";
         return {
-          label: o.label, mark: done ? "☑" : "☐",
+          label: o.label, mark: done ? "☑" : "☐", sub,
           css: "display:flex;gap:10px;align-items:flex-start;padding:4px 6px;margin:-4px -6px" + (G.objFlash[o.label] ? ";animation:tick 1.4s ease-out" : ""),
           markCss: "font-family:'Outfit',sans-serif;font-size:13px;color:" + (done ? "#5c8e63" : "#71717a") + ";flex:none;line-height:1.4",
-          textCss: "font-size:14px;line-height:1.45;color:" + (done ? "#5c8e63" : "#d4d4d8") + (done ? ";text-decoration:line-through" : "")
+          textCss: "font-size:14px;line-height:1.45;color:" + (done ? "#5c8e63" : "#d4d4d8") + (done ? ";text-decoration:line-through" : ""),
+          subCss: sub
+            ? "display:block;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.14em;line-height:1.7;margin-top:4px;text-transform:uppercase;color:" + (done ? "#5c8e63" : "#d9a34b")
+            : "display:none"
         };
       });
 
@@ -2593,15 +2766,15 @@ class Component extends DCLogic {
         btnCss: "background:" + (G.presenting === b.id ? "#a4161a" : "transparent") + ";border:1px solid " + (G.presenting === b.id ? "#a4161a" : "#3f3f46") + ";padding:6px 8px;font-family:'Outfit',sans-serif;font-size:8px;letter-spacing:.14em;color:#d4d4d8;text-transform:uppercase;flex:none"
       }));
 
-      // Real engagement, not a headcount: every suspect must be calibrated and
-      // asked at least 5 real (topic-matched) questions before the accusation
-      // screen opens. Deliberately does not require a broken claim -- that would
-      // force Hale's confession before the player can accuse, which would hand
-      // them the answer and erase the false-positive lesson.
-      const ready3 = ep.npcs.every((id) => { const s = G.ns[id]; return s && s.calib >= 2 && s.topicHits >= 5; });
+      // Every suspect must have been put to three questions, the two calibration
+      // controls included — so calibration plus one real question is enough.
+      // Deliberately does not require a broken claim: that would force Hale's
+      // confession before the player can accuse, which would hand them the answer
+      // and erase the false-positive lesson.
+      const ready3 = this.accReady();
       const need = ep.need.filter((f) => !G.facts[f]);
       V.concludeShow = ep.n === 3 ? true : need.length === 0;
-      V.concludeLabel = ep.n === 3 ? (ready3 ? "MAKE THE ACCUSATION" : "CALIBRATE AND QUESTION ALL THREE SUSPECTS FIRST") : "CONCLUDE EPISODE " + ep.n;
+      V.concludeLabel = ep.n === 3 ? (ready3 ? "MAKE THE ACCUSATION" : "THREE QUESTIONS EACH FIRST · " + this.contactLine()) : "CONCLUDE EPISODE " + ep.n;
       V.concludeCss = "background:" + (ep.n === 3 && !ready3 ? "#26262c" : "#a4161a") + ";border:none;padding:12px 20px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:" + (ep.n === 3 && !ready3 ? "#71717a" : "#f6f1e7") + ";text-transform:uppercase;flex:none";
       V.conclude = () => { if (ep.n === 3 && !ready3) return; this.conclude(); };
       V.footNote = ep.n === 3
@@ -2640,19 +2813,26 @@ class Component extends DCLogic {
     // accusation
     if (G.scr === "acc") {
       const A = G.acc, cs = this.caseStrength();
-      const rows = Math.max(2, Math.ceil(G.board.length / 5));
-      const accH = 44 + rows * 190;
-      // F11 — scale the fixed 940px board down to fit via CSS transform rather than
-      // reflowing pin x/y, so string endpoints (drawn in the same untouched
-      // coordinate space) stay attached to their pins at any width. 340 is the
-      // accusation screen's own fixed right sidebar; 24 is a scrollbar/edge margin.
-      const accScale = Math.min(1, Math.max(0.55, (G.vw - 340 - 24) / 940));
+      const L = this.accLayout();
+      // F11 — scale the board down to fit via CSS transform rather than reflowing
+      // pin x/y, so string endpoints (drawn in the same untouched coordinate
+      // space) stay attached to their pins at any width. 340 is the accusation
+      // screen's own fixed right sidebar; 24 is a scrollbar/edge margin. The floor
+      // is higher than it was: below it the pane scrolls instead of shrinking, so
+      // the extra spacing between pins survives on narrow screens.
+      const accScale = Math.min(1, Math.max(0.78, (G.vw - 340 - 24) / L.width));
       V.acc = {
         attempts: A.attempts, msg: A.msg, pins: G.board.map((b) => mk(b, true)), lock: this.lock,
         back: () => { if (G.doneEps[3] || !G.npcId) this.go("select"); else this.go("play"); },
         backLabel: "BACK",
-        wrapStyle: "position:relative;width:" + Math.round(940 * accScale) + "px;height:" + Math.round(accH * accScale) + "px",
-        surface: "position:absolute;top:0;left:0;width:940px;height:" + accH + "px;transform:scale(" + accScale + ");transform-origin:top left",
+        sections: L.sections.map((s) => ({
+          label: s.label,
+          css: "position:absolute;left:" + s.x + "px;top:" + (s.y + 12) + "px;width:" + (s.wide * this.ACC_COL - 24) + "px;" +
+            "font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.34em;color:#6b6459;text-transform:uppercase;" +
+            "border-bottom:1px solid rgba(217,163,75,.14);padding-bottom:7px;pointer-events:none"
+        })),
+        wrapStyle: "position:relative;width:" + Math.round(L.width * accScale) + "px;height:" + Math.round(L.height * accScale) + "px",
+        surface: "position:absolute;top:0;left:0;width:" + L.width + "px;height:" + L.height + "px;transform:scale(" + accScale + ");transform-origin:top left",
         slots: D.slots.map((s) => {
           const m = A.made[s.id];
           return {
@@ -2662,13 +2842,33 @@ class Component extends DCLogic {
             css: "border:1px solid " + (m ? "#8a6a2f" : "#27272a") + ";background:" + (m ? "#12100c" : "#111114") + ";padding:13px"
           };
         }),
+        // The three strings are the loudest thing on the board: 3px, bright, with a
+        // glow under them, drawn on over 300ms. The dash length is the line's own
+        // length, so one shared keyframe (offset → 0) animates any length.
         strings: (() => {
           const o = {}; G.board.forEach((b) => { o[b.id] = { x: b.accX + 74, y: b.accY + 62 }; });
           return D.slots.filter((s) => A.made[s.id]).map((s) => {
             const m = A.made[s.id];
-            return o[m.a] && o[m.b] ? { x1: o[m.a].x, y1: o[m.a].y, x2: o[m.b].x, y2: o[m.b].y } : null;
+            if (!o[m.a] || !o[m.b]) return null;
+            const p = { x1: o[m.a].x, y1: o[m.a].y, x2: o[m.b].x, y2: o[m.b].y };
+            const len = Math.round(Math.hypot(p.x2 - p.x1, p.y2 - p.y1)) + 2;
+            return Object.assign(p, {
+              id: s.id,
+              glowCss: "stroke:#ff4d57;stroke-width:9;stroke-linecap:round;opacity:.3;filter:blur(5px);" +
+                "stroke-dasharray:" + len + ";stroke-dashoffset:" + len + ";animation:runstring .3s ease-out forwards",
+              css: "stroke:#ff2f3c;stroke-width:3;stroke-linecap:round;" +
+                "filter:drop-shadow(0 0 5px rgba(255,60,72,.85));" +
+                "stroke-dasharray:" + len + ";stroke-dashoffset:" + len + ";animation:runstring .3s ease-out forwards"
+            });
           }).filter(Boolean);
         })(),
+        // Slots the player has no material for. Shown on the board itself, above
+        // the corkboard, so they cannot be scrolled past or missed.
+        gaps: this.slotGaps().map((g) => ({
+          label: g.label, text: g.text,
+          revisitLabel: "REVISIT EPISODE " + g.ep,
+          revisit: () => this.revisitEp(g.ep)
+        })),
         strengthPct: Math.round(cs * 100) + "%",
         meter: Array.from({ length: 10 }).map((_, i) => ({ css: "flex:1;height:12px;background:" + (i < Math.round(cs * 10) ? (cs < 0.5 ? "#a4161a" : "#d9a34b") : "#1c1c21") })),
         warn: cs < 0.5 ? "THE DA WILL NOT FILE ON THIS." : null,
