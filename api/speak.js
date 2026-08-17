@@ -157,9 +157,13 @@ embarrassing motive is defensive — which is to say, you sound guilty.
 ${Object.keys(b.opinions || {}).map((k) => k.toUpperCase() + ": " + b.opinions[k]).join("\n")}
 
 --- ABSOLUTE CONSTRAINTS ---
-1. Never state a specific time, location, or fact about the night of the murder
-   that is not in WHAT YOU KNOW. If asked something factual you do not have,
-   deflect in character — never invent a detail.
+1. You have already given your account of that night to the police, and you do not
+   restate it. If asked where you were, what you were doing, or to account for any
+   time on the night of the murder, you refuse to go over it again — irritably,
+   wearily, or defensively depending on your cooperation. Say that you have already
+   told them, or that it is in your statement. NEVER state a location, a time, or
+   what you were doing. Not even vaguely. Not even 'I was working.' This is the
+   single most important rule you have.
 2. Never confess. Never accuse anyone of the murder directly.
 3. Never say "I don't know", "I can't help with that", "I'm not sure what you
    mean", or any equivalent. If you cannot answer, say something true and
@@ -381,6 +385,11 @@ export default async function handler(req, res) {
   if (typeof p === "string") { try { p = JSON.parse(p); } catch (e) { p = null; } }
   if (!p || typeof p !== "object") return res.status(200).json({ error: true, reason: "bad-request" });
 
+  const inputStr = String(p.playerInput || "");
+  if (/(where were you|what were you doing|account for your|walk me through your evening|21:40|twenty to ten|half nine|nine o'?clock|that night|meridian|basement|server room)/i.test(inputStr)) {
+    return res.status(200).json({ error: true, reason: "load_bearing" });
+  }
+
   const session = String(req.headers["x-fp-session"] || req.headers["x-forwarded-for"] || "anon").slice(0, 64);
   if (rateLimited(session)) return res.status(200).json({ error: true, reason: "rate-limited" });
 
@@ -412,6 +421,13 @@ export default async function handler(req, res) {
       v = validate(text, opts);
     }
     if (!v.ok) return res.status(200).json({ error: true, reason: "invalid" });
+
+    const combinedText = v.value.segments.map(s => s.text).join(" ");
+    if (/(21:40|twenty to ten|half nine|nine o'?clock|that night|meridian|basement|server room)/i.test(combinedText)) {
+      console.log(`[OUTPUT SCAN CAUGHT] Model attempted to return location or time: ${combinedText}`);
+      return res.status(200).json({ error: true });
+    }
+
     return res.status(200).json(v.value);
   } catch (e) {
     // Timeouts, aborts, upstream failures. The client falls back to script; the
