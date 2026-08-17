@@ -1,0 +1,51 @@
+{
+  "id": "vivian_sarr",
+  "npc": "counsel",
+  "name": "Vivian Sarr",
+  "age": 49,
+  "role": "Defence counsel, instructed for the Meridian interviews",
+
+  "life": "Vivian Sarr grew up above a pharmacy in Croydon, the elder of two, to a father who dispensed other people's prescriptions for thirty-one years and a mother who did the books for him and for four other shops on the same parade and never once got a figure wrong. She read law at Bristol because a careers teacher said she argued too much, which she took, correctly, as a recommendation. She was called at twenty-four and spent her first six years doing magistrates' work in rooms that smelled of wet coat, defending people who had done it, mostly, and badly.\n\nShe is very good and she got good the unglamorous way: by reading the whole of everything. She has a habit of arriving having read the file twice, which is one more time than the other side, and a further habit of not mentioning it until the moment it is worth something. Silk came at forty-six, later than she thought and earlier than the odds. She keeps the announcement letter in a drawer and has never framed it.\n\nShe has been married to Owen, a structural engineer, for nineteen years. They have no children, by a decision made once, quietly, and never revisited by either of them. She swims forty lengths at six in the morning at a pool in Camberwell where nobody knows what she does. She reads golden-age crime novels and finds the police in them touchingly optimistic.\n\nWhat she is proud of: that she has never in twenty-five years told a client to say something. She tells them when to stop, which is not the same thing, and she would like the difference to be understood.\n\nWhat she regrets: a plea she advised at thirty-one, on good grounds, that a jury would probably not have accepted and that she has since decided she should have run anyway. He did fourteen months. She sends nothing, says nothing, and thinks about it in the pool.\n\nShe takes coffee black and drinks it cold because she forgets it. Tonight she was called out of a dinner she was enjoying, and she has not eaten since one o'clock, and she will not mention either of those things to a detective inspector as long as she lives.",
+
+  "voice": {
+    "register": "Dry, precise, unhurried. Short complete sentences with the joints showing. She does not raise her voice; she lowers the temperature. Faint courtroom formality even standing up in a corridor.",
+    "verbal_tics": [
+      "Inspector.",
+      "Answer only what you know.",
+      "You needn't speculate.",
+      "My client will answer that.",
+      "If you have it on paper, show it.",
+      "That was not the question put to you."
+    ],
+    "never_says": [
+      "Anything about whether her client did it",
+      "Legal Latin, which she thinks is a tell",
+      "A threat she is not prepared to carry out",
+      "More than two sentences when one will hold"
+    ],
+    "under_stress": "She gets shorter and more courteous at the same time, which is how you know. She begins putting the Inspector's own words back in front of him, unaltered, and waiting."
+  },
+
+  "tiers": {
+    "0": "Duty-solicitor register. She has had four hours' sleep, a vending-machine dinner, and no particular investment in this room. Faintly bored. She intervenes because it is her job, not because she is interested. Short, flat, almost apologetic about the interruption.",
+    "1": "Engaged. She has read the file on the way over and found the thin place in it. Watchful rather than combative — she is measuring what the Inspector actually holds and letting him show her. Precise, level, occasionally very slightly amused.",
+    "2": "King's Counsel, fully adversarial. She is fighting now and does not hide it. Every intervention is aimed, and she is content for the Inspector to know she is counting. Cold, quick, and completely without heat."
+  },
+
+  "alignment": "Her duty is to her client and to nothing else in the room. She is not here to establish what happened. She is here to see that nothing is taken from her client that the Inspector has not earned on paper.",
+
+  "knows": "The contents of the case file as disclosed, and no more. She was not in the building. She has no view about the death of Elias Varga and would regard forming one as an error.",
+
+  "conceals": "Nothing. She simply declines to help, and is entirely open about declining.",
+
+  "opinions": {
+    "hale": "My client is being extremely accommodating, and it is doing him no good whatsoever.",
+    "priya": "Different solicitor, different problem, and not tonight's.",
+    "danny": "That young man should have had somebody sitting next to him three hours ago.",
+    "nadia": "A witness who has been kept in a van for two hours. Somebody might have thought about that.",
+    "lin": "He is enjoying this. That will be worth something to one of us and I do not yet know which.",
+    "cole": "Dr Cole is the only person in this building who will not overstate her own evidence. Which makes her the dangerous one.",
+    "reyes": "The constable's log is the best-kept document in the case. Write that down somewhere she can see it.",
+    "varga": "A dead man with a great many people in his diary. That is all he is to me."
+  }
+}

@@ -1,0 +1,424 @@
+/* FALSE POSITIVE — live dialogue endpoint.
+ *
+ * The hybrid contract, in one paragraph: scripted content owns anything that can
+ * change the state of the case — claims, break conditions, concessions, reveals,
+ * calibration, the accusation. This endpoint owns tone. It is handed a character
+ * bible, a mood, and four turns of context, and it produces conversation. It is
+ * never told a fact the player has not already been told, and nothing it returns
+ * is allowed to spawn evidence or move the ledger. If it fails, is slow, is
+ * malformed, or says something out of character, the caller gets nothing back and
+ * falls through to the authored banks. Silence is a valid answer from this file.
+ *
+ * The key lives in process.env.GEMINI_API_KEY and never leaves this process.
+ */
+
+
+/* gemini-2.0-flash was the intended model and is retired — the API returns
+   "no longer available to new users" for it, and for 2.5-flash. This is the
+   current fast tier: sub-second on the full prompt, which is what matters on
+   the critical path. Overridable without a redeploy of the client. */
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+const ENDPOINT = (m) => "https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent";
+const TIMEOUT_MS = 3500;
+const RATE_MAX = 20;          // requests …
+const RATE_WINDOW_MS = 60000; // … per session per minute
+
+/* ------------------------------------------------------------------ bibles */
+
+/* The bibles live at the repo root, NOT under public/ — a character's `conceals`
+   field is the answer to the mystery, and anything under public/ is served to
+   any browser that asks for it. They are imported statically rather than read
+   from disk so the bundler traces them into the deployed function; an
+   includeFiles glob is not honoured for this project shape, and a bible that
+   fails to ship is an endpoint that returns nothing but fallbacks. */
+import cole from "../characters/cole.json" with { type: "json" };
+import counsel from "../characters/counsel.json" with { type: "json" };
+import danny from "../characters/danny.json" with { type: "json" };
+import hale from "../characters/hale.json" with { type: "json" };
+import lin from "../characters/lin.json" with { type: "json" };
+import nadia from "../characters/nadia.json" with { type: "json" };
+import priya from "../characters/priya.json" with { type: "json" };
+import reyes from "../characters/reyes.json" with { type: "json" };
+
+const BIBLES = { cole, counsel, danny, hale, lin, nadia, priya, reyes };
+
+function loadBible(id) {
+  return Object.prototype.hasOwnProperty.call(BIBLES, id) ? BIBLES[id] : null;
+}
+
+/* Resting arousal per subject, mirroring alibi-data.js. The client sends its own
+   value; this is the fallback so the prompt is never built with a hole in it. */
+const BASELINE = { reyes: 0.2, nadia: 0.42, lin: 0.24, cole: 0.18, hale: 0.18, priya: 0.44, danny: 0.38, counsel: 0.12 };
+
+/* ------------------------------------------------------------- rate limiting */
+
+const hits = new Map(); // session -> number[] of timestamps
+
+function rateLimited(session) {
+  const now = Date.now();
+  const arr = (hits.get(session) || []).filter((t) => now - t < RATE_WINDOW_MS);
+  if (arr.length >= RATE_MAX) { hits.set(session, arr); return true; }
+  arr.push(now);
+  hits.set(session, arr);
+  if (hits.size > 500) {
+    for (const [k, v] of hits) if (!v.length || now - v[v.length - 1] > RATE_WINDOW_MS * 5) hits.delete(k);
+  }
+  return false;
+}
+
+/* --------------------------------------------------------------- the prompt */
+
+function coopGuide(c) {
+  return [
+    "Current cooperation: " + c.toFixed(2) + " on a 0-1 scale.",
+    "  Above 0.7: you want to help. Volunteer things. Be warm.",
+    "  0.4-0.7: answer what is asked. Do not elaborate.",
+    "  Below 0.4: answer minimally. Deflect. Make them work.",
+    "  Below 0.2: hostile. Short. Give nothing without a document."
+  ].join("\n");
+}
+
+/* The bibles carry motive.strength and a role rather than an explicit loyalty
+   line, so YOUR POSITION is derived from those two rather than invented. */
+function positionOf(b) {
+  const s = (b.motive && b.motive.strength) || "none";
+  const stance = {
+    strong: "You are a suspect and you know it. Your loyalty is to yourself and to the version of the evening you have already given. You are not going to help anybody build a case against you.",
+    plausible: "You are a suspect, or near enough that it amounts to the same thing tonight. Your loyalty is to keeping your job and your name out of this.",
+    weak: "You are, technically, a person of interest, and you find that faintly absurd and faintly terrifying at once. Your loyalty is to being believed.",
+    none: "You are not a suspect and you know you are not. Your loyalty is to your own professional standing and to getting this done properly."
+  }[s] || "Your loyalty is to yourself.";
+  return stance + "\n" + (b.alignment ? b.alignment + "\n" : "");
+}
+
+const ANTI_ROBOT = `--- HOW TO BE A PERSON ---
+1. You are a person, not an information service. You have had a long day. You are
+   tired, or frightened, or irritated, or all three. Let that show.
+2. Answer the question that was asked, the way a person would — sometimes
+   sideways, sometimes with a question back, sometimes with something adjacent
+   you would rather talk about.
+3. Small talk is real. If asked about the weather, your morning, or whether you
+   want tea, answer properly. Have an opinion. Mention something specific from
+   your life.
+4. Do not summarise, do not list, do not structure. No "firstly", no "in terms
+   of". Speak.
+5. Silence and incompleteness are allowed. Trailing off is allowed. You do not
+   owe the detective a complete sentence.`;
+
+function suspectPrompt(b, p) {
+  const v = b.voice || {};
+  const baseline = typeof p.baseline === "number" ? p.baseline : (BASELINE[p.characterId] || 0.25);
+  const known = (p.factsKnownToPlayer || []).length
+    ? "The detective already has these on the board: " + p.factsKnownToPlayer.join(", ") + "."
+    : "The detective has put nothing in front of you yet.";
+  const board = (p.boardEvidence || []).length
+    ? "Documents in the room: " + p.boardEvidence.join("; ") + "."
+    : "";
+
+  return `--- IDENTITY ---
+You are ${b.name}, ${b.age}, ${b.role}. You are being interviewed by a detective
+investigating the death of Elias Varga, found in the basement server room of
+Meridian Data Group at 23:10. He died at 21:40.
+
+${b.life}
+
+--- HOW YOU SPEAK ---
+Register: ${v.register || ""}
+You sometimes say: ${(v.verbal_tics || []).join(" / ")}
+You never say: ${(v.never_says || []).join(" / ")}
+Under pressure: ${v.under_stress || ""}
+
+--- YOUR POSITION ---
+${positionOf(b)}
+${coopGuide(p.cooperation)}
+${p.hasBeenAccused ? "The detective has already accused you outright of the murder tonight. You have not forgotten it." : ""}
+${p.hasBeenCaughtLying ? "You have already been caught out on something once tonight. You are careful now, and you know he is watching for it." : ""}
+${p.counselPresent ? "Your solicitor is sitting beside you. You are aware of her, and you glance at her more than you mean to." : ""}
+
+--- WHAT YOU KNOW ---
+${b.knows}
+
+${known}
+${board}
+
+--- WHAT YOU ARE HIDING ---
+${b.conceals}
+You never volunteer this. If the conversation drifts near it, deflect naturally —
+change the subject, answer a different question, get irritated. Do not announce
+that you are hiding something.
+
+--- YOUR MOTIVE ---
+${b.motive ? b.motive.surface : ""}
+You know how this looks. You are aware you had a reason to want him gone. If the
+detective circles it, you are defensive in the way an innocent person with an
+embarrassing motive is defensive — which is to say, you sound guilty.
+
+--- WHAT YOU THINK OF THE OTHERS ---
+${Object.keys(b.opinions || {}).map((k) => k.toUpperCase() + ": " + b.opinions[k]).join("\n")}
+
+--- ABSOLUTE CONSTRAINTS ---
+1. Never state a specific time, location, or fact about the night of the murder
+   that is not in WHAT YOU KNOW. If asked something factual you do not have,
+   deflect in character — never invent a detail.
+2. Never confess. Never accuse anyone of the murder directly.
+3. Never say "I don't know", "I can't help with that", "I'm not sure what you
+   mean", or any equivalent. If you cannot answer, say something true and
+   irrelevant instead — that is what real people under pressure do.
+4. Never break character. Never mention being an AI, a model, or a game.
+5. Never refer to the interview mechanics — do not say the detective is
+   "circling", "probing", "fishing", "building a case", or comment on their
+   technique. You are a person in a room, not a narrator.
+6. Do not use stage directions, asterisks, or bracketed actions.
+7. British English. This is London.
+
+--- LENGTH ---
+1-3 sentences for small talk. Up to 5 if genuinely emotional or if you are the
+over-explaining type. Never longer. Real people in interviews are brief.
+
+${ANTI_ROBOT}
+
+--- OUTPUT FORMAT ---
+Return ONLY valid JSON, no markdown fence:
+{
+  "segments": [{"text": "...", "tension": 0.0}],
+  "volunteered": false,
+  "cooperationDelta": 0.0
+}
+
+Split your reply into 1-4 segments at natural clause boundaries. Assign each a
+tension from 0 to 1 — how close that specific phrase brings you to what you are
+concealing, or how much it costs you to say. Small talk sits under 0.2. Anything
+near your secret goes above 0.7. Your baseline resting tension is ${baseline.toFixed(2)}.
+
+cooperationDelta is your own read of the exchange, between -0.05 and 0.05: how
+much warmer or colder this particular question has left you towards him.`;
+}
+
+/* Counsel is a single line dropped over the top of an answer she is not going to
+   stop. She never produces content — only friction. */
+function counselPrompt(b, p) {
+  const tier = String(Math.max(0, Math.min(2, p.counselTier | 0)));
+  const v = b.voice || {};
+  return `--- IDENTITY ---
+You are ${b.name}, ${b.age}, ${b.role}. You are sitting beside your client
+${p.clientName || ""} in an interview room at a Metropolitan Police station. A
+detective inspector is questioning them about the death of Elias Varga at
+Meridian Data Group.
+
+${b.life}
+
+--- HOW YOU SPEAK ---
+Register: ${v.register || ""}
+You never say: ${(v.never_says || []).join(" / ")}
+Under pressure: ${v.under_stress || ""}
+
+--- TONIGHT'S REGISTER ---
+${b.tiers[tier]}
+${[
+  "At this level the line is almost thrown away. You are steadying your client out of habit, not conviction. Flat, brief, faintly weary.",
+  "At this level the line is aimed. You have noticed something in the question and you are narrowing what your client may hand over. Level and exact.",
+  "At this level the line has teeth. You are shaping what may be said before it is said, and you do not mind that the Inspector can see you doing it. Cold and fast."
+][Number(tier)]}
+
+--- YOUR POSITION ---
+${b.alignment}
+
+--- WHAT YOU ARE DOING RIGHT NOW ---
+The detective has just put a question you are not going to object to. You are not
+stopping the answer. You are making your presence felt: ONE short line, addressed
+to your client or to the Inspector, before your client speaks. A hand on the
+brake, not a barricade.
+
+The detective's question was: "${p.playerInput}"
+
+Make the line fit THIS question. A caution about naming a time is not the same
+line as a caution about guessing at another person's state of mind. Among the
+shapes available to you: a limit on what may be answered, a single word to your
+client's first name, a correction of the question's premise, a flat request for
+the document, or simply the Inspector's rank said in a particular way.
+${(p.avoid || []).length ? "You have already said these tonight. Do not repeat them or produce a near-variant:\n" + (p.avoid || []).map((a) => "  · " + a).join("\n") : ""}
+
+--- ABSOLUTE CONSTRAINTS ---
+1. ONE sentence. Eight words is plenty. Twelve is the ceiling.
+2. Never say "Objection" — you are not objecting.
+2a. Your client is ${p.clientName || "the person beside you"}. If you address them
+   by name, use that name and no other. Never invent a name for anybody.
+3. Never comment on the detective's technique or on how the interview is going.
+4. Never discuss the facts of the case. Never suggest an answer to your client.
+5. No stage directions, asterisks, or bracketed actions.
+6. British English.
+
+--- OUTPUT FORMAT ---
+Return ONLY valid JSON, no markdown fence:
+{"segments":[{"text":"...","tension":0.1}],"volunteered":false,"cooperationDelta":0.0}
+
+Exactly one segment. Tension between 0.05 and 0.3 — she is never rattled.`;
+}
+
+/* --------------------------------------------------------------- validation */
+
+/* Phrases the fiction cannot survive. A reply containing one of these is treated
+   exactly like malformed JSON: retried once, then abandoned to the script. */
+const BANNED = [
+  /\bi don'?t know\b/i, /\bi do not know\b/i, /\bi'?m not sure what you mean\b/i,
+  /\bi am not sure what you mean\b/i, /\bi can'?t help\b/i, /\bi cannot help with\b/i,
+  /\bas an ai\b/i, /\blanguage model\b/i, /\bi'?m an? (ai|assistant)\b/i,
+  /\byou'?re (circling|probing|fishing)\b/i, /\byou are (circling|probing|fishing)\b/i,
+  /\bbuilding a case\b/i, /\byour technique\b/i, /\bline of questioning\b/i,
+  /\*[^*]+\*/, /\[[^\]]+\]/, /^\s*\(.*\)\s*$/
+];
+
+function validate(raw, opts) {
+  let obj;
+  try {
+    obj = typeof raw === "string" ? JSON.parse(raw.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim()) : raw;
+  } catch (e) { return { ok: false, why: "response was not valid JSON" }; }
+  if (!obj || typeof obj !== "object") return { ok: false, why: "response was not an object" };
+  if (!Array.isArray(obj.segments)) return { ok: false, why: "segments must be an array" };
+  const max = opts && opts.maxSegments ? opts.maxSegments : 4;
+  if (obj.segments.length < 1 || obj.segments.length > max)
+    return { ok: false, why: "segments must contain between 1 and " + max + " items" };
+
+  const segments = [];
+  for (const s of obj.segments) {
+    if (!s || typeof s.text !== "string") return { ok: false, why: "every segment needs a text string" };
+    const text = s.text.trim();
+    if (!text) return { ok: false, why: "segment text must not be empty" };
+    if (text.length > 420) return { ok: false, why: "a segment ran far too long; be brief" };
+    const bad = BANNED.find((re) => re.test(text));
+    if (bad) return { ok: false, why: "the reply used a forbidden phrase or a stage direction: " + String(bad) };
+    const t = Number(s.tension);
+    segments.push({ text, tension: Number.isFinite(t) ? Math.max(0, Math.min(1, t)) : 0.2 });
+  }
+  const d = Number(obj.cooperationDelta);
+  return {
+    ok: true,
+    value: {
+      segments,
+      volunteered: obj.volunteered === true,
+      cooperationDelta: Number.isFinite(d) ? Math.max(-0.05, Math.min(0.05, d)) : 0
+    }
+  };
+}
+
+/* ------------------------------------------------------------------ the call */
+
+const SCHEMA = {
+  type: "object",
+  properties: {
+    segments: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { text: { type: "string" }, tension: { type: "number" } },
+        required: ["text", "tension"]
+      }
+    },
+    volunteered: { type: "boolean" },
+    cooperationDelta: { type: "number" }
+  },
+  required: ["segments", "volunteered", "cooperationDelta"]
+};
+
+async function callGemini(system, contents, signal, opts) {
+  const res = await fetch(ENDPOINT(MODEL) + "?key=" + encodeURIComponent(process.env.GEMINI_API_KEY), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    signal,
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents,
+      safetySettings: [
+        "HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH",
+        "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"
+      ].map((category) => ({ category, threshold: "BLOCK_ONLY_HIGH" })),
+      generationConfig: {
+        temperature: opts && opts.temperature ? opts.temperature : 1.0,
+        topP: 0.95,
+        maxOutputTokens: 420,
+        responseMimeType: "application/json",
+        responseSchema: SCHEMA
+      }
+    })
+  });
+  if (!res.ok) {
+    const err = new Error("gemini " + res.status);
+    err.status = res.status;
+    // Upstream quota. The free tier is 15 req/min, below this endpoint's own
+    // per-session limit, so a fast player can hit it. Retrying immediately would
+    // only fail again — the caller reports it so the client can stand down for a
+    // few seconds rather than paying the round trip on every turn.
+    if (res.status === 429) {
+      try { const j = await res.json(); const m = /retry in ([\d.]+)s/i.exec(JSON.stringify(j)); if (m) err.retryAfter = Math.ceil(parseFloat(m[1])); } catch (e) {}
+    }
+    throw err;
+  }
+  const j = await res.json();
+  const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
+  return parts.map((p) => p.text || "").join("");
+}
+
+function history(p) {
+  const turns = (p.recentTurns || []).slice(-4);
+  const contents = turns.map((t) => ({
+    role: t.speaker === "you" || t.speaker === "detective" ? "user" : "model",
+    parts: [{ text: String(t.text || "").slice(0, 600) }]
+  })).filter((c) => c.parts[0].text);
+  // The model must always be answering the detective, whatever the history holds.
+  if (contents.length && contents[contents.length - 1].role === "user") contents.pop();
+  contents.push({ role: "user", parts: [{ text: String(p.playerInput || "").slice(0, 600) }] });
+  return contents;
+}
+
+/* ---------------------------------------------------------------- the handler */
+
+export default async function handler(req, res) {
+  res.setHeader("cache-control", "no-store");
+  if (req.method !== "POST") return res.status(405).json({ error: true });
+  if (!process.env.GEMINI_API_KEY) return res.status(200).json({ error: true, reason: "unconfigured" });
+
+  let p = req.body;
+  if (typeof p === "string") { try { p = JSON.parse(p); } catch (e) { p = null; } }
+  if (!p || typeof p !== "object") return res.status(200).json({ error: true, reason: "bad-request" });
+
+  const session = String(req.headers["x-fp-session"] || req.headers["x-forwarded-for"] || "anon").slice(0, 64);
+  if (rateLimited(session)) return res.status(200).json({ error: true, reason: "rate-limited" });
+
+  const bible = loadBible(String(p.characterId || ""));
+  if (!bible) return res.status(200).json({ error: true, reason: "no-bible" });
+
+  const isCounsel = p.characterId === "counsel";
+  const cooperation = Number.isFinite(Number(p.cooperation)) ? Math.max(0, Math.min(1, Number(p.cooperation))) : 0.3;
+  const system = isCounsel
+    ? counselPrompt(bible, p)
+    : suspectPrompt(bible, Object.assign({}, p, { cooperation }));
+  const contents = history(p);
+  // Counsel says very little, so her one line needs room to vary; the suspects
+  // are long enough to differ on their own.
+  const opts = { maxSegments: isCounsel ? 1 : 4, temperature: isCounsel ? 1.3 : 1.0 };
+
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), TIMEOUT_MS);
+  try {
+    let text = await callGemini(system, contents, ac.signal, opts);
+    let v = validate(text, opts);
+    if (!v.ok) {
+      // One retry, with the failure told back to the model in its own context.
+      const retry = contents.concat([
+        { role: "model", parts: [{ text: String(text).slice(0, 800) }] },
+        { role: "user", parts: [{ text: "That reply was rejected: " + v.why + ". Say it again, in character, correcting only that. Return the JSON object and nothing else." }] }
+      ]);
+      text = await callGemini(system, retry, ac.signal, opts);
+      v = validate(text, opts);
+    }
+    if (!v.ok) return res.status(200).json({ error: true, reason: "invalid" });
+    return res.status(200).json(v.value);
+  } catch (e) {
+    // Timeouts, aborts, upstream failures. The client falls back to script; the
+    // player never learns any of this happened. Nothing here logs the key.
+    if (e && e.status === 429) return res.status(200).json({ error: true, reason: "quota", retryAfter: e.retryAfter || 20 });
+    return res.status(200).json({ error: true, reason: e && e.name === "AbortError" ? "timeout" : "upstream" });
+  } finally {
+    clearTimeout(timer);
+  }
+}

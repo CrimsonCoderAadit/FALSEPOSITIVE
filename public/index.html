@@ -47,6 +47,7 @@ button{cursor:pointer}
 @keyframes fill{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes ratepulse{0%{box-shadow:0 0 0 0 rgba(92,142,99,0)}30%{box-shadow:0 0 0 3px rgba(92,142,99,.5)}100%{box-shadow:0 0 0 0 rgba(92,142,99,0)}}
 @keyframes ratedrop{0%{box-shadow:0 0 0 0 rgba(217,163,75,0)}30%{box-shadow:0 0 0 3px rgba(217,163,75,.5)}100%{box-shadow:0 0 0 0 rgba(217,163,75,0)}}
+@keyframes thinkdot{0%,60%,100%{opacity:.18;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-thumb{background:#33333a}
@@ -54,6 +55,7 @@ button{cursor:pointer}
 </style>
 <script src="./alibi-data.js"></script>
 <script src="./alibi-voice.js"></script>
+<script src="./llm.js"></script>
 </helmet>
 
 <div style="height:100vh;width:100%;overflow:hidden;background:#09090b;color:#e4e4e7;font-family:'Cormorant Garamond',serif;position:relative">
@@ -401,6 +403,19 @@ button{cursor:pointer}
             <div style="{{ l.css }}">{{ l.text }}<sc-if value="{{ l.caret }}"><span style="display:inline-block;width:8px;height:15px;background:#d9a34b;margin-left:3px;vertical-align:-2px;animation:blink 1s step-end infinite"></span></sc-if></div>
           </div>
         </sc-for>
+        <sc-if value="{{ thinking }}">
+          <div style="margin-bottom:22px">
+            <div style="display:flex;align-items:center;gap:8px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.22em;color:#a1a1aa;margin-bottom:7px;text-transform:uppercase">
+              <span style="{{ thinking.bar }}"></span>
+              <span>{{ thinking.name }}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;height:24px">
+              <span style="width:5px;height:5px;border-radius:50%;background:#d9a34b;animation:thinkdot 1.1s ease-in-out infinite"></span>
+              <span style="width:5px;height:5px;border-radius:50%;background:#d9a34b;animation:thinkdot 1.1s ease-in-out .18s infinite"></span>
+              <span style="width:5px;height:5px;border-radius:50%;background:#d9a34b;animation:thinkdot 1.1s ease-in-out .36s infinite"></span>
+            </div>
+          </div>
+        </sc-if>
       </div>
 
       <div style="flex:none;border-top:1px solid #27272a;padding:12px 34px 16px;background:#0c0c0f">
@@ -841,6 +856,13 @@ button{cursor:pointer}
 </div>
 </sc-if>
 
+<sc-if value="{{ demoMode }}">
+<div style="position:absolute;right:12px;bottom:10px;z-index:90;display:flex;align-items:center;gap:7px;background:#0f0f13;border:1px solid #3f3f46;padding:5px 9px;pointer-events:none">
+  <span style="width:5px;height:5px;border-radius:50%;background:#d9a34b"></span>
+  <span style="font-family:'Outfit',sans-serif;font-size:8px;letter-spacing:.2em;color:#a1a1aa;text-transform:uppercase">DEMO MODE · SCRIPTED</span>
+</div>
+</sc-if>
+
 </div>
 
 </x-dc>
@@ -882,7 +904,11 @@ class Component extends DCLogic {
       backReady: false, backOut: false, backHold: false,
       // Responsive UI state only — never read by scoring, rating, or any game rule.
       vw: (typeof window !== "undefined" ? window.innerWidth : 1440),
-      railOpen: false, veritasOpen: true
+      railOpen: false, veritasOpen: true,
+      // Live dialogue. `thinking` holds the speaker's name while a model call is
+      // in flight; `demo` (Ctrl+Shift+D) forces every turn onto scripted content
+      // and bypasses the network entirely.
+      thinking: null, demo: !!(window.FP_LLM && window.FP_LLM.isDemo()), llmTurns: 0
     };
   }
 
@@ -909,6 +935,17 @@ class Component extends DCLogic {
       const tag = (e.target && e.target.tagName) || "";
       const typing = tag === "INPUT" || tag === "TEXTAREA";
       const G = this.G;
+      // Ctrl+Shift+D — the venue escape hatch. Every turn goes to authored content
+      // and nothing touches the network. Deliberately handled before the
+      // input-focus bail-out, so it works with the cursor in the question box.
+      if (e.shiftKey && (e.ctrlKey || e.metaKey) && (e.key === "D" || e.key === "d")) {
+        e.preventDefault();
+        G.demo = window.FP_LLM ? window.FP_LLM.toggleDemo() : true;
+        this.toast(G.demo ? "DEMO MODE ON" : "DEMO MODE OFF",
+          G.demo ? "ALL DIALOGUE SERVED FROM SCRIPT · NETWORK BYPASSED" : "LIVE DIALOGUE RESTORED · SCRIPT STILL AUTHORITATIVE ON THE CASE");
+        this.up();
+        return;
+      }
       if (e.key === "Escape") {
         if (G.objection) return;
         if (G.boardOpen) { this.toggleBoard(); return; }
@@ -1183,7 +1220,7 @@ class Component extends DCLogic {
   // ---------- idle nudge ----------
   idleCheck() {
     const G = this.G;
-    if (G.scr !== "play" || G.typing || G.objection || G.boardOpen || !G.idleAt) return;
+    if (G.scr !== "play" || G.typing || G.thinking || G.objection || G.boardOpen || !G.idleAt) return;
     const rt = this.tierOf();
     if (rt >= 2) return;
     if (Date.now() - G.idleAt < (rt === 0 ? 15000 : 25000)) return;
@@ -1336,6 +1373,79 @@ class Component extends DCLogic {
       return { core: [[this.pick(b.personal, 7), Math.max(0.04, base - 0.03)]], tag: intent === "personal" ? "PERSONAL" : "OFF THE RECORD", cause: null };
     }
     return { core: [[this.pick(b.deflect, 8), base + 0.05]], tag: "DEFLECTED", cause: "a question the subject would rather answer sideways" };
+  }
+
+  /* ---------- live dialogue ----------
+     THE SCRIPT IS AUTHORITATIVE AND THE MODEL IS NOT.
+     Everything that can change the state of the case — a claim, a break
+     condition, a concession, a revealed fact, a calibration control, a gated
+     refusal, the accusation — is authored, and stays authored. The model is
+     allowed to change the temperature of a room and nothing else. It never sees
+     a fact the player has not already been shown, it cannot spawn evidence, and
+     the single number it is permitted to move is trust, by at most 0.05.
+     If it is slow, wrong, unreachable or out of character, this returns null and
+     the authored banks below run exactly as they did before it existed. */
+
+  // Intents that can only change tone.
+  LLM_INTENTS = ["small", "rapport", "empathy", "personal", "opinion", "meta", "nonsense"];
+
+  // Read this as a list of reasons to say no. When uncertain, it says no.
+  llmEligible(intent, m, ent, npc, ns, obj) {
+    const G = this.G;
+    if (!window.FP_LLM || window.FP_LLM.isDemo()) return false;
+    if (!npc || !ns || G.scr !== "play") return false;
+    if (ns.calib < 2) return false;              // calibration controls are scripted
+    if (G.presenting) return false;              // a document in the hand is always scripted
+    if (obj) return false;                       // counsel is about to cut this answer off
+    if (m && m.refused) return false;            // a gated refusal is a rule, not a mood
+    if (m && !m.refused) {
+      const t = m.topic;
+      if (t.claim) return false;                 // claim-linked: load-bearing
+      if (t.rev && t.rev.length) return false;   // reveals a fact
+      if (t.twice) return false;                 // ask-twice stub is authored
+      if ((m.score || 0) >= 3) return false;     // a solid topic hit belongs to the script
+    }
+    // A lattice line the player has not had yet can still carry a fact onto the
+    // board. Those stay scripted whatever the intent.
+    if (ent) { const L = this.latticeLine(ent); if (L && L.rev && !G.facts[L.rev]) return false; }
+    // Once a subject has broken, the authored post-concession voice takes over.
+    if (ns.broken && this.LLM_INTENTS.indexOf(intent) < 0) return false;
+    if (this.LLM_INTENTS.indexOf(intent) >= 0) return true;
+    // A fact-intent question that matched no topic and no lattice entry.
+    if (intent === "fact") return !m && !(ent && this.latticeLine(ent));
+    return false;                                // bluff, accuse, pressure
+  }
+
+  // Everything the model is told. No bible, no prompt, no key on this side — and
+  // no fact the player is not already holding.
+  llmPayload(raw, intent, npc, ns) {
+    const G = this.G;
+    const mine = (G.lines[G.npcId] || []).filter((l) => l.who === "you" || l.who === npc.name);
+    return {
+      characterId: npc.id,
+      playerInput: raw,
+      intent: intent,
+      cooperation: ns.trust,
+      trust: ns.trust,
+      mood: this.moodOf(ns.trust),
+      baseline: npc.baseline,
+      recentTurns: mine.slice(0, -1).slice(-4).map((l) => ({ speaker: l.who === "you" ? "you" : "them", text: l.text })),
+      episode: G.ep,
+      questionNumber: ns.q,
+      counselPresent: !!ns.counsel,
+      counselTier: ns.counsel ? ns.counsel.tier : null,
+      factsKnownToPlayer: G.board.map((b) => b.id),
+      boardEvidence: G.board.map((b) => b.label),
+      hasBeenAccused: !!ns.accusedOnce,
+      hasBeenCaughtLying: Object.keys(ns.claims).some((k) => ns.claims[k].hits > 0)
+    };
+  }
+
+  // The tag the authored path would have shown for this intent. The player must
+  // not be able to tell which side of the line an answer came from.
+  llmTag(intent) {
+    return { meta: "IN CHARACTER · GUIDANCE", opinion: "OPINION", personal: "PERSONAL",
+      empathy: "OFF THE RECORD", rapport: "OFF THE RECORD", small: "OFF THE RECORD" }[intent] || "DEFLECTED";
   }
 
   // ---------- scoring ----------
@@ -1506,17 +1616,71 @@ class Component extends DCLogic {
     return !!ns && ns.overrules <= 0 && (ns.sustainStreak || 0) >= 2;
   }
 
+  /* Counsel objects on a roll, never on a certainty, and the odds are a reading
+     of how the interview is going. He is not an obstacle — he is an instrument
+     the player can hear themselves in. Going badly and he relaxes; going well and
+     he starts fighting.
+       P(object) = base[tier] × performance × cap
+     The cap term is the 1-per-3-questions and 5-per-interrogation budget, which
+     mayObject() already enforces before grounds are even considered; it is
+     written into the formula so the model reads whole in one place. */
+  objectionOdds() {
+    const ns = this.ns();
+    if (!ns || !ns.counsel) return 0;
+    const base = [0.25, 0.40, 0.55][ns.counsel.tier] || 0.25;
+    const r = this.G.rating;
+    const perf = r < 40 ? 0.5 : r > 70 ? 1.4 : 1.0;
+    const cap = this.mayObject() ? 1 : 0;
+    return Math.max(0, Math.min(1, base * perf * cap));
+  }
+
+  // Counsel had grounds and let them go. He says so anyway, without stopping the
+  // answer — which is how his presence is felt on the turns he does not take.
+  COUNSEL_ASIDES = [
+    ["Answer only what you know.", "You needn't speculate.", "Only what you saw, please."],
+    ["Answer only what you know.", "You needn't speculate.", "That was not the question put to you.", "Only if you are certain."],
+    ["Answer only what you know.", "You needn't speculate.", "Carefully.", "If you are guessing, say so and stop."]
+  ];
+
+  async counselAside(tier, raw, intent) {
+    const ns = this.ns();
+    // Said tonight already, so neither the script nor the model repeats itself.
+    const said = ns.asides = ns.asides || [];
+    const bank = (this.COUNSEL_ASIDES[tier] || this.COUNSEL_ASIDES[0]);
+    const fresh = bank.filter((l) => said.indexOf(l) < 0);
+    const scripted = this.pick(fresh.length ? fresh : bank, 3);
+    let line = scripted;
+    if (window.FP_LLM && !window.FP_LLM.isDemo()) {
+      const out = await window.FP_LLM.speak({
+        characterId: "counsel", playerInput: raw, intent: intent,
+        cooperation: 0.5, trust: 0.5, mood: "guarded",
+        recentTurns: [], episode: this.G.ep, questionNumber: ns ? ns.q : 0,
+        counselPresent: true, counselTier: tier,
+        clientName: (this.npc() || {}).name || "",
+        avoid: said.slice(-4),
+        factsKnownToPlayer: [], boardEvidence: [],
+        hasBeenAccused: false, hasBeenCaughtLying: false
+      });
+      const t = out && out.segments[0] && out.segments[0].text;
+      // A near-verbatim repeat is worse than the scripted line it displaced.
+      if (t && said.indexOf(t) < 0) line = t;
+    }
+    said.push(line);
+    if (said.length > 8) said.shift();
+    return line;
+  }
+
   objectionFor(low, sc, intent) {
     const D = this.D, ns = this.ns();
     if (!this.mayObject()) return null;
+    // Counsel does not object to rapport, empathy, small talk, or personal
+    // questions. Ever, on any ground. A lawyer does not object to "how are you
+    // holding up."
+    if (["rapport", "empathy", "small", "personal"].indexOf(intent) >= 0) return null;
     const g = D.counsel.tiers[ns.counsel.tier].grounds;
     const immune = sc.evb;
     const mk = (k) => ({ key: k, ground: D.counsel.names[k], line: D.counsel.lines[k] });
-    // Counsel does not object to rapport, empathy, small talk, or personal questions
-    // on relevance grounds — "how are you holding up" is not a line of questioning
-    // about a public house.
-    const conversational = ["rapport", "empathy", "small", "personal"].indexOf(intent) >= 0;
-    if (g.indexOf("relevance") >= 0 && !immune && !conversational && sc.rel < 0.25) {
+    if (g.indexOf("relevance") >= 0 && !immune && sc.rel < 0.25) {
       // Some real (if thin) relevance signal vs. none at all get different flavour:
       // "show me paper" for a question that at least touches the case, the original
       // "taste in public houses" line for one that touches nothing at all.
@@ -1541,9 +1705,9 @@ class Component extends DCLogic {
     this.after(30, () => { const el = this.nodes.input; if (el) { el.focus(); el.setSelectionRange(text.length, text.length); } });
   };
 
-  submit = () => {
+  submit = async () => {
     const G = this.G, D = this.D;
-    if (!D || G.typing || G.objection) return;
+    if (!D || G.typing || G.thinking || G.objection) return;
     const raw = (G.input || "").trim();
     if (!raw) return;
     const npc = this.npc(), ns = this.ns();
@@ -1572,6 +1736,7 @@ class Component extends DCLogic {
       this.trustBump(npc.id, -0.20);
     }
     if (intent === "accuse" && npc.suspect) {
+      ns.accusedOnce = true;
       this.trustBump(npc.id, -0.25);
       // An accusation calls counsel on its own — but not before the floor. Below
       // it, the accusation just piles on pressure like anything else.
@@ -1597,13 +1762,39 @@ class Component extends DCLogic {
     // can always advance.
     let allowed = false;
     if (obj && this.forcedThrough()) { obj = null; allowed = true; ns.sustainStreak = 0; }
+
+    // Grounds fired, but whether counsel takes them is a roll against how well
+    // the interview is going. See objectionOdds().
+    let aside = false;
+    if (obj && !allowed) {
+      const odds = this.objectionOdds();
+      if (Math.random() >= odds) {
+        obj = null;
+        // One time in three he makes the point without stopping the answer.
+        aside = Math.random() < 1 / 3;
+      }
+    }
     if (obj) ns.objQ = ns.q;
-    const built = this.build(raw, low, sc, m, npc, ns);
+
+    // Routing decided here so the interjection and the answer can be fetched at
+    // the same time, and so the dots only appear when something is really pending.
+    const ent = this.entityMatch(low);
+    this._llmOk = this.llmEligible(intent, m, ent, npc, ns, obj);
+    const asideP = aside ? this.counselAside(ns.counsel.tier, raw, intent) : null;
+    if (this._llmOk || asideP) { G.thinking = npc.name; this.up(); }
+
+    const [built, asideLine] = await Promise.all([
+      this.build(raw, low, sc, m, npc, ns),
+      asideP || Promise.resolve(null)
+    ]);
+    G.thinking = null;
+
     this.pressureTick(sc, built, intent);
     this.logDirector(raw, sc, m, built, obj);
     if (obj) { ns.wasted++; built.obj = obj; }
     if (G.presenting) { ns.ev++; built.presented = G.presenting; G.presenting = null; }
     if (allowed) this.pushLine("counsel", (D.counsel.allow || "I'll allow it, briefly."), "OBJECTION WAIVED");
+    if (asideLine) this.pushLine("counsel", asideLine, "INTERJECTION");
     // Counsel is called by the pressure in the room, and only ever at the end of
     // the question that summoned them — never in time to object to it.
     if (this.counselDue()) this.arriveCounsel();
@@ -1637,7 +1828,7 @@ class Component extends DCLogic {
     this.up();
   }
 
-  build(raw, low, sc, m, npc, ns) {
+  async build(raw, low, sc, m, npc, ns) {
     const G = this.G;
     let segs = null, tag = "", cause = null, reveals = [], notes = [];
 
@@ -1677,6 +1868,47 @@ class Component extends DCLogic {
     const socialFirst = ["rapport", "empathy", "small", "personal", "meta", "opinion", "accuse", "bluff", "nonsense"].indexOf(intent) >= 0;
     const weakTopic = !m || m.refused || (m.score || 0) < 3;
     let composed = false;
+
+    /* Live dialogue. The routing gate has already run in submit(); by the time we
+       are here the turn is known to be conversation and nothing else. If the
+       model answers, the authored banks below are skipped for this turn. If it
+       does not — timeout, bad JSON, out-of-character phrasing, no network, demo
+       mode — nothing above has been touched, segs is still null, and every rung
+       of the ladder runs exactly as it did before this existed. The player never
+       sees a difference except in the words. */
+    if (!segs && this._llmOk) {
+      const out = await window.FP_LLM.speak(this.llmPayload(raw, intent, npc, ns));
+      if (out) {
+        G.llmTurns++;
+        composed = true;
+        segs = out.segments.map((s, i) => [(i ? " " : "") + s.text, s.tension]);
+        tag = this.llmTag(intent);
+        // An unmatched fact question is still an unmatched fact question. It
+        // carries the ladder's bookkeeping so counsel pressure, the wasted-turn
+        // count and the redirect hints behave identically with the network up or
+        // down — only the words change.
+        if (intent === "fact" || intent === "nonsense") {
+          const step = Math.min(2, ns.unmatched);
+          ns.unmatched++; ns.wasted++;
+          this._deflected = true;
+          cause = "a question the subject would rather answer sideways";
+          const un = (npc.topics || []).filter((t) => !ns.asked[t.id]);
+          if (step === 1 && un.length) segs.push([" Ask me about " + un[0].recap + " and I shall have something to say.", npc.baseline + 0.09]);
+          if (step === 2 && un.length) segs.push([" Are you going to ask me about " + un[0].recap + " or not?", npc.baseline + 0.14]);
+          if (ns.unmatched >= 3) { this.adjust(-4, "Three unmatched questions in a row"); ns.unmatched = 0; }
+        }
+        // The one number the model is allowed to move, and it is capped server-side
+        // at ±0.05. Trust changes what a witness volunteers. It never changes what
+        // is true.
+        if (out.cooperationDelta) this.trustBump(npc.id, out.cooperationDelta);
+        if (out.volunteered) tag = tag + " · UNPROMPTED";
+        notes.push("live dialogue: " + intent.toUpperCase() + " → " + out.segments.length + " segment(s), trust "
+          + (out.cooperationDelta >= 0 ? "+" : "") + out.cooperationDelta.toFixed(3)
+          + ", peak tension " + out.segments.reduce((a, s) => Math.max(a, s.tension), 0).toFixed(2));
+      } else {
+        notes.push("live dialogue unavailable — served from script");
+      }
+    }
 
     if (!segs && socialFirst && weakTopic) {
       const r = this.intentCore(intent, ent, npc, ns, bnk, low);
@@ -2567,7 +2799,8 @@ class Component extends DCLogic {
       strings: [], pins: [], inputVal: G.input, onInput: this.onInput, onKeyDown: this.onKeyDown, submit: this.submit,
       setBoard: this.ref("board"), setAccBoard: this.ref("accBoard"), setInput: this.ref("input"),
       setScroll: this.ref("scroll"), setPressure: this.ref("pressure"), setPressureNum: this.ref("pressureNum"), setState1: this.ref("polyState"),
-      booting: G.booting, polyOn: !G.booting, help: null, hintStrip: null
+      booting: G.booting, polyOn: !G.booting, help: null, hintStrip: null,
+      demoMode: G.demo, thinking: null
     };
     if (!D) return V;
 
@@ -2719,10 +2952,15 @@ class Component extends DCLogic {
               : "font-size:17px;line-height:1.7;color:#e4e4e7;max-width:68ch;text-wrap:pretty"
         };
       });
+      // Three dots where the answer will appear, while the model is thinking.
+      // Latency reads as a person taking a breath rather than as a network.
+      V.thinking = G.thinking
+        ? { name: G.thinking, bar: "width:2px;height:12px;background:" + ((this.npc() || {}).hue || "#a4161a") + ";display:inline-block" }
+        : null;
       V.placeholder = cal
         ? (ns.calib === 0 ? "CONTROL QUESTION 1 — ask the subject to state their name" : "CONTROL QUESTION 2 — ask whether today is Tuesday")
         : (G.presenting ? "Put the question with the document in your hand…" : "Type your question, or tap one above.");
-      V.inputDisabled = G.typing || !!G.objection;
+      V.inputDisabled = G.typing || !!G.thinking || !!G.objection;
       V.askCss = "background:" + (V.inputDisabled ? "#26262c" : "#a4161a") + ";border:none;padding:14px 20px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:" + (V.inputDisabled ? "#71717a" : "#f6f1e7") + ";text-transform:uppercase;flex:none";
       V.calibBanner = cal ? "CALIBRATION PHASE " + (ns.calib + 1) + " OF 2 — the machine must learn this person's resting arousal before it can accuse them of anything" : null;
       V.presenting = G.presenting ? { label: D.ev[G.presenting].label } : null;

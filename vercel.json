@@ -1,5 +1,10 @@
 {
   "buildCommand": null,
   "outputDirectory": "public",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "functions": {
+    "api/speak.js": {
+      "maxDuration": 15
+    }
+  }
 }
