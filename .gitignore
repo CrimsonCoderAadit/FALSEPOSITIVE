@@ -10,3 +10,4 @@ __pycache__/
 .vercel
 img_backup/
 .env*
+test-alibi.js

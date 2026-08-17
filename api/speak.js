@@ -386,7 +386,8 @@ export default async function handler(req, res) {
   if (!p || typeof p !== "object") return res.status(200).json({ error: true, reason: "bad-request" });
 
   const inputStr = String(p.playerInput || "");
-  if (/(where were you|what were you doing|account for your|walk me through your evening|21:40|twenty to ten|half nine|nine o'?clock|that night|meridian|basement|server room)/i.test(inputStr)) {
+  if (/(21:40|twenty to ten|half nine|nine o'?clock|that night)/i.test(inputStr) ||
+      (/(where were you|what were you doing|account for|walk me through)/i.test(inputStr) && /(meridian|basement|server room)/i.test(inputStr))) {
     return res.status(200).json({ error: true, reason: "load_bearing" });
   }
 
@@ -423,7 +424,7 @@ export default async function handler(req, res) {
     if (!v.ok) return res.status(200).json({ error: true, reason: "invalid" });
 
     const combinedText = v.value.segments.map(s => s.text).join(" ");
-    if (/(21:40|twenty to ten|half nine|nine o'?clock|that night|meridian|basement|server room)/i.test(combinedText)) {
+    if (/(21:40|twenty to ten|half nine|21:30|21:38|21:41|Copper Room|server room|garage|basement|ninth floor|Farringdon)/i.test(combinedText)) {
       console.log(`[OUTPUT SCAN CAUGHT] Model attempted to return location or time: ${combinedText}`);
       return res.status(200).json({ error: true });
     }
