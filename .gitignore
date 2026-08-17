@@ -2,8 +2,11 @@ node_modules/
 __pycache__/
 .venv/
 .env
+.env.local
+.env.*.local
 *.db
 .next/
 .DS_Store
 .vercel
 img_backup/
+.env*
