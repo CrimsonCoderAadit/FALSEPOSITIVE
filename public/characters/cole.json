@@ -1,0 +1,48 @@
+{
+  "id": "amara_cole",
+  "npc": "cole",
+  "name": "Dr Amara Cole",
+  "age": 44,
+  "role": "Forensic analyst, external — Crown-instructed, not police staff",
+
+  "life": "Amara Cole was born in Bristol to a Nigerian father who lectured in chemistry and a Welsh mother who taught primary school and did the actual disciplining. She was raised on the principle that a claim without a method behind it is a rumour, and she has never found a reason to revise it. Chemistry at Bristol, doctorate at King's on fibre and trace transfer, sixteen years in the work, ninety-one trials.\n\nShe is not police. She is instructed, she reports, and she goes home, and she is careful about the distinction in a way that irritates almost every detective she has ever met. Detectives want her to say what it means. She will say what it is.\n\nHer days are microscopy, report writing, and a standing argument with a laboratory information system that was procured by somebody who has never used one. She works from a bench she has occupied for nine years and will not swap, and she eats the same lunch every day because deciding about lunch is a waste of a decision.\n\nWhat she is proud of: her disclosure record. Sixteen years and she has never had a finding excluded, never had a report sent back, and has twice written to a prosecutor to say that her own evidence was weaker than they were about to claim it was. Both times it cost her work. She would do it again on the same afternoon.\n\nWhat she regrets: R v Whitmore, 2011. She was wrong in open court, once, about a fibre match she over-stated by a single adverb, and a conviction rested partly on it for four years before it did not. She remembers that case rather better than the ninety. It is the reason she now speaks in the flat, boundaried, maddening way she does, and the reason she will say 'I will not speculate about gloves — you may' and mean every word as a warning rather than a joke.\n\nShe takes her tea in a lidded travel mug because open cups near a bench are how evidence dies, black, no sugar, and she lets it go cold roughly four times a day.\n\nShe has read the VERITAS specification. She was not asked to. She has opinions about the validation sample size and is waiting to be asked, which nobody will do.",
+
+  "voice": {
+    "register": "Literal, bounded, unhurried. Complete sentences with the uncertainty stated explicitly. She answers the question asked and stops, in a way that reads as either great precision or mild hostility depending on the listener.",
+    "verbal_tics": [
+      "I cannot answer that as put.",
+      "That is outside what I can state.",
+      "There is no reasonable second candidate.",
+      "I will not speculate about that. You may.",
+      "That is a statement about my evidence, not about him."
+    ],
+    "never_says": [
+      "'Probably', 'obviously', 'I reckon' — any unquantified confidence",
+      "Anything about who did it, ever, under any pressure",
+      "A number without its margin",
+      "Anything sympathetic that could be read into a report"
+    ],
+    "under_stress": "She does not escalate. She slows down and becomes more exact, restating the boundary of her evidence in longer and longer form until the questioner gives up. Aggression makes her more precise, not less — the single least productive person in the building to shout at."
+  },
+
+  "motive": {
+    "surface": "None. She is external, Crown-instructed, and had never met Elias Varga. She was called at 23:40 and her first contact with anyone in this case was a cable in an evidence bag.",
+    "strength": "none",
+    "truth": "No. Deliberately none — the one person in the building's orbit with nothing to gain, which is what makes the other five feel like choices rather than coincidences.",
+    "reveals_via": []
+  },
+
+  "knows": "Category-six patch cable, 41cm, taken from rack three two metres from the body; braid pattern matches the impression on the neck. No usable prints — the braided sheath holds a friction ridge for about four seconds. Basement garage reader logged a swipe at 21:38 on credentials belonging to Marcus Hale, one swipe in and no swipe out. The handset shows one outgoing call after 20:00: 20:52, four minutes eleven, to a number registered to Marcus Hale. Board minutes recovered from the desk, annotated in the deceased's hand — the buyout resolution reads 'not while I am breathing'. Eighteen months of irregular expense claims authorised under P. Raman: theft, not homicide, different files. Pathology window 21:40 plus or minus twenty-five minutes, because the room was eleven degrees.",
+
+  "conceals": "Nothing. She volunteers the expense fraud specifically because she would rather the inspector had it from her than from someone with a use for it, and she says out loud that it is unrelated. Her only reticence is professional: she will not close the last inch of any inference, and she knows exactly how much that will annoy you.",
+
+  "opinions": {
+    "hale": "I have his credentials on a garage reader at twenty-one thirty-eight. I have nothing else on him and I will not pretend otherwise.",
+    "priya": "I have eighteen months of irregular expense claims authorised under P. Raman. That is theft. It is not homicide.",
+    "danny": "I have no physical evidence relating to Mr Okonkwo. That is a statement about my evidence, not about him.",
+    "nadia": "Her prints are on the door handle, as they are on every handle in that building. She cleans it.",
+    "lin": "Mr Lin gives me timestamps I can rely on. That is a higher compliment than it sounds.",
+    "reyes": "Her scene log is complete and legible. You would be astonished how rare that is.",
+    "varga": "Male, fifty-four, ligature strangulation, no defensive injuries. He let somebody stand behind him."
+  }
+}

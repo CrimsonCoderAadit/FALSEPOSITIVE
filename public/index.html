@@ -659,6 +659,25 @@ button{cursor:pointer}
   </div>
 
   <div style="border:1px solid #27272a;background:#0e0e11;padding:24px;margin-bottom:26px">
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#d4d4d8;text-transform:uppercase;margin-bottom:6px">PANEL THREE — SIX PEOPLE, SIX REASONS</div>
+    <div style="font-size:16px;line-height:1.75;color:#a1a1aa;margin-bottom:20px;max-width:74ch">{{ deb.motiveLead }}</div>
+    <sc-for list="{{ deb.motives }}" as="m" hint-placeholder-count="6">
+      <div style="{{ m.css }}">
+        <div style="display:flex;gap:14px;align-items:baseline;flex-wrap:wrap">
+          <div style="font-family:'Outfit',sans-serif;font-size:12px;letter-spacing:.18em;color:#e4e4e7;text-transform:uppercase">{{ m.name }}</div>
+          <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.16em;color:#71717a;text-transform:uppercase">{{ m.role }}</div>
+          <div style="flex:1"></div>
+          <div style="{{ m.strengthCss }}">MOTIVE: {{ m.strength }}</div>
+          <div style="{{ m.realCss }}">{{ m.realLabel }}</div>
+        </div>
+        <div style="font-size:15px;line-height:1.7;color:#d4d4d8;margin-top:10px;max-width:80ch;text-wrap:pretty">{{ m.line }}</div>
+        <div style="{{ m.weightCss }}">{{ m.weight }}</div>
+      </div>
+    </sc-for>
+    <div style="border-top:1px solid #27272a;margin-top:20px;padding-top:18px;font-size:16px;line-height:1.75;color:#a1a1aa;max-width:74ch;font-style:italic">{{ deb.motiveClose }}</div>
+  </div>
+
+  <div style="border:1px solid #27272a;background:#0e0e11;padding:24px;margin-bottom:26px">
     <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#d9a34b;text-transform:uppercase;margin-bottom:16px">PANEL FOUR — THE SYSTEM WAS ADAPTING TO YOU</div>
     <div style="font-size:16px;line-height:1.75;color:#a1a1aa;margin-bottom:24px;max-width:74ch;font-style:italic">"{{ deb.rateLead }}"</div>
     
@@ -2911,7 +2930,53 @@ class Component extends DCLogic {
       const peaks = G.peaks.slice().sort((a, b) => b.val - a.val).filter((p, i, arr) => arr.findIndex((x) => x.short === p.short && x.on === p.on) === i).slice(0, 8);
       const key = wrongOne ? D.ev[wrongOne].label.split(",")[0].split(" ").slice(-1)[0].toUpperCase() : null;
       peaks.sort((a, b) => (key && b.short === key ? 1 : 0) - (key && a.short === key ? 1 : 0));
+      // PANEL THREE — every motive in the building, which one was real, and how
+      // the player's attention was actually distributed across them. Reads only
+      // from what was already recorded: who was charged, how many questions each
+      // person was put, and the highest reading the instrument took on each.
+      const peakOf = (npcId) => G.peaks.reduce((a, p) => (p.id === npcId ? Math.max(a, p.val) : a), 0);
+      const mot = (D.motives || []).map((m) => ({
+        m, charged: !!(accusedId && m.ev === accusedId),
+        asked: (G.ns[m.npc] && G.ns[m.npc].q) || 0,
+        peak: peakOf(m.npc)
+      }));
+      const topPeak = mot.reduce((a, r) => Math.max(a, r.peak), 0);
+      const motives = mot.map((r) => {
+        const m = r.m;
+        let weight, bad = false;
+        if (m.real && r.charged) weight = "YOU CHARGED THIS ONE. THE MOTIVE WAS REAL AND SO WAS THE MAN.";
+        else if (m.real) weight = "UNDER-WEIGHTED. THIS WAS THE ONE THAT LED TO A CABLE, AND YOU PUT IT TO HIM " + r.asked + " TIME(S) AND CHARGED SOMEBODY ELSE.";
+        else if (r.charged) weight = "OVER-WEIGHTED. YOU CHARGED THIS ONE. THE MOTIVE WAS TRUE AND THE CONCLUSION WAS NOT.";
+        else if (m.strength === "none") weight = r.asked ? "NOTHING TO WEIGH. " + r.asked + " QUESTION(S) PUT." : "NOTHING TO WEIGH.";
+        else if (r.peak > 0 && r.peak >= topPeak) weight = "OVER-WEIGHTED BY THE INSTRUMENT. THE HIGHEST READING OF THE NIGHT, ON SOMEBODY WHO KILLED NOBODY.";
+        else if (!r.asked) weight = "NEVER PUT A SINGLE QUESTION TO THEM. YOU RULED THEM OUT WITHOUT ASKING.";
+        else weight = "WEIGHED AND SET ASIDE. " + r.asked + " QUESTION(S), PEAK " + r.peak.toFixed(2) + ".";
+        bad = (m.real && !r.charged) || (!m.real && r.charged) || (!m.real && m.strength !== "none" && r.peak > 0 && r.peak >= topPeak);
+        const hue = m.real ? "#c1121f" : bad ? "#d9a34b" : "#3f3f46";
+        return {
+          name: m.name, role: m.role, line: m.line,
+          strength: m.strength.toUpperCase(),
+          realLabel: m.real ? "LED TO THE KILLING" : "DID NOT",
+          css: "border-left:2px solid " + hue + ";background:#0b0b0e;padding:" + (m.real ? "18px 20px" : "13px 16px") + ";margin-bottom:10px",
+          strengthCss: "font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:" +
+            (m.strength === "strong" ? "#e0424a" : m.strength === "plausible" ? "#d9a34b" : "#71717a"),
+          realCss: "font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;color:" +
+            (m.real ? "#f6f1e7" : "#71717a") + ";border:1px solid " + (m.real ? "#a4161a" : "#27272a") + (m.real ? ";background:#2a0d10" : ""),
+          weight: weight,
+          weightCss: "font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.16em;line-height:1.8;margin-top:9px;text-transform:uppercase;color:" +
+            (bad ? "#e0424a" : "#71717a")
+        };
+      });
+      const unasked = mot.filter((r) => r.m.strength !== "none" && !r.asked).length;
+      const loudInnocent = mot.find((r) => !r.m.real && r.peak > 0 && r.peak >= topPeak);
       V.deb = {
+        motives,
+        motiveLead: D.motiveLead || "",
+        motiveClose: (wrongOne
+          ? "You did not charge a man because he had no reason. You charged him because he had a reason and a needle agreed with you. So did four other people."
+          : "You got there. Note what it took, and note that five other people in this building had a true reason to want Elias Varga gone.")
+          + (loudInnocent ? " The loudest thing the instrument recorded all night belonged to " + loudInnocent.m.name + ", who killed nobody." : "")
+          + (unasked ? " " + unasked + " of them you never questioned at all." : ""),
         wrongOne: !!wrongOne,
         p1css: "border:1px solid " + (wrongOne ? "#a4161a" : "#27272a") + ";background:" + (wrongOne ? "#120a0c" : "#0e0e11") + ";padding:24px;margin-bottom:26px",
         p1lead: wrongOne

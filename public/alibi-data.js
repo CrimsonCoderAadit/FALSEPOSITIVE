@@ -361,6 +361,34 @@ window.FP_DATA = {
   leadingPhrases: ["you were", "isn't it true", "isnt it true", "so you admit", "didn't you", "didnt you", "you did", "we both know"],
   speculationPhrases: ["do you think", "why would", "what do you suppose", "imagine", "could it be", "perhaps you"],
 
+  // The six people in the building's orbit and what each of them stood to lose.
+  // The full character bibles live in public/characters/*.json; this is the
+  // runtime-facing summary the debrief reads. `real` is the only one that led to
+  // a cable off rack three — everything else here is a true reason to want a man
+  // gone that had nothing whatever to do with his death. `ev` links a suspect to
+  // their pin on the accusation board; witnesses have none.
+  motives: [
+    { npc: "hale", ev: "marcus_hale", name: "Marcus Hale", role: "Junior partner",
+      line: "The buyout would have made Varga rich and paid Hale, as junior partner, a fraction of four years of promises. The minutes are annotated in the dead man's hand: not while I am breathing.",
+      strength: "strong", real: true, reveals: ["board_minutes", "phone_log", "garage_log_2138"] },
+    { npc: "priya", ev: "priya_raman", name: "Priya Raman", role: "Finance lead",
+      line: "Eighteen months of falsified expense claims in her own name, and Varga had started asking finance questions two weeks ago. Career, licence, prosecution, and a private care arrangement in Leicester that only her salary sustains.",
+      strength: "strong", real: false, reveals: ["expense_anomaly"] },
+    { npc: "danny", ev: "danny_okonkwo", name: "Danny Okonkwo", role: "Night security",
+      line: "Varga personally overruled his request for a daytime shift twice, the second time inside an hour, while his mother's heart gives out at night eleven minutes' walk away.",
+      strength: "plausible", real: false, reveals: ["patrol_gap"] },
+    { npc: "nadia", ev: null, name: "Nadia Osei", role: "Cleaner",
+      line: "Varga was pushing to move the cleaning contract to a cheaper outfit. Eleven years, four nights a week, and no guarantee the new firm would take her on.",
+      strength: "weak", real: false, reveals: ["board_minutes"] },
+    { npc: "lin", ev: null, name: "Theo Lin", role: "CCTV technician",
+      line: "Varga blocked his transfer to the security team twice and called him not serious where it would get back to him. He has the run of every camera, every door log, and the one room with no camera in it.",
+      strength: "weak", real: false, reveals: ["patrol_gap"] },
+    { npc: "cole", ev: null, name: "Dr Amara Cole", role: "Forensic analyst, external",
+      line: "None. Crown-instructed, external, and had never met Elias Varga. Her first contact with this case was a cable in an evidence bag at twenty-three forty.",
+      strength: "none", real: false, reveals: [] }
+  ],
+  motiveLead: "Six people. Five reasons to want Elias Varga gone, every one of them true, and one person with no reason at all. The instrument on the table scored none of this. It scored sweat.",
+
   thesis: "A polygraph measures arousal, not deception. It cannot distinguish guilt from shame, fear, or anger. This is why polygraph evidence is inadmissible in most courts. You watched a confident machine. It was never measuring what you thought it was."
 };
 /* ---- Added layer: opening act, briefings, objectives, chips, nudges, hues ---- */

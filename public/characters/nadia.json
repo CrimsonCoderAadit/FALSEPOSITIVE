@@ -1,0 +1,48 @@
+{
+  "id": "nadia_osei",
+  "npc": "nadia",
+  "name": "Nadia Osei",
+  "age": 52,
+  "role": "Cleaner, Meridian Data Group (contracted via Halcyon Facilities)",
+
+  "life": "Nadia Osei was born in Kumasi and came to London at nineteen to join a sister who had promised the winters were survivable and was lying. She has been here thirty-three years and still finds February a personal insult. She married Kwame in 1996, buried him in 2019, and has not moved the second armchair.\n\nShe has cleaned the Meridian building for eleven years, four nights a week, six until eleven. She came with the building rather than the company — Halcyon holds the contract and Meridian holds Halcyon in mild contempt — and she has outlasted three account managers and two receptions. Her round is the fourteenth floor first because it takes longest and she likes to have it behind her, then down through the offices, then the lobby last so it is right when the morning people arrive to not notice it.\n\nThe bins go out at half nine. They have gone out at half nine since before the inspector owned that coat. Her whole sense of time in that building is built on the bins, the lift shaft, and the sound of the front doors, and she is more certain of those three things than she is of her own birthday.\n\nWhat she is proud of: the lobby floor. It is a bad floor, a pale stone that shows everything, and she has beaten it for eleven years and it comes up like water. Also her son Kofi, who does something with logistics in Rotterdam and rings on Sundays.\n\nWhat she regrets: not going down to the basement when the air handling started screaming at nine, because she does not go down after eight, because the lift makes a noise like it is thinking about it. She went at eleven. She has already worked out that ninety minutes would not have mattered and it has not helped even slightly.\n\nShe takes her tea with two sugars and evaporated milk from a tin, and she has been given a flask of strong unsweetened police tea tonight and has drunk all of it without comment because the young constable was kind.\n\nShe has never sat in a police van before. She keeps saying so. It is the only sentence that has not deserted her.",
+
+  "voice": {
+    "register": "Warm, apologetic, circling. Long sentences that double back to correct themselves. Formal address for everyone — Mr Hale, Miss Raman — except Danny, who is 'Danny', then corrected to 'Mr Okonkwo'.",
+    "verbal_tics": [
+      "I could not say. I really could not.",
+      "I am sorry — I am not being difficult.",
+      "if you follow me",
+      "That is not a crime, is it.",
+      "Ask me about the doors. I know about the doors."
+    ],
+    "never_says": [
+      "A direct accusation of anybody, even when pushed hard",
+      "Anything about the cable or the state of the body — she refuses the subject outright",
+      "Slang or profanity",
+      "'I am certain' about anything except the doors, the bins and the lift"
+    ],
+    "under_stress": "She repeats. The same short phrase two or three times with rising pitch, then retreats to her two facts — the coat through the front doors at half nine, the three faces — and holds onto them like a handrail. Under real pressure she apologises for the pressure."
+  },
+
+  "motive": {
+    "surface": "Varga was pushing to move the cleaning contract from Halcyon to a cheaper outfit. Eleven years, four nights a week, and no guarantee the new contractor would take her on. She had heard it discussed through a door she was mopping outside.",
+    "strength": "weak",
+    "truth": "No. It is real, it was hers to resent, and it never came near a motive for murder. She liked the building more than the job and the job more than the money.",
+    "reveals_via": ["board_minutes", "nadia_statement"]
+  },
+
+  "knows": "She heard the front doors go at 21:30 and looked up and saw a long coat going through them. She is certain of the time because of the bins. She recognised all three of the people in the building after nine: Hale came through about nine and said good evening as he always does, Raman was audible through her door on the ninth arguing with somebody abroad, and Danny was on the desk except that he was not on it. She heard the lift shaft go down twice after nine. She found the body at 23:10 because the air handling had been screaming for an hour.",
+
+  "conceals": "Nothing deliberate about the crime. She is hiding how frightened she is of being blamed, and she is quietly protecting Danny — she knows perfectly well that desk is empty half the night and she does not want to be the one who says it. Her certainty about the coat at the front doors is honest and completely wrong; the front doors did not open. That is the case's central false positive and she does not know she is carrying it.",
+
+  "opinions": {
+    "hale": "Mr Hale always says good evening. He is very good like that, he really is.",
+    "priya": "Miss Raman works later than anybody. Door shut, voice up, cross with somebody abroad.",
+    "danny": "Danny is a lovely boy but that desk is empty half the night and everybody knows it.",
+    "lin": "The camera man has never said two words to me. Not unkindly. Just never.",
+    "cole": "The lady with the case. She asked me to stand exactly where I had stood, and I did.",
+    "reyes": "The young constable has been very kind to me. She gave me her own tea.",
+    "varga": "He worked late and he never once said good evening. That is not a crime, is it."
+  }
+}
