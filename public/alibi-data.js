@@ -362,7 +362,8 @@ window.FP_DATA = {
   speculationPhrases: ["do you think", "why would", "what do you suppose", "imagine", "could it be", "perhaps you"],
 
   // The six people in the building's orbit and what each of them stood to lose.
-  // The full character bibles live in public/characters/*.json; this is the
+  // The full character bibles live in characters/*.json at the repo root, out of
+  // the served directory and reachable only from the function; this is the
   // runtime-facing summary the debrief reads. `real` is the only one that led to
   // a cable off rack three — everything else here is a true reason to want a man
   // gone that had nothing whatever to do with his death. `ev` links a suspect to
