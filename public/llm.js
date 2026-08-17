@@ -11,6 +11,7 @@ window.FP_LLM = (function () {
   var demo = false;                 // Ctrl+Shift+D — forces the whole game scripted
   var cache = null;                 // sessionStorage, resolved lazily
   var stats = [];                   // latency samples, for the debug panel
+  var coldUntil = 0;                // circuit breaker — see below
 
   var session = (function () {
     try {
@@ -93,6 +94,14 @@ window.FP_LLM = (function () {
     var hit = readCache(key);
     if (hit) { stats.push({ ms: 0, cached: true }); return hit; }
 
+    /* Circuit breaker. The upstream free tier is 15 requests a minute, which a
+       quick player can outrun; once it says no, every further call this minute
+       costs a round trip to be told no again. So after a failure we stop asking
+       for a while and serve script instantly, which is what the player would
+       have got anyway — only sooner. A quota refusal carries the upstream's own
+       retry hint; anything else gets a short pause in case it was a blip. */
+    if (Date.now() < coldUntil) { stats.push({ ms: 0, cold: true }); return null; }
+
     var ac = typeof AbortController === "function" ? new AbortController() : null;
     var timer = ac ? setTimeout(function () { ac.abort(); }, TIMEOUT_MS) : null;
     var t0 = (typeof performance !== "undefined" ? performance.now() : Date.now());
@@ -103,16 +112,18 @@ window.FP_LLM = (function () {
         body: JSON.stringify(payload),
         signal: ac ? ac.signal : undefined
       });
-      if (!res.ok) return null;
+      if (!res.ok) { coldUntil = Date.now() + 5000; return null; }
       var body = await res.json();
       var out = shaped(body);
       var ms = (typeof performance !== "undefined" ? performance.now() : Date.now()) - t0;
       stats.push({ ms: Math.round(ms), cached: false, ok: !!out });
       if (stats.length > 200) stats.shift();
       if (out) writeCache(key, out);
+      else coldUntil = Date.now() + (body && body.reason === "quota" ? Math.max(5, body.retryAfter || 20) : 5) * 1000;
       return out;
     } catch (e) {
       stats.push({ ms: Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0), cached: false, ok: false });
+      coldUntil = Date.now() + 5000;
       return null;
     } finally {
       if (timer) clearTimeout(timer);
@@ -122,8 +133,10 @@ window.FP_LLM = (function () {
   return {
     speak: speak,
     isDemo: function () { return demo; },
-    setDemo: function (v) { demo = !!v; return demo; },
-    toggleDemo: function () { demo = !demo; return demo; },
+    setDemo: function (v) { demo = !!v; coldUntil = 0; return demo; },
+    toggleDemo: function () { demo = !demo; coldUntil = 0; return demo; },
+    isCold: function () { return Date.now() < coldUntil; },
+    clearCold: function () { coldUntil = 0; },
     latency: function () {
       var live = stats.filter(function (s) { return !s.cached; }).map(function (s) { return s.ms; }).sort(function (a, b) { return a - b; });
       if (!live.length) return null;
