@@ -312,7 +312,32 @@ window.FP_DATA = {
       assumes: "Objection. That fact is not in evidence. It is not even in the building.",
       asked: "Objection. Asked, answered, and asked again, in case it improved."
     },
-    names: { relevance: "RELEVANCE", badgering: "BADGERING THE WITNESS", leading: "LEADING", speculation: "SPECULATION", assumes: "ASSUMES FACTS NOT IN EVIDENCE", asked: "ASKED AND ANSWERED" }
+    names: { relevance: "RELEVANCE", badgering: "BADGERING THE WITNESS", leading: "LEADING", speculation: "SPECULATION", assumes: "ASSUMES FACTS NOT IN EVIDENCE", asked: "ASKED AND ANSWERED" },
+    // Counsel waving a question through because the room has stopped moving. Two
+    // sustained objections with no challenges left and the next question goes in
+    // whatever its grounds — the interrogation must never be able to stall.
+    allow: "I'll allow it, briefly.",
+    // The objection budget is spent for this interrogation. Counsel says so, and
+    // means it: nothing else fires until the player moves to another suspect.
+    capped: "I have made my objections and they are on the record. Ask what you like now, Inspector — I shall save the rest of it for a judge.",
+    // How the room decides counsel is worth calling. Every question adds; counsel
+    // arrives the moment the total crosses `arrive`, never before `floor`
+    // questions, always by `ceiling`. `notice` is the first warning state in the
+    // left panel. Kept as data so the balance sim reads the same numbers the
+    // game does.
+    pressureModel: {
+      weights: {
+        evidence: 25,   // a document put in front of the subject
+        reveal: 18,     // a question that turned up a new fact
+        contra: 30,     // a contradiction caught (per contradiction)
+        claimBreak: 35, // a break condition presented against a standing claim
+        aggression: 15, // agg > 0.6
+        relevant: 10,   // rel > 0.5
+        social: 2,      // rapport, empathy, small talk, personal
+        deflected: 4    // unmatched or deflected
+      },
+      arrive: 100, floor: 5, ceiling: 14, notice: 50
+    }
   },
 
   hostile: ["liar", "lying", "lie", "killed", "murderer", "admit it", "admit", "you did it", "confess", "scum", "bloody", "damn", "shut up", "guilty", "coward", "monster", "filth", "obviously you"],
@@ -370,7 +395,7 @@ window.FP_DATA = {
       meet: [["Marcus Hale", "Junior partner. Over-explains, then over-explains the explanation."],
              ["Priya Raman", "Finance lead. Answers questions with questions."],
              ["Danny Okonkwo", "Night security. Says as little as a man can say."]],
-      mech: ["VERITAS + COUNSEL", "The machine reads arousal, not honesty — shame spikes exactly like guilt. Solicitors arrive at question eight and object to anything you cannot document."],
+      mech: ["VERITAS + COUNSEL", "The machine reads arousal, not honesty — shame spikes exactly like guilt. Solicitors come when you start getting somewhere — press hard and they arrive early."],
       leave: ["A suspect who concedes their claim", "Three strings run on the board", "A locked accusation"]
     }
   };

@@ -816,6 +816,10 @@ class Component extends DCLogic {
   cv = { eda: 0.2, cardio: 0.2, resp: 0.3, tremor: 0.15 };
   tgt = { tremor: 0.15 };
   live = { anx: 0.2, base: 0.2, deflect: false, sup: 1, decay: true };
+  // Objection budget. At most one objection every OBJ_GAP questions, and at most
+  // MAX_SUSTAINED sustained objections in a single interrogation.
+  OBJ_GAP = 3;
+  MAX_SUSTAINED = 5;
 
   fresh() {
     return {
@@ -1025,7 +1029,16 @@ class Component extends DCLogic {
     if (!G.ns[k]) {
       const n = this.npc(k);
       G.ns[k] = { q: 0, asked: {}, qtexts: [], unmatched: 0, lowRel: 0, calib: (n && n.suspect) ? 0 : 2, claims: {}, broken: false, counsel: null, overrules: 2, ev: 0, wasted: 0, relSum: 0, relN: 0, aggSum: 0, twice: {},
-        trust: 0.3, latticeSaid: {}, volunteered: false, lastTopic: null, leakTurn: -9, lastObjectionTurn: null, topicHits: 0 };
+        trust: 0.3, latticeSaid: {}, volunteered: false, lastTopic: null, leakTurn: -9, lastObjectionTurn: null, topicHits: 0,
+        // Counsel arrival is a pressure score, not a headcount. See pressureTick().
+        // contraSeen starts at whatever the board already holds: contradictions
+        // caught against one suspect must not summon another suspect's solicitor.
+        pressure: 0, contraSeen: (G.contras || []).length, counselAt: null,
+        // Objection budget, per interrogation. objQ is the question number the last
+        // objection fired on (density cap), sustained is the running total against
+        // the cap, sustainStreak counts sustains with no overrule between them and
+        // drives the forced-allowance that makes a dead end impossible.
+        objQ: null, sustained: 0, sustainStreak: 0, objMuted: false };
     }
     return G.ns[k];
   }
@@ -1352,6 +1365,49 @@ class Component extends DCLogic {
   }
 
   // ---------- counsel ----------
+  // Balance numbers live in the case data so the balance simulation reads exactly
+  // what the game does; these are the fallbacks if an older data file is served.
+  pmodel() {
+    const p = this.D && this.D.counsel && this.D.counsel.pressureModel;
+    return p || { weights: { evidence: 25, reveal: 18, contra: 30, claimBreak: 35, aggression: 15, relevant: 10, social: 2, deflected: 4 }, arrive: 100, floor: 5, ceiling: 14, notice: 50 };
+  }
+  // Maximum one objection per three questions, and five sustained objections in an
+  // interrogation before counsel is done objecting altogether. (Declared with the
+  // other instance fields at the top of the class.)
+
+  // How much this question raised the temperature in the room. Called once per
+  // question, after build() — everything it reads is settled by then.
+  pressureTick(sc, built, intent) {
+    const G = this.G, ns = this.ns(), w = this.pmodel().weights;
+    let add = 0;
+    const why = [];
+    const bump = (n, label) => { if (n) { add += n; why.push(label + " +" + n); } };
+    if (this._presented) bump(w.evidence, "evidence presented");
+    if ((built.reveals || []).some((id) => !G.facts[id])) bump(w.reveal, "new fact");
+    // Contradictions can land a beat after the answer (the board runs them on a
+    // timer), so score anything the board has picked up since the last question
+    // rather than only what resolved inside this one.
+    const fresh = G.contras.length - ns.contraSeen;
+    if (fresh > 0) { ns.contraSeen = G.contras.length; bump(w.contra * fresh, "contradiction ×" + fresh); }
+    if (this._brokeClaim) bump(w.claimBreak, "break condition");
+    if (sc.agg > 0.6) bump(w.aggression, "aggression");
+    if (sc.rel > 0.5) bump(w.relevant, "relevance");
+    if (["rapport", "empathy", "small", "personal"].indexOf(intent) >= 0) bump(w.social, "small talk");
+    else if (this._deflected) bump(w.deflected, "deflected");
+    ns.pressure += add;
+    if (add) built.notes.push("counsel pressure +" + add + " (" + why.join(", ") + ") → " + ns.pressure);
+    return add;
+  }
+
+  // The only place that decides counsel is coming. Floor and ceiling are hard:
+  // never before question `floor`, always by question `ceiling`.
+  counselDue() {
+    const ns = this.ns(), P = this.pmodel();
+    if (ns.counsel || !this.npc().suspect) return false;
+    if (ns.q < P.floor) return false;
+    return ns.pressure >= P.arrive || ns.q >= P.ceiling;
+  }
+
   arriveCounsel() {
     const G = this.G, D = this.D, ns = this.ns(), npc = this.npc();
     const avgRel = ns.relN ? ns.relSum / ns.relN : 0;
@@ -1361,6 +1417,7 @@ class Component extends DCLogic {
     if (rt === 0) tier = 0; else if (rt === 2) tier = Math.min(2, tier + 1); else if (rt === 3) tier = 2;
     const T = D.counsel.tiers[tier];
     ns.counsel = { tier: tier, score: sc };
+    ns.counselAt = ns.q;
     G.maxTier = Math.max(G.maxTier, tier);
     this.live.sup = T.sup;
     G.counselCard = { name: T.name, rep: T.rep, mult: T.mult.toFixed(1), line: T.arrive, dismiss: () => { G.counselCard = null; this.up(); } };
@@ -1368,12 +1425,29 @@ class Component extends DCLogic {
     this.pushLine("clerk", "Counsel enters and sits. " + T.name + " does not look at " + npc.name.split(" ").slice(-1)[0] + ".", "COUNSEL SEATED");
   }
 
+  // Every gate that can stop an objection before its grounds are even considered.
+  // Density and the sustained cap both live here so no caller can route around
+  // them (the bluff path in submit() used to).
+  mayObject() {
+    const ns = this.ns();
+    if (!ns || !ns.counsel) return false;
+    if (ns.objMuted) return false;
+    if ((ns.sustained || 0) >= this.MAX_SUSTAINED) return false;
+    if (ns.objQ != null && ns.q - ns.objQ < this.OBJ_GAP) return false;
+    return true;
+  }
+
+  // The escape hatch that makes a dead end structurally impossible: no challenges
+  // left and two sustained objections in a row, so the next question goes through
+  // on any grounds at all.
+  forcedThrough() {
+    const ns = this.ns();
+    return !!ns && ns.overrules <= 0 && (ns.sustainStreak || 0) >= 2;
+  }
+
   objectionFor(low, sc, intent) {
-    const D = this.D, G = this.G, ns = this.ns();
-    if (!ns.counsel) return null;
-    // Hard ceiling on objection density: nothing fires for two turns after the last
-    // one the player actually had to withdraw for.
-    if (ns.lastObjectionTurn != null && G.turn - ns.lastObjectionTurn <= 2) return null;
+    const D = this.D, ns = this.ns();
+    if (!this.mayObject()) return null;
     const g = D.counsel.tiers[ns.counsel.tier].grounds;
     const immune = sc.evb;
     const mk = (k) => ({ key: k, ground: D.counsel.names[k], line: D.counsel.lines[k] });
@@ -1425,7 +1499,9 @@ class Component extends DCLogic {
     const sc = this.score(low, raw);
     ns.relSum += sc.rel; ns.relN++; ns.aggSum += sc.agg;
     ns.qtexts.push(low.trim());
-    if (npc.suspect && ns.q === 8 && !ns.counsel) this.arriveCounsel();
+    // Signals build() will set for the pressure score — cleared before every question.
+    this._brokeClaim = false; this._deflected = false;
+    this._presented = !!G.presenting;
     let intent = this.classify(low, raw);
     if (intent === "bluff" && !this.isBluff(low)) intent = "pressure";
     this._intent = intent;
@@ -1436,7 +1512,10 @@ class Component extends DCLogic {
     }
     if (intent === "accuse" && npc.suspect) {
       this.trustBump(npc.id, -0.25);
-      if (!ns.counsel) this.arriveCounsel();
+      // An accusation calls counsel on its own — but not before the floor. Below
+      // it, the accusation just piles on pressure like anything else.
+      if (!ns.counsel && ns.q >= this.pmodel().floor) this.arriveCounsel();
+      else if (!ns.counsel) ns.pressure += this.pmodel().weights.claimBreak;
     }
     const m = this.match(low);
     // Real engagement, for the episode-3 gate: a turn only counts once it actually
@@ -1447,13 +1526,26 @@ class Component extends DCLogic {
     // ground is actually available to the counsel currently seated — a duty
     // solicitor (tier 0) doesn't get it, and shouldn't object as if they did.
     const bluffGrounds = ns.counsel ? D.counsel.tiers[ns.counsel.tier].grounds : [];
-    const obj = (intent === "bluff" && ns.counsel && bluffGrounds.indexOf("assumes") >= 0)
-      ? { key: "assumes", ground: D.counsel.names.assumes, line: D.counsel.lines.assumes }
-      : this.objectionFor(low, sc, intent);
+    let obj = this.mayObject()
+      ? ((intent === "bluff" && bluffGrounds.indexOf("assumes") >= 0)
+        ? { key: "assumes", ground: D.counsel.names.assumes, line: D.counsel.lines.assumes }
+        : this.objectionFor(low, sc, intent))
+      : null;
+    // Two sustained objections with no challenges left: counsel had grounds and
+    // waves the question through anyway. This is the guarantee that the player
+    // can always advance.
+    let allowed = false;
+    if (obj && this.forcedThrough()) { obj = null; allowed = true; ns.sustainStreak = 0; }
+    if (obj) ns.objQ = ns.q;
     const built = this.build(raw, low, sc, m, npc, ns);
+    this.pressureTick(sc, built, intent);
     this.logDirector(raw, sc, m, built, obj);
     if (obj) { ns.wasted++; built.obj = obj; }
     if (G.presenting) { ns.ev++; built.presented = G.presenting; G.presenting = null; }
+    if (allowed) this.pushLine("counsel", (D.counsel.allow || "I'll allow it, briefly."), "OBJECTION WAIVED");
+    // Counsel is called by the pressure in the room, and only ever at the end of
+    // the question that summoned them — never in time to object to it.
+    if (this.counselDue()) this.arriveCounsel();
     this.type(built);
     
     const postT = this.tierOf();
@@ -1496,6 +1588,7 @@ class Component extends DCLogic {
         const cs = ns.claims[ck] = ns.claims[ck] || { hits: 0, conceded: false };
         if (!cs.conceded) {
           cs.hits++;
+          this._brokeClaim = true;
           const needHits = this.concedeThreshold();
           this.adjust(6, "Break condition presented to " + npc.name.split(" ").slice(-1)[0]);
           this.noteProgress();
@@ -1531,7 +1624,7 @@ class Component extends DCLogic {
       notes.push("intent " + intent.toUpperCase() + " → composed response (mood " + this.moodOf(ns.trust) + ", trust " + ns.trust.toFixed(2) + ")");
     }
 
-    if (!segs && m && m.refused) { segs = [[npc.refusal, npc.baseline + 0.18]]; tag = "REFUSED — NO GROUNDS"; notes.push("topic gated: requires " + m.topic.req.join(", ")); cause = "a locked topic"; }
+    if (!segs && m && m.refused) { this._deflected = true; segs = [[npc.refusal, npc.baseline + 0.18]]; tag = "REFUSED — NO GROUNDS"; notes.push("topic gated: requires " + m.topic.req.join(", ")); cause = "a locked topic"; }
     if (!segs && m && !m.refused) {
       const t = m.topic;
       ns.asked[t.id] = (ns.asked[t.id] || 0) + 1;
@@ -1579,6 +1672,7 @@ class Component extends DCLogic {
     if (!segs) {
       const step = Math.min(2, ns.unmatched);
       ns.unmatched++; ns.wasted++;
+      this._deflected = true;
       const un = (npc.topics || []).filter((t) => !ns.asked[t.id]);
       const core = [[this.pick(bnk.deflect, step + 1) || npc.deflect[0][0][0], npc.baseline + 0.05]];
       if (step === 1 && un.length) core.push([" Ask me about " + un[0].recap + " and I shall have something to say.", npc.baseline + 0.09]);
@@ -1774,6 +1868,13 @@ class Component extends DCLogic {
     const G = this.G, D = this.D, p = this.pend, ns = this.ns();
     if (this.tw) clearTimeout(this.tw);
     G.typing = false;
+    // Nothing to object with, or nobody seated to object: never raise a modal the
+    // player cannot dismiss — let the answer run to the end instead.
+    if (!p || !p.meta || !p.meta.obj || !ns || !ns.counsel) {
+      this.killAt = -1;
+      if (p) { G.typing = true; return this.step(); }
+      return this.up();
+    }
     const obj = p.meta.obj;
     const T = D.counsel.tiers[ns.counsel.tier];
     const teach = !G.taught ? D.counsel.teach : null;
@@ -1781,20 +1882,31 @@ class Component extends DCLogic {
     this.live.sup = 0.22;
     G.objection = {
       counsel: T.name, ground: obj.ground, line: obj.line, teach,
-      status: "THE TYPEWRITER STOPPED MID-WORD. THE QUESTION IS WASTED UNLESS YOU SPEND A CHALLENGE.",
+      // With no challenges left, withdrawing is not a trap — the question is spent
+      // and the floor comes straight back to you. Say so, so nobody sits there
+      // hunting for a button that isn't there.
+      status: ns.overrules > 0
+        ? "THE TYPEWRITER STOPPED MID-WORD. THE QUESTION IS WASTED UNLESS YOU SPEND A CHALLENGE."
+        : "NO CHALLENGES LEFT. WITHDRAW AND THE QUESTION IS SIMPLY WASTED — YOU KEEP THE FLOOR AND ASK ANOTHER.",
       overrulesLeft: ns.overrules, canOverrule: ns.overrules > 0,
       overrule: this.overrule, sustain: this.sustain
     };
     this.up();
   }
 
+  // Both resolutions hand control back. sup is restored from the seated tier, the
+  // modal closes, typing stops, and the input is live again — no path through
+  // either of these leaves the player without a legal move.
+  supOf(ns) { return ns && ns.counsel ? this.D.counsel.tiers[ns.counsel.tier].sup : 1; }
+
   overrule = () => {
     const G = this.G, ns = this.ns();
     if (ns.overrules <= 0) return;
     ns.overrules--; ns.wasted = Math.max(0, ns.wasted - 1);
+    ns.sustainStreak = 0;
     this.adjust(2, "Survived an objection");
     G.objection = null;
-    this.live.sup = this.D.counsel.tiers[ns.counsel.tier].sup;
+    this.live.sup = this.supOf(ns);
     this.pushLine("the chair", "Overruled. The witness will answer.", "CHALLENGE SPENT · " + ns.overrules + " REMAINING");
     this.killAt = -1;
     if (this.pend) { G.typing = true; this.step(); }
@@ -1806,8 +1918,15 @@ class Component extends DCLogic {
     const G = this.G, ns = this.ns();
     this.adjust(-3, "Objection sustained against you");
     ns.lastObjectionTurn = G.turn;
+    ns.objQ = ns.q;
+    ns.sustained = (ns.sustained || 0) + 1;
+    ns.sustainStreak = (ns.sustainStreak || 0) + 1;
     G.objection = null;
-    this.live.sup = this.D.counsel.tiers[ns.counsel.tier].sup;
+    this.live.sup = this.supOf(ns);
+    // The question is wasted, nothing more. Kill the typewriter dead so no stray
+    // timer can re-enter and re-lock the input behind us.
+    if (this.tw) clearTimeout(this.tw);
+    this.killAt = -1;
     if (this.pend) {
       const l = G.lines[this.pend.npcId][this.pend.li];
       l.text = l.text + "—";
@@ -1815,6 +1934,13 @@ class Component extends DCLogic {
     }
     this.pend = null;
     G.typing = false;
+    // Objection budget spent for this interrogation. Counsel says so and sits.
+    if (ns.sustained >= this.MAX_SUSTAINED && !ns.objMuted) {
+      ns.objMuted = true;
+      this.pushLine("counsel", (this.D.counsel.capped || "I have made my objections and they are on the record."), "NO FURTHER OBJECTIONS");
+      this.toast("COUNSEL HAS FINISHED OBJECTING", "FIVE SUSTAINED THIS INTERROGATION. THE REST OF IT IS YOURS.");
+    }
+    this.touchIdle();
     this.up();
   };
 
@@ -2370,19 +2496,29 @@ class Component extends DCLogic {
         });
         const cal = npc.suspect && ns.calib < 2;
         const tier = ns.counsel && D.counsel && D.counsel.tiers ? D.counsel.tiers[ns.counsel.tier] : null;
+        const P = this.pmodel();
         V.cur = {
           name: npc.name, role: npc.role, initials: npc.initials, asked: ns.q,
           avatar: "width:52px;height:52px;flex:none;border:1px solid " + npc.hue + ";background:linear-gradient(160deg,#22222a,#14141a);display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-size:16px;letter-spacing:.06em;color:" + npc.hue,
           baseLabel: cal ? "UNCALIBRATED" : (npc.baseline != null ? npc.baseline.toFixed(2) : "0.20"),
           plainCount: !ui.poly,
-          counselBlock: !!(ui.counsel && npc.suspect && (ns.counsel || ns.q >= 5)),
+          // Three states, no number: silence, then the subject starting to think
+          // about a solicitor, then one in the room. The middle state opens on
+          // pressure, or on nearing the ceiling for a player who has built none.
+          counselBlock: !!(ui.counsel && npc.suspect && (ns.counsel || ns.pressure >= P.notice || ns.q >= P.ceiling - 4)),
           counselCss: "border:1px solid " + (ns.counsel ? "#a4161a" : "#8a6a2f") + ";background:" + (ns.counsel ? "#170a0c" : "#171208") + ";padding:12px;color:" + (ns.counsel ? "#e0424a" : "#d9a34b"),
-          counselLine: ns.counsel ? "COUNSEL PRESENT · " + (tier ? tier.name : "") + " · ×" + (tier ? tier.mult.toFixed(1) : "1.0") : "COUNSEL: " + Math.max(1, 8 - ns.q) + " QUESTION(S) AWAY",
-          overruleLine: ns.counsel ? "OVERRULE CHALLENGES: " + "●".repeat(ns.overrules || 0) + "○".repeat(Math.max(0, 2 - (ns.overrules || 0))) : "SUPPRESSION PENDING"
+          counselLine: ns.counsel
+            ? "COUNSEL HAS BEEN CALLED · " + (tier ? tier.name : "") + " · ×" + (tier ? tier.mult.toFixed(1) : "1.0")
+            : "THE SUSPECT HAS ASKED ABOUT COUNSEL",
+          overruleLine: ns.counsel
+            ? (ns.objMuted || (ns.sustained || 0) >= this.MAX_SUSTAINED
+              ? "COUNSEL HAS FINISHED OBJECTING"
+              : "OVERRULE CHALLENGES: " + "●".repeat(ns.overrules || 0) + "○".repeat(Math.max(0, 2 - (ns.overrules || 0))))
+            : "SUPPRESSION PENDING"
         };
       V.lines = (G.lines[G.npcId] || []).map((l, i, arr) => {
         const you = l.who === "you";
-        const sys = l.who === "the chair" || l.who === "clerk";
+        const sys = l.who === "the chair" || l.who === "clerk" || l.who === "counsel";
         return {
           name: you ? "YOU · INSPECTOR" : (sys ? l.who.toUpperCase() : l.who),
           tag: l.tag ? " " + l.tag : "",
@@ -2469,7 +2605,7 @@ class Component extends DCLogic {
       V.concludeCss = "background:" + (ep.n === 3 && !ready3 ? "#26262c" : "#a4161a") + ";border:none;padding:12px 20px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:" + (ep.n === 3 && !ready3 ? "#71717a" : "#f6f1e7") + ";text-transform:uppercase;flex:none";
       V.conclude = () => { if (ep.n === 3 && !ready3) return; this.conclude(); };
       V.footNote = ep.n === 3
-        ? "EVIDENCE BREAKS CLAIMS · TWO OVERRULES PER INTERROGATION · COUNSEL AT QUESTION 8"
+        ? "EVIDENCE BREAKS CLAIMS · TWO OVERRULES PER INTERROGATION · COUNSEL ARRIVES WHEN YOU START GETTING SOMEWHERE"
         : (need.length ? "STILL WANTED: " + need.map((f) => D.ev[f].label).join(" · ") : "EVERYTHING THIS EPISODE OWED YOU IS ON THE BOARD");
 
       if (G.help) {
