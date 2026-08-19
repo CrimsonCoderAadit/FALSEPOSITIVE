@@ -1462,6 +1462,11 @@ class Component extends DCLogic {
     return t;
   }
   tierLabel() { const V = this.V(); return V ? V.tiers[this.tierOf()].name : ""; }
+  /* What counts as getting somewhere. It used to be only a logged contradiction
+     or a presented break condition, so a detective steadily filling the board
+     was floored a tier for doing well quietly. Collecting anything, landing on
+     a topic that carries evidence, or establishing a line in somebody's file
+     all count now. */
   noteProgress() { this.G.lastProgress = this.G.turn; }
   // Difficulty only. Every claim stays breakable at every tier — re-presenting
   // the same document counts, so the case is winnable at rating 100.
@@ -1899,7 +1904,7 @@ class Component extends DCLogic {
     ns.relSum += sc.rel; ns.relN++; ns.aggSum += sc.agg;
     ns.qtexts.push(low.trim());
     // Signals build() will set for the pressure score — cleared before every question.
-    this._brokeClaim = false; this._deflected = false;
+    this._brokeClaim = false; this._deflected = false; this._laddered = false;
     this._presented = !!G.presenting;
     let intent = this.classify(low, raw);
     if (intent === "bluff" && !this.isBluff(low)) intent = "pressure";
@@ -2076,6 +2081,7 @@ class Component extends DCLogic {
           this._deflected = true;
           cause = "a question the subject would rather answer sideways";
           segs = segs.concat(this.redirectTail(npc, ns, step));
+          this._laddered = true;
           if (ns.unmatched >= 4) { this.adjust(-4, "Four unmatched questions in a row"); ns.unmatched = 0; }
         }
         // The one number the model is allowed to move, and it is capped server-side
@@ -2161,10 +2167,31 @@ class Component extends DCLogic {
       tag = this.REDIRECT_TAGS[step];
       cause = "a question the subject would rather answer sideways";
       notes.push("deflection ladder, rung " + (step + 1));
+      this._laddered = true;
       if (ns.unmatched >= 4) { this.adjust(-4, "Four unmatched questions in a row"); ns.unmatched = 0; }
     }
 
+    /* Anti-softlock bookkeeping. Bluff, accusation and pressure all route through
+       intentCore, which used to leave ns.unmatched untouched — so the escalating
+       redirects never engaged for an aggressive player, who is exactly the player
+       most likely to be stuck. A turn that landed on no topic and turned up no
+       fact counts as a miss whatever the tone of it. */
+    if (!this._laddered && !(m && !m.refused) && !reveals.length && !G.presenting) {
+      const step = Math.min(3, ns.unmatched);      // rung, from the count before this miss
+      ns.unmatched++; ns.wasted++;
+      const tail = this.redirectTail(npc, ns, step);
+      if (tail.length) {
+        segs = segs.concat(tail);
+        tag = tag + (step >= 3 ? " · TOPIC NAMED" : " · REDIRECT");
+        notes.push("no topic, no fact → redirect rung " + (step + 1));
+      }
+      if (ns.unmatched >= 4) { this.adjust(-4, "Four unmatched questions in a row"); ns.unmatched = 0; }
+    } else if (!this._laddered) {
+      ns.unmatched = 0;
+    }
+
     // trust movement — volunteering only, never the ledger
+    const preTrust = ns.trust;
     if (intent === "rapport" || intent === "empathy") this.trustBump(npc.id, 0.08);
     else if (intent === "pressure" && !sc.evb) this.trustBump(npc.id, -0.12);
     if (G.presenting) this.trustBump(npc.id, -0.05);
@@ -2177,7 +2204,12 @@ class Component extends DCLogic {
     }
 
     const rt = this.tierOf();
-    if (ns.trust > 0.7 && !ns.volunteered && rt < 2) {
+    /* The one thing the rating gives a struggling player was gated at trust 0.7,
+       which tier-0 play cannot reach — so the reward for doing badly was
+       unreachable by anyone doing badly. The worse they are doing, the lower the
+       bar to somebody deciding to help them out. */
+    const volGate = rt === 0 ? 0.5 : 0.65;
+    if (ns.trust > volGate && !ns.volunteered && rt < 2) {
       const V = this.V();
       const unsaid = Object.keys(V.lattice[npc.id] || {}).filter((k) => !ns.latticeSaid[k]);
       if (unsaid.length) {
@@ -2187,7 +2219,7 @@ class Component extends DCLogic {
         segs = segs.concat([[" And — since you have been decent with me. " + L.text, L.tension]]);
         if (L.rev) reveals = reveals.concat([L.rev]);
         tag = tag ? tag + " · VOLUNTEERED" : "VOLUNTEERED";
-        notes.push("trust " + ns.trust.toFixed(2) + " → volunteered lattice line: " + k);
+        notes.push("trust " + ns.trust.toFixed(2) + " over gate " + volGate + " → volunteered lattice line: " + k);
         this.adjust(2, "Rapport unlocked a volunteered line");
       }
     }
@@ -2204,6 +2236,12 @@ class Component extends DCLogic {
       tag = tag ? tag + " · COUNTER" : "COUNTER";
       notes.push("rating tier DANGEROUS → subject counter-interrogates");
     }
+    /* Conversation is play too. Forty turns of small talk used to leave the
+       rating at exactly fifty — nothing a conversational player did registered
+       as anything at all. These are small enough that chatting does not sink
+       you and large enough that only chatting eventually shows. */
+    if ((intent === "rapport" || intent === "empathy") && ns.trust > preTrust) this.adjust(0.5, "Rapport warmed the subject");
+    if (!(m && !m.refused) && !reveals.length) this.adjust(-0.3, "A question that landed on nothing");
     if (reveals.length && sc.nov > 0.5) this.adjust(4, "Relevant question turned up new material");
     if (m && !m.refused && ns.lastTopic && ns.lastTopic !== m.topic.id && sc.nov > 0.35) this.adjust(3, "Follow-up built on the last answer");
     ns.lastTopic = m && m.topic ? m.topic.id : ns.lastTopic;
@@ -2495,6 +2533,9 @@ class Component extends DCLogic {
     const G = this.G, D = this.D;
     const gained = this.dossierScan();
     if (!gained.length) return;
+    // Establishing a line in somebody's file is getting somewhere, and the stall
+    // floor should not treat the detective who did it as having stalled.
+    this.noteProgress();
     const id = gained[gained.length - 1];
     const nm = D.npcs[id].name;
     const initial = nm.split(" ");
