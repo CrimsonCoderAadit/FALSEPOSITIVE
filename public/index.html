@@ -55,6 +55,7 @@ button{cursor:pointer}
 </style>
 <script src="./alibi-data.js"></script>
 <script src="./alibi-voice.js"></script>
+<script src="./alibi-dossier.js"></script>
 <script src="./llm.js"></script>
 </helmet>
 
@@ -216,6 +217,7 @@ button{cursor:pointer}
         <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.24em;color:#71717a;text-transform:uppercase">BEFORE THE LAWYERS</div>
         <div style="font-family:'Bodoni Moda',Didot,serif;font-size:26px;color:#d9a34b;margin-top:2px">{{ hoursLeft }} HOURS</div>
       </div>
+      <button onClick="{{ openDossier }}" style="background:transparent;border:1px solid #3f3f46;padding:11px 18px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">DOSSIER</button>
       <button onClick="{{ openCaseFile }}" style="background:transparent;border:1px solid #3f3f46;padding:11px 18px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">CASE FILE</button>
     </div>
   </div>
@@ -312,11 +314,15 @@ button{cursor:pointer}
     <div style="font-family:'Bodoni Moda',Didot,serif;font-size:19px;color:#f4efe5">FALSE P<span style="color:#c1121f">O</span>SITIVE</div>
     <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#a1a1aa;text-transform:uppercase">EP {{ epNo }} · {{ epTitle }}</div>
     <div style="flex:1"></div>
+    <!-- The assist. With the suggested-question strip gone this is the only
+         thing standing between a stuck player and a dead interview, so it sits
+         first among the controls and is the only filled button up here. -->
+    <button onClick="{{ toggleHelp }}" style="background:#8a6a2f;border:1px solid #d9a34b;padding:9px 18px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.2em;color:#fdf7ea;text-transform:uppercase;font-weight:600;flex:none;box-shadow:0 0 0 3px rgba(217,163,75,.12)">WHAT DO I DO NOW?</button>
     <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.2em;color:#d9a34b">{{ clockStr }}</div>
     <sc-if value="{{ narrowLeft }}">
       <button onClick="{{ toggleRail }}" style="background:transparent;border:1px solid #3f3f46;padding:8px 14px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#d4d4d8;text-transform:uppercase">{{ railMenuLabel }}</button>
     </sc-if>
-    <button onClick="{{ toggleHelp }}" style="background:transparent;border:1px solid #8a6a2f;padding:8px 14px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#d9a34b;text-transform:uppercase">WHAT DO I DO NOW?</button>
+    <button onClick="{{ openDossier }}" style="background:transparent;border:1px solid #3f3f46;padding:8px 14px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#d4d4d8;text-transform:uppercase">DOSSIER · D</button>
     <sc-if value="{{ ui.board }}">
       <button onClick="{{ toggleBoard }}" style="background:transparent;border:1px solid #3f3f46;padding:8px 14px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#d4d4d8;text-transform:uppercase">EVIDENCE BOARD · B</button>
     </sc-if>
@@ -436,14 +442,8 @@ button{cursor:pointer}
           </div>
         </sc-if>
 
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px">
-          <sc-for list="{{ chips }}" as="c" hint-placeholder-count="3">
-            <button onClick="{{ c.pick }}" style="background:#141418;border:1px solid #3f3f46;padding:8px 13px;font-size:14px;color:#d4d4d8;text-align:left" style-hover="background:#1d1d22;border-color:#8a6a2f;color:#f4efe5">{{ c.text }}</button>
-          </sc-for>
-        </div>
-
-        <div style="display:flex;gap:12px;align-items:center">
-          <input ref="{{ setInput }}" value="{{ inputVal }}" onChange="{{ onInput }}" onKeyDown="{{ onKeyDown }}" placeholder="{{ placeholder }}" disabled="{{ inputDisabled }}" style="flex:1;min-width:0;background:#131316;border:1px solid #3f3f46;padding:14px 16px;font-family:'Cormorant Garamond',serif;font-size:16px;color:#e4e4e7;outline:none" />
+        <div style="display:flex;gap:12px;align-items:stretch">
+          <input ref="{{ setInput }}" value="{{ inputVal }}" onChange="{{ onInput }}" onKeyDown="{{ onKeyDown }}" placeholder="{{ placeholder }}" disabled="{{ inputDisabled }}" style="flex:1;min-width:0;width:100%;background:#131316;border:1px solid #3f3f46;padding:21px 20px;font-family:'Cormorant Garamond',serif;font-size:19px;line-height:1.2;color:#e4e4e7;outline:none" />
           <button onClick="{{ submit }}" disabled="{{ inputDisabled }}" style="{{ askCss }}">PUT THE QUESTION</button>
         </div>
         <div style="display:flex;gap:16px;align-items:center;margin-top:11px">
@@ -850,9 +850,87 @@ button{cursor:pointer}
 </sc-if>
 
 <sc-if value="{{ toast }}">
-<div style="position:absolute;left:50%;bottom:38px;transform:translateX(-50%);z-index:70;background:#140a0c;border:1px solid #a4161a;padding:14px 22px;min-width:380px;animation:slam .12s linear">
+<div onClick="{{ toast.click }}" style="{{ toastCss }}">
   <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.26em;color:#e0424a;text-transform:uppercase">{{ toast.title }}</div>
   <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.14em;color:#d4d4d8;margin-top:7px;line-height:1.7;text-transform:uppercase">{{ toast.body }}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ dosOpen }}">
+<div style="position:absolute;inset:0;background:#0c0c0f;z-index:46;display:flex;flex-direction:column">
+  <div style="height:52px;flex:none;border-bottom:1px solid #27272a;display:flex;align-items:center;gap:18px;padding:0 20px;background:#0f0f13">
+    <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.28em;color:#d9a34b;text-transform:uppercase">CHARACTER DOSSIER</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.16em;color:#a1a1aa;text-transform:uppercase">{{ dosCount }} ENTRIES ESTABLISHED · A FILE IS ONLY AS GOOD AS THE QUESTIONS PUT</div>
+    <div style="flex:1"></div>
+    <button onClick="{{ closeDossier }}" style="background:transparent;border:1px solid #3f3f46;padding:8px 16px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">CLOSE · D</button>
+  </div>
+
+  <div style="flex:1;display:flex;min-height:0">
+    <div style="width:310px;flex:none;border-right:1px solid #1c1c21;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:8px;background:#0a0a0d">
+      <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.26em;color:#71717a;text-transform:uppercase;margin-bottom:4px">PEOPLE ON FILE</div>
+      <sc-for list="{{ dos.people }}" as="p" hint-placeholder-count="4">
+        <button onClick="{{ p.pick }}" style="{{ p.css }}">
+          <span style="{{ p.bar }}"></span>
+          <span style="flex:1;min-width:0">
+            <span style="display:block;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.12em;color:#f4efe5">{{ p.name }}</span>
+            <span style="display:block;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.12em;color:#71717a;margin-top:5px;text-transform:uppercase">{{ p.tag }}</span>
+          </span>
+          <span style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.1em;color:#52525b;flex:none">{{ p.count }}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="flex:1;min-width:0;overflow-y:auto;padding:30px 40px 60px">
+      <sc-if value="{{ dos.empty }}">
+        <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.24em;color:#52525b;text-transform:uppercase;padding-top:60px;text-align:center">YOU HAVE NOT MET ANYBODY YET. THE FILE STARTS WHEN YOU DO.</div>
+      </sc-if>
+      <sc-if value="{{ dos.sel }}">
+        <div style="max-width:760px">
+          <div style="display:flex;gap:18px;align-items:center;border-bottom:1px solid #1c1c21;padding-bottom:22px">
+            <div style="{{ dos.sel.avatar }}">{{ dos.sel.initials }}</div>
+            <div style="min-width:0">
+              <div style="font-family:'Bodoni Moda',Didot,serif;font-size:32px;line-height:1.1;color:#f4efe5">{{ dos.sel.name }}</div>
+              <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#a1a1aa;margin-top:8px;text-transform:uppercase">{{ dos.sel.title }} &nbsp;·&nbsp; {{ dos.sel.age }}</div>
+            </div>
+            <div style="flex:1"></div>
+            <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.18em;color:#52525b;text-transform:uppercase;text-align:right;flex:none">{{ dos.sel.progress }}</div>
+          </div>
+
+          <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.26em;color:#71717a;text-transform:uppercase;margin:26px 0 10px">KNOWN BEFORE THE INTERVIEW</div>
+          <div style="font-size:17px;line-height:1.7;color:#d4d4d8;text-wrap:pretty">{{ dos.sel.known }}</div>
+
+          <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.26em;color:#71717a;text-transform:uppercase;margin:30px 0 12px">ESTABLISHED IN INTERVIEW</div>
+          <sc-if value="{{ dos.sel.noEntries }}">
+            <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.16em;color:#52525b;text-transform:uppercase;line-height:1.9">NOTHING YET. EVERYTHING BELOW IS WHAT YOU HAVE NOT ASKED.</div>
+          </sc-if>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <sc-for list="{{ dos.sel.entries }}" as="e" hint-placeholder-count="0">
+              <div style="display:flex;gap:14px;align-items:flex-start;border-left:2px solid #3f3f46;padding-left:14px">
+                <span style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.14em;color:#52525b;flex:none;padding-top:4px">{{ e.num }}</span>
+                <span style="flex:1;min-width:0;font-size:17px;line-height:1.7;color:#e4e4e7;text-wrap:pretty">{{ e.text }}</span>
+              </div>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ dos.sel.locked }}">
+            <div style="margin-top:22px;display:flex;flex-direction:column;gap:9px">
+              <sc-for list="{{ dos.sel.lockedBars }}" as="b" hint-placeholder-count="2">
+                <div style="height:15px;background:repeating-linear-gradient(90deg,#1c1c21 0 14px,#141418 14px 17px);border-left:2px solid #27272a;max-width:520px"></div>
+              </sc-for>
+              <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#52525b;text-transform:uppercase;margin-top:4px">{{ dos.sel.lockedLine }}</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ dos.sel.motive }}">
+            <div style="margin-top:38px;border:1px solid #8a6a2f;background:#12100a;padding:22px 24px">
+              <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.3em;color:#d9a34b;text-transform:uppercase;margin-bottom:14px">POSSIBLE MOTIVE</div>
+              <div style="font-size:18px;line-height:1.75;color:#f4efe5;text-wrap:pretty">{{ dos.sel.motive.text }}</div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </div>
+  </div>
 </div>
 </sc-if>
 
@@ -898,6 +976,11 @@ class Component extends DCLogic {
       epStats: { 1: { f: 0, c: 0, q: 0 }, 2: { f: 0, c: 0, q: 0 }, 3: { f: 0, c: 0, q: 0 } },
       objDone: {}, objFlash: {}, help: false, hintSeen: {}, hintFor: 0,
       booting: false, bootDone: false, coach: null, coachDone: false,
+      // Character dossier. `met` is first contact; `dos` is the set of unlock
+      // ids established so far, in discovery order, per character. Nothing in
+      // here is ever read by scoring or by the accusation — it is a record of
+      // what the detective has established, kept for the detective.
+      met: {}, dos: {}, dosOpen: false, dosSel: null,
       spike: null, idleAt: 0, fromSelect: false,
       rating: 50, ratingHist: [], ratingCurve: [50], lastTier: 0, tierLog: [], ratePanel: false, ratePulse: null, lastProgress: 0,
       tierTime: { 0: 0, 1: 0, 2: 0, 3: 0 }, rateLow: 50, rateHigh: 50,
@@ -948,12 +1031,14 @@ class Component extends DCLogic {
       }
       if (e.key === "Escape") {
         if (G.objection) return;
+        if (G.dosOpen) { this.closeDossier(); return; }
         if (G.boardOpen) { this.toggleBoard(); return; }
         if (G.help) { G.help = false; this.up(); return; }
         if (G.railOpen) { G.railOpen = false; this.up(); return; }
       }
       if (typing) return;
       if ((e.key === "b" || e.key === "B") && this.uiFor().board) { e.preventDefault(); this.toggleBoard(); }
+      if ((e.key === "d" || e.key === "D") && (G.scr === "play" || G.scr === "select")) { e.preventDefault(); this.toggleDossier(); }
       if (e.key === "Backspace" && G.scr === "back") { e.preventDefault(); this.backPrev(); return; }
       if (e.key === " " || e.key === "Enter") {
         if (G.scr === "cold") { e.preventDefault(); this.beginBack(); }
@@ -1123,7 +1208,7 @@ class Component extends DCLogic {
   }
   ep() { return (this.D && this.D.eps) ? (this.D.eps[this.G.ep - 1] || this.D.eps[0]) : null; }
   clockStr() { const c = this.G.clock; const h = Math.floor(c / 60) % 24, m = c % 60; return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m; }
-  toast(title, body) { this.G.toast = { title, body }; this.after(3600, () => { this.G.toast = null; this.up(); }); }
+  toast(title, body, click) { this.G.toast = { title, body, click: click || null }; this.after(3600, () => { this.G.toast = null; this.up(); }); }
   norm(v) { const b = this.live.base; return (v - b) / Math.max(0.1, 1 - b); }
 
   pushLine(who, text, tag, hue) {
@@ -1218,19 +1303,51 @@ class Component extends DCLogic {
   }
 
   // ---------- idle nudge ----------
+  /* With the question strip gone this is the main thing that keeps a silent
+     player moving, so it is the tier's principal lever: the better they are
+     doing, the longer the room will sit in silence before somebody helps. At
+     DANGEROUS nobody helps at all. */
+  IDLE_WAIT = [15000, 25000, 40000, 0];
+
+  /* The topic the room would nudge towards: the first thing this subject has
+     that the player has not touched. */
+  unexplored(npc, ns) {
+    const un = (npc.topics || []).filter((t) => !ns.asked[t.id]);
+    if (un.length) return un[0].recap;
+    const once = (npc.topics || []).filter((t) => ns.asked[t.id] === 1);
+    return once.length ? once[0].recap : null;
+  }
+
+  /* The rungs a subject climbs while the detective keeps missing. Rung four is
+     the anti-softlock: whatever the rating tier, whatever the mood, the topic
+     gets named outright as an instruction. Nobody can talk themselves into a
+     dead end four questions deep. */
+  REDIRECT_TAGS = ["DEFLECTED", "DEFLECTED · REDIRECT", "DEFLECTED · IMPATIENT", "DEFLECTED · TOPIC NAMED"];
+  redirectTail(npc, ns, step) {
+    const t = this.unexplored(npc, ns);
+    if (!t || step < 1) return [];
+    if (step === 1) return [[" Ask me about " + t + " and I shall have something to say.", npc.baseline + 0.09]];
+    if (step === 2) return [[" Are you going to ask me about " + t + " or not?", npc.baseline + 0.14]];
+    return [[" Inspector. Ask me about " + t + ". Those words. I am not sitting here while you go looking for them.", npc.baseline + 0.16]];
+  }
+
   idleCheck() {
     const G = this.G;
-    if (G.scr !== "play" || G.typing || G.thinking || G.objection || G.boardOpen || !G.idleAt) return;
-    const rt = this.tierOf();
-    if (rt >= 2) return;
-    if (Date.now() - G.idleAt < (rt === 0 ? 15000 : 25000)) return;
+    if (G.scr !== "play" || G.typing || G.thinking || G.objection || G.boardOpen || G.dosOpen || !G.idleAt) return;
+    const wait = this.IDLE_WAIT[this.tierOf()] || 0;
+    if (!wait) return;
+    if (Date.now() - G.idleAt < wait) return;
     G.idleAt = Date.now();
     const npc = this.npc(), ns = this.ns();
     if (!npc) return;
-    const un = (npc.topics || []).filter((t) => !ns.asked[t.id]);
-    const tpc = un.length ? un[0].recap : "the thing you have not asked";
+    // In character, and it names something. A nudge that says "ask me something"
+    // is no better than the silence it interrupts.
+    const tpc = this.unexplored(npc, ns);
     const tpl = (npc.idle && npc.idle[0]) || "You have not asked me about {t}.";
-    this.type({ segs: [[tpl.replace("{t}", tpc), Math.min(0.6, npc.baseline + 0.08)]], tag: "UNPROMPTED", cause: "an interview going quiet" });
+    const line = tpc
+      ? tpl.replace("{t}", tpc)
+      : "You have had everything I have, Inspector. Put it to somebody else.";
+    this.type({ segs: [[line, Math.min(0.6, npc.baseline + 0.08)]], tag: "UNPROMPTED", cause: "an interview going quiet" });
     this.up();
   }
   touchIdle() { this.G.idleAt = Date.now(); }
@@ -1324,7 +1441,16 @@ class Component extends DCLogic {
   noteProgress() { this.G.lastProgress = this.G.turn; }
   // Difficulty only. Every claim stays breakable at every tier — re-presenting
   // the same document counts, so the case is winnable at rating 100.
-  concedeThreshold() { const t = this.tierOf(); return t >= 3 ? 3 : t === 2 ? 2 : 1; }
+  /* Documents needed to crack a claim, counted as DISTINCT evidence ids. The
+     ceiling is the number of break conditions the claim actually owns — a claim
+     with two ways in can never demand three, or a good player is locked out of
+     the concession the case is built on by the fact of being good. */
+  concedeThreshold(claim) {
+    const t = this.tierOf();
+    const want = t >= 2 ? 2 : 1;
+    const have = claim && claim.breaks ? claim.breaks.length : 1;
+    return Math.max(1, Math.min(want, have));
+  }
   supMod() { const t = this.tierOf(); return t === 0 ? 1.25 : t === 3 ? 0.5 : 1; }
   contraPairRated(a, b, text) {
     const n = this.G.contras.length;
@@ -1369,8 +1495,12 @@ class Component extends DCLogic {
     if (intent === "pressure") {
       return { core: [[this.pick(b.deflect, 6), Math.min(1, base + 0.16)]], tag: "PRESSED", cause: "an inspector with nothing in his hand" };
     }
-    if (intent === "empathy" || intent === "rapport" || intent === "small" || intent === "personal") {
-      return { core: [[this.pick(b.personal, 7), Math.max(0.04, base - 0.03)]], tag: intent === "personal" ? "PERSONAL" : "OFF THE RECORD", cause: null };
+    // personal_intrusive falls back to the same authored bank as personal. The
+    // scripted lines are a subject talking about themselves, which is the right
+    // shape of answer even when the model is not there to tailor it.
+    if (intent === "empathy" || intent === "rapport" || intent === "small" || intent === "personal" || intent === "personal_intrusive") {
+      return { core: [[this.pick(b.personal, 7), Math.max(0.04, base - 0.03)]],
+        tag: intent === "personal" ? "PERSONAL" : intent === "personal_intrusive" ? "PERSONAL · OFF THE RECORD" : "OFF THE RECORD", cause: null };
     }
     return { core: [[this.pick(b.deflect, 8), base + 0.05]], tag: "DEFLECTED", cause: "a question the subject would rather answer sideways" };
   }
@@ -1387,7 +1517,7 @@ class Component extends DCLogic {
      the authored banks below run exactly as they did before it existed. */
 
   // Intents that can only change tone.
-  LLM_INTENTS = ["small", "rapport", "empathy", "personal", "opinion", "meta", "nonsense"];
+  LLM_INTENTS = ["small", "rapport", "empathy", "personal", "personal_intrusive", "opinion", "meta", "nonsense"];
 
   // Read this as a list of reasons to say no. When uncertain, it says no.
   llmEligible(intent, m, ent, npc, ns, obj) {
@@ -1445,6 +1575,7 @@ class Component extends DCLogic {
   // not be able to tell which side of the line an answer came from.
   llmTag(intent) {
     return { meta: "IN CHARACTER · GUIDANCE", opinion: "OPINION", personal: "PERSONAL",
+      personal_intrusive: "PERSONAL · OFF THE RECORD",
       empathy: "OFF THE RECORD", rapport: "OFF THE RECORD", small: "OFF THE RECORD" }[intent] || "DEFLECTED";
   }
 
@@ -1697,7 +1828,9 @@ class Component extends DCLogic {
   // ---------- question flow ----------
   onInput = (e) => { this.G.input = e.target.value; this.touchIdle(); this.up(); };
   onKeyDown = (e) => { if (e.key === "Enter") { e.preventDefault(); this.submit(); } };
-  pickChip = (text) => {
+  // Drops the assist panel's suggestion into the box. The only path that ever
+  // writes the player's input for them.
+  useSuggestion = (text) => {
     this.G.input = text;
     this.G.help = false;
     this.touchIdle();
@@ -1808,6 +1941,8 @@ class Component extends DCLogic {
       G.lastTier = postT;
     }
     G.ratingCurve.push(Math.round(G.rating));
+    // Facts land during build(); the files that depend on them catch up here.
+    this.dossierTick();
     this.up();
   };
 
@@ -1837,20 +1972,26 @@ class Component extends DCLogic {
       const ck = Object.keys(npc.claims || {}).find((k) => (npc.claims[k].breaks || []).indexOf(pid) >= 0);
       if (ck) {
         const c = npc.claims[ck];
-        const cs = ns.claims[ck] = ns.claims[ck] || { hits: 0, conceded: false };
+        const cs = ns.claims[ck] = ns.claims[ck] || { hits: 0, conceded: false, docs: {} };
+        cs.docs = cs.docs || {};
         if (!cs.conceded) {
-          cs.hits++;
+          // Distinct documents only. Waving the same page at them twice is the
+          // same page twice, and the subject knows it.
+          const fresh = !cs.docs[pid];
+          cs.docs[pid] = true;
+          if (fresh) cs.hits++;
           this._brokeClaim = true;
-          const needHits = this.concedeThreshold();
+          const needHits = this.concedeThreshold(c);
           this.adjust(6, "Break condition presented to " + npc.name.split(" ").slice(-1)[0]);
           this.noteProgress();
+          if (!fresh) notes.push("same document re-presented — it does not count twice");
           if (cs.hits < needHits) {
             segs = c.strain; tag = "HOLDING THE LINE";
-            notes.push("break condition " + cs.hits + " of " + needHits + " (rating tier " + this.tierLabel() + ") — subject strains");
+            notes.push("break condition " + cs.hits + " of " + needHits + " distinct (rating tier " + this.tierLabel() + ") — subject strains");
           } else {
             segs = c.concede; cs.conceded = true; tag = "CONCEDED";
             this.live.anx = 0.95;
-            notes.push("second break condition — concession, anxiety 0.95");
+            notes.push(cs.hits + " distinct break conditions — concession, anxiety 0.95");
             if (ck === "location_2140") { ns.broken = true; notes.push("subject broken — deflection ends"); }
             this.after(200, () => { this.syncObjectives(); this.up(); });
           }
@@ -1865,7 +2006,7 @@ class Component extends DCLogic {
     const intent = this._intent || "fact";
     const bnk = this.bank(npc.id);
     const ent = this.entityMatch(low);
-    const socialFirst = ["rapport", "empathy", "small", "personal", "meta", "opinion", "accuse", "bluff", "nonsense"].indexOf(intent) >= 0;
+    const socialFirst = ["rapport", "empathy", "small", "personal", "personal_intrusive", "meta", "opinion", "accuse", "bluff", "nonsense"].indexOf(intent) >= 0;
     const weakTopic = !m || m.refused || (m.score || 0) < 3;
     let composed = false;
 
@@ -1888,14 +2029,12 @@ class Component extends DCLogic {
         // count and the redirect hints behave identically with the network up or
         // down — only the words change.
         if (intent === "fact" || intent === "nonsense") {
-          const step = Math.min(2, ns.unmatched);
+          const step = Math.min(3, ns.unmatched);
           ns.unmatched++; ns.wasted++;
           this._deflected = true;
           cause = "a question the subject would rather answer sideways";
-          const un = (npc.topics || []).filter((t) => !ns.asked[t.id]);
-          if (step === 1 && un.length) segs.push([" Ask me about " + un[0].recap + " and I shall have something to say.", npc.baseline + 0.09]);
-          if (step === 2 && un.length) segs.push([" Are you going to ask me about " + un[0].recap + " or not?", npc.baseline + 0.14]);
-          if (ns.unmatched >= 3) { this.adjust(-4, "Three unmatched questions in a row"); ns.unmatched = 0; }
+          segs = segs.concat(this.redirectTail(npc, ns, step));
+          if (ns.unmatched >= 4) { this.adjust(-4, "Four unmatched questions in a row"); ns.unmatched = 0; }
         }
         // The one number the model is allowed to move, and it is capped server-side
         // at ±0.05. Trust changes what a witness volunteers. It never changes what
@@ -1963,19 +2102,17 @@ class Component extends DCLogic {
 
     // Deflection ladder. Every rung carries real content — nobody says "I don't know".
     if (!segs) {
-      const step = Math.min(2, ns.unmatched);
+      const step = Math.min(3, ns.unmatched);
       ns.unmatched++; ns.wasted++;
       this._deflected = true;
-      const un = (npc.topics || []).filter((t) => !ns.asked[t.id]);
-      const core = [[this.pick(bnk.deflect, step + 1) || npc.deflect[0][0][0], npc.baseline + 0.05]];
-      if (step === 1 && un.length) core.push([" Ask me about " + un[0].recap + " and I shall have something to say.", npc.baseline + 0.09]);
-      if (step === 2 && un.length) core.push([" Are you going to ask me about " + un[0].recap + " or not?", npc.baseline + 0.14]);
-      segs = this.compose(intent, core, { noTail: step === 2 });
+      const core = [[this.pick(bnk.deflect, step + 1) || npc.deflect[0][0][0], npc.baseline + 0.05]]
+        .concat(this.redirectTail(npc, ns, step));
+      segs = this.compose(intent, core, { noTail: step >= 2 });
       composed = true;
-      tag = ["DEFLECTED", "DEFLECTED · REDIRECT", "DEFLECTED · IMPATIENT"][step];
+      tag = this.REDIRECT_TAGS[step];
       cause = "a question the subject would rather answer sideways";
       notes.push("deflection ladder, rung " + (step + 1));
-      if (ns.unmatched >= 3) { this.adjust(-4, "Three unmatched questions in a row"); ns.unmatched = 0; }
+      if (ns.unmatched >= 4) { this.adjust(-4, "Four unmatched questions in a row"); ns.unmatched = 0; }
     }
 
     // trust movement — volunteering only, never the ledger
@@ -2031,8 +2168,7 @@ class Component extends DCLogic {
 
     if (sc.rel < 0.3) ns.lowRel++; else ns.lowRel = 0;
     if (ns.lowRel >= 2 && this.tierOf() < 2 && intent !== "meta" && !composed) {
-      const un = (npc.topics || []).filter((t) => !ns.asked[t.id]);
-      const leak = un.length ? un[0].recap : "the thing you have not asked";
+      const leak = this.unexplored(npc, ns) || "the thing you have not asked";
       segs = segs.concat([[" And Inspector — you are circling. If it were me I should be asking about " + leak + ".", npc.baseline + 0.14]]);
       notes.push("relevance<0.3 twice → impatient hint leaked: " + leak);
       ns.lowRel = 0;
@@ -2151,6 +2287,9 @@ class Component extends DCLogic {
       this.after(this.reduced ? 0 : 800, () => {
         p.meta.reveals.forEach((id) => this.spawn(id, p.meta.src));
         this.checkEpisode();
+        // A document reaching the board can complete somebody else's file, and
+        // it reaches it here rather than at the end of submit().
+        this.dossierTick();
         this.up();
       });
     } else this.checkEpisode();
@@ -2248,6 +2387,80 @@ class Component extends DCLogic {
   };
   clearPresent = () => { this.G.presenting = null; this.up(); };
   toggleBoard = () => { if (!this.uiFor().board) return; this.G.boardOpen = !this.G.boardOpen; this.up(); };
+
+  // ---------- character dossier ----------
+  /* Player-facing, curated, and built only from window.FP_DOSSIER — the
+     generated file that carries the `dossier` block of each bible and nothing
+     else. The bibles are never served. See scripts/build-dossier.mjs. */
+  dossierOf(id) { return (window.FP_DOSSIER || {})[id] || null; }
+
+  // Everyone with a file at all — the left-hand list, greyed until first contact.
+  allPeople() { return Object.keys(this.D.npcs).filter((id) => this.dossierOf(id)); }
+
+  // Everyone the detective has actually been in a room with, in the order met.
+  // A file does not start writing itself before you have met its subject.
+  metList() {
+    const G = this.G;
+    return this.allPeople().filter((id) => G.met[id]).sort((a, b) => G.met[a] - G.met[b]);
+  }
+
+  /* "topic:x" is that subject's own topic, asked at least once. "fact:y" is a
+     document on the board, wherever it came from — which is how a file can be
+     completed by somebody other than its subject. */
+  unlockMet(id, requires) {
+    const G = this.G;
+    const r = String(requires || "");
+    if (r.indexOf("fact:") === 0) return !!G.facts[r.slice(5)];
+    if (r.indexOf("topic:") === 0) { const ns = G.ns[id]; return !!(ns && ns.asked[r.slice(6)]); }
+    return false;
+  }
+
+  /* Runs after every answer, across everybody met — not only the person in the
+     room. Returns the display names of files that gained an entry. */
+  dossierScan() {
+    const G = this.G, D = this.D, gained = [];
+    this.metList().forEach((id) => {
+      const d = this.dossierOf(id);
+      const have = G.dos[id] = G.dos[id] || [];
+      let n = 0;
+      (d.unlocks || []).forEach((u) => {
+        if (have.indexOf(u.id) >= 0) return;
+        if (!this.unlockMet(id, u.requires)) return;
+        have.push(u.id);
+        n++;
+      });
+      if (n) gained.push(id);
+    });
+    return gained;
+  }
+
+  // A file gaining an entry mid-interrogation is worth a beat, and the toast is
+  // the way into the screen that shows it.
+  dossierTick() {
+    const G = this.G, D = this.D;
+    const gained = this.dossierScan();
+    if (!gained.length) return;
+    const id = gained[gained.length - 1];
+    const nm = D.npcs[id].name;
+    const initial = nm.split(" ");
+    this.toast("FILE UPDATED — " + (initial.length > 1
+      ? initial[initial.length - 2].charAt(0).toUpperCase() + ". " + initial[initial.length - 1].toUpperCase()
+      : nm.toUpperCase()), "OPEN THE DOSSIER", () => this.openDossier(id));
+  }
+
+  meet(id) { if (id && !this.G.met[id]) { this.G.met[id] = ++this.metSeq; this.dossierScan(); } }
+  metSeq = 0;
+
+  openDossier = (id) => {
+    const G = this.G;
+    G.dosOpen = true;
+    G.toast = null;
+    G.dosSel = id || G.dosSel || G.npcId || this.metList()[0] || null;
+    this.up();
+  };
+  closeDossier = () => { this.G.dosOpen = false; this.up(); };
+  toggleDossier = () => { const G = this.G; if (G.dosOpen) this.closeDossier(); else this.openDossier(null); };
+  selectDossier = (id) => { this.G.dosSel = id; this.up(); };
   dismissCoach = () => { this.G.coach = null; this.up(); };
   toggleHelp = () => { this.G.help = !this.G.help; this.up(); };
   dismissHint = () => { const G = this.G; G.hintSeen[G.ep] = true; G.hintFor = 0; this.up(); };
@@ -2415,6 +2628,7 @@ class Component extends DCLogic {
     const G = this.G;
     G.ep = n;
     G.npcId = this.D.eps[n - 1].npcs[0];
+    this.meet(G.npcId);
     this.ns();
     const npc = this.npc();
     this.resetTraces(npc.suspect && this.ns().calib < 2 ? 0.2 : npc.baseline);
@@ -2440,6 +2654,7 @@ class Component extends DCLogic {
     const G = this.G;
     if (G.typing) return;
     G.npcId = id;
+    this.meet(id);
     G.input = ""; G.presenting = null; G.spike = null;
     const ns = this.ns(id), npc = this.npc(id);
     this.resetTraces(npc.suspect && ns.calib < 2 ? 0.2 : npc.baseline);
@@ -2468,7 +2683,7 @@ class Component extends DCLogic {
     this.startEp(Math.min(3, this.G.ep + 1));
   };
 
-  toSelect = () => { this.G.boardOpen = false; this.G.help = false; this.go("select"); };
+  toSelect = () => { this.G.boardOpen = false; this.G.help = false; this.G.dosOpen = false; this.go("select"); };
 
   buildRecap(epN) {
     const G = this.G, D = this.D, e = D.eps[(epN || 1) - 1];
@@ -2672,7 +2887,7 @@ class Component extends DCLogic {
 
   revisitEp = (n) => {
     const G = this.G;
-    G.boardOpen = false; G.help = false; G.acc.sel = null; G.acc.msg = null;
+    G.boardOpen = false; G.help = false; G.dosOpen = false; G.acc.sel = null; G.acc.msg = null;
     this.enterEp(n);
   };
 
@@ -2712,33 +2927,24 @@ class Component extends DCLogic {
     this.up();
   };
 
-  // ---------- chips ----------
-  chipList() {
+  // ---------- the assist ----------
+  /* There is no suggested-question strip above the input. This is the single
+     concrete question the WHAT DO I DO NOW? panel offers when the player asks
+     for it — opt-in, one at a time, and never sitting in the corner of the eye
+     telling them which answers the case has. */
+  assistSuggestion() {
     const G = this.G, D = this.D, npc = this.npc(), ns = this.ns();
-    if (!npc) return [];
-    if (npc.suspect && ns.calib < 2) {
-      const a = D.calibChips[ns.calib], b = D.calibChips[1 - ns.calib];
-      return [a, b, D.spareChips[0]];
-    }
+    if (!npc) return "Ask them something. Anything you would ask a person.";
+    if (npc.suspect && ns.calib < 2) return D.calibSuggest[ns.calib];
     const objFacts = [];
     this.objList().forEach((o) => (o.facts || []).forEach((f) => { if (!G.facts[f]) objFacts.push(f); }));
-    const open = (npc.topics || []).filter((t) => t.chip && !ns.asked[t.id]);
+    const open = (npc.topics || []).filter((t) => t.suggest && !ns.asked[t.id]);
     const scored = open.map((t) => ({ t, pri: (t.rev || []).some((r) => objFacts.indexOf(r) >= 0) ? 0 : 1 }));
     scored.sort((a, b) => a.pri - b.pri);
-    let out = scored.slice(0, 3).map((s) => s.t.chip);
-    if (out.length < 3) {
-      const asked = (npc.topics || []).filter((t) => t.chip && ns.asked[t.id]).map((t) => t.chip);
-      out = out.concat(asked.slice(0, 3 - out.length));
-    }
-    if (out.length < 3) out = out.concat(D.spareChips.slice(0, 3 - out.length));
-    const rt = this.tierOf();
-    if (rt >= 3) return [];
-    if (rt === 2) {
-      const verbs = ["Press them on", "Go at", "Push on"];
-      const vague = scored.slice(0, 3).map((x, i) => verbs[i % 3] + " " + x.t.recap + ".");
-      return vague.length ? vague : ["Press them on what they have not offered."];
-    }
-    return out.slice(0, 3);
+    if (scored.length) return scored[0].t.suggest;
+    const asked = (npc.topics || []).filter((t) => t.suggest && ns.asked[t.id]);
+    if (asked.length) return asked[0].suggest;
+    return D.spareSuggest[0];
   }
 
   // ---------- render helpers ----------
@@ -2795,14 +3001,73 @@ class Component extends DCLogic {
       boardOpen: G.boardOpen, boardCount: G.board.length, boardMax: D ? Object.keys(D.ev).length : 0, contraCount: G.contras.length,
       boardEmpty: G.board.length === 0, thesis: D ? D.thesis : "", review: D ? D.review : "",
       caseNo: D ? D.caseMeta.no : "", force: D ? D.caseMeta.force : "", victim: D ? D.caseMeta.victim : "",
-      clockStr: this.clockStr(), toast: G.toast, counselCard: G.counselCard, objection: G.objection, spike: G.spike,
+      clockStr: this.clockStr(), toast: G.toast,
+      toastCss: "position:absolute;left:50%;bottom:38px;transform:translateX(-50%);z-index:70;background:#140a0c;border:1px solid #a4161a;padding:14px 22px;min-width:380px;animation:slam .12s linear"
+        + (G.toast && G.toast.click ? ";cursor:pointer;border-color:#d9a34b;box-shadow:0 0 0 3px rgba(217,163,75,.12)" : ""), counselCard: G.counselCard, objection: G.objection, spike: G.spike,
       strings: [], pins: [], inputVal: G.input, onInput: this.onInput, onKeyDown: this.onKeyDown, submit: this.submit,
       setBoard: this.ref("board"), setAccBoard: this.ref("accBoard"), setInput: this.ref("input"),
       setScroll: this.ref("scroll"), setPressure: this.ref("pressure"), setPressureNum: this.ref("pressureNum"), setState1: this.ref("polyState"),
       booting: G.booting, polyOn: !G.booting, help: null, hintStrip: null,
+      dosOpen: false, dosCount: 0, dos: { empty: true, people: [], sel: null },
+      openDossier: this.toggleDossier, closeDossier: this.closeDossier,
       demoMode: G.demo, thinking: null
     };
     if (!D) return V;
+
+    // ---------- character dossier ----------
+    // Everything below reads window.FP_DOSSIER and G.dos and nothing else. No
+    // bible field outside the `dossier` block exists on this side of the wire.
+    V.dosOpen = G.dosOpen;
+    V.openDossier = () => this.openDossier(null);
+    V.closeDossier = this.closeDossier;
+    V.dosCount = this.metList().reduce((a, id) => a + ((G.dos[id] || []).length), 0);
+    if (G.dosOpen) {
+      const met = this.metList();
+      const selId = (met.indexOf(G.dosSel) >= 0 ? G.dosSel : met[0]) || null;
+      V.dos = {
+        empty: !met.length,
+        people: this.allPeople().map((id) => {
+          const seen = !!G.met[id], on = id === selId, n = D.npcs[id];
+          const have = (G.dos[id] || []).length, total = (this.dossierOf(id).unlocks || []).length;
+          return {
+            id, name: seen ? n.name : "— NOT YET MET —",
+            tag: seen ? this.dossierOf(id).title : "NO CONTACT",
+            count: seen ? have + " / " + total : "",
+            pick: seen ? () => this.selectDossier(id) : () => {},
+            css: "display:flex;gap:11px;align-items:center;text-align:left;width:100%;padding:11px 12px;border:1px solid "
+              + (on ? n.hue : "#27272a") + ";background:" + (on ? "#17171c" : "#111114")
+              + (seen ? "" : ";opacity:.34;filter:grayscale(1)"),
+            bar: "width:2px;align-self:stretch;flex:none;background:" + (seen ? n.hue : "#3f3f46")
+          };
+        }),
+        sel: selId ? (() => {
+          const d = this.dossierOf(selId), n = D.npcs[selId];
+          const have = G.dos[selId] || [];
+          const all = d.unlocks || [];
+          const isMotive = (u) => /_motive$/.test(u.id);
+          const shown = have.map((uid) => all.find((u) => u.id === uid)).filter(Boolean);
+          const motive = shown.find(isMotive) || null;
+          const entries = shown.filter((u) => !isMotive(u));
+          const locked = all.length - shown.length;
+          return {
+            name: n.name,
+            initials: d.photo_initials,
+            title: d.title,
+            age: "AGE " + d.age,
+            known: d.known_from_start,
+            avatar: "width:70px;height:70px;flex:none;border:1px solid " + n.hue + ";background:linear-gradient(160deg,#22222a,#14141a);display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-size:22px;letter-spacing:.08em;color:" + n.hue,
+            entries: entries.map((u, i) => ({ text: u.text, num: String(i + 1).padStart(2, "0") })),
+            hasEntries: entries.length > 0,
+            noEntries: entries.length === 0,
+            locked: locked > 0,
+            lockedLine: "▬▬▬▬▬▬  " + locked + " further " + (locked === 1 ? "entry" : "entries") + " not yet established",
+            lockedBars: Array.from({ length: Math.min(locked, 6) }).map(() => ({})),
+            motive: motive ? { text: motive.text } : null,
+            progress: shown.length + " OF " + all.length + " ENTRIES ESTABLISHED"
+          };
+        })() : null
+      };
+    }
 
     const doneCount = [1, 2, 3].filter((n) => G.doneEps[n]).length;
     V.hoursLeft = 72 - 24 * doneCount;
@@ -2959,13 +3224,12 @@ class Component extends DCLogic {
         : null;
       V.placeholder = cal
         ? (ns.calib === 0 ? "CONTROL QUESTION 1 — ask the subject to state their name" : "CONTROL QUESTION 2 — ask whether today is Tuesday")
-        : (G.presenting ? "Put the question with the document in your hand…" : "Type your question, or tap one above.");
+        : (G.presenting ? "Put the question with the document in your hand…" : "Ask anything.");
       V.inputDisabled = G.typing || !!G.thinking || !!G.objection;
-      V.askCss = "background:" + (V.inputDisabled ? "#26262c" : "#a4161a") + ";border:none;padding:14px 20px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:" + (V.inputDisabled ? "#71717a" : "#f6f1e7") + ";text-transform:uppercase;flex:none";
+      V.askCss = "background:" + (V.inputDisabled ? "#26262c" : "#a4161a") + ";border:none;padding:14px 24px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:" + (V.inputDisabled ? "#71717a" : "#f6f1e7") + ";text-transform:uppercase;flex:none";
       V.calibBanner = cal ? "CALIBRATION PHASE " + (ns.calib + 1) + " OF 2 — the machine must learn this person's resting arousal before it can accuse them of anything" : null;
       V.presenting = G.presenting ? { label: D.ev[G.presenting].label } : null;
       V.clearPresent = this.clearPresent;
-      V.chips = this.chipList().map((t) => ({ text: t, pick: () => this.pickChip(t) }));
       V.hintStrip = (G.hintFor === G.ep && G.scr === "play") ? D.keysHint : null;
       const VO = this.V(), rt = this.tierOf(), rTier = VO.tiers[rt], rNum = Math.round(G.rating);
       const floored = G.turn - G.lastProgress >= 8 && this.rawTier() !== rt;
@@ -3040,12 +3304,12 @@ class Component extends DCLogic {
 
       if (G.help) {
         const open = this.objList().filter((o) => !this.objIsDone(o));
-        const chip = (this.chipList() || [])[0] || "Ask them where they were at twenty to ten.";
+        const sug = this.assistSuggestion() || "Ask them where they were at twenty to ten.";
         V.help = {
           objective: open.length ? open[0].label : "Everything this episode asked of you is done. Conclude the episode.",
           collected: G.board.length ? G.board.map((b) => b.label).join(" · ") : "Nothing yet.",
-          suggestion: chip,
-          use: () => this.pickChip(chip)
+          suggestion: sug,
+          use: () => this.useSuggestion(sug)
         };
       }
     }
