@@ -593,11 +593,14 @@ window.FP_VOICE = (function () {
     { id: 3, name: "DANGEROUS",  note: "They have stopped answering and started asking.", colour: "#c1121f" }
   ];
 
+  /* Tier effects. There is no suggested-question strip any more, so the help the
+     rating gives — or takes away — is entirely a matter of how long a silence a
+     subject will sit through before naming a topic themselves. */
   var tierEffects = [
-    ["Suggested questions are near-explicit", "Idle prompt at 15 seconds", "Counsel held at duty solicitor", "VERITAS spikes exaggerated", "Witnesses volunteer an extra line every third turn"],
-    ["Suggested questions are helpful", "Idle prompt at 25 seconds", "Counsel tier by formula", "VERITAS as calibrated"],
-    ["Suggested questions turn vague", "No idle prompt", "Counsel tier raised by one", "VERITAS gains 15% noise", "Claims need TWO documents before they crack", "No volunteering"],
-    ["Suggested questions withdrawn", "No idle prompt", "Counsel forced to King's Counsel", "VERITAS suppression doubled", "Claims need THREE documents before they crack", "Suspects counter-interrogate", "Score multiplier ×1.5"]
+    ["Idle prompt at 15 seconds", "They name an unasked topic every third turn", "Counsel held at duty solicitor", "VERITAS spikes exaggerated", "Witnesses volunteer an extra line"],
+    ["Idle prompt at 25 seconds", "Counsel tier by formula", "VERITAS as calibrated"],
+    ["Idle prompt at 40 seconds", "Counsel tier raised by one", "VERITAS gains 15% noise", "Claims need TWO documents before they crack", "No volunteering"],
+    ["No idle prompt at all", "Counsel forced to King's Counsel", "VERITAS suppression doubled", "Claims need THREE documents before they crack", "Suspects counter-interrogate", "Score multiplier ×1.5"]
   ];
 
   /* Intent classification patterns. Order matters — first match wins. */
@@ -610,6 +613,32 @@ window.FP_VOICE = (function () {
     ["meta",     [/\bwhat should i ask\b/, /\bwhat do i (ask|do)\b/, /\bwhere (should|do) i (start|begin)\b/, /\bwho else should i\b/, /\bany advice\b/, /\bhelp me\b/, /\bwhat now\b/, /\bwhat next\b/, /\bam i missing\b/, /\bwhat have i not asked\b/]],
     ["opinion",  [/\bwhat do you (think|make) of\b/, /\bdid you like\b/, /\bwhat was .* like\b/, /\bhow do you feel about\b/, /\byour opinion\b/, /\bdo you trust\b/, /\bwhat is your view\b/, /\bdo you believe\b/]],
     ["small",    [/^\s*(hello|hi|hey|good (evening|morning|afternoon)|evening|morning)\b/, /\bhow are you\b/, /\bhow is your (day|night|evening|morning)\b/, /\bhow'?s your (day|night|evening|morning|shift|week)\b/, /\bhow'?s (it going|things|tricks)\b/, /\bnice (weather|day)\b/, /\bcold out\b/, /\bterrible weather\b/, /\bhow was your (day|morning|night|evening|journey|commute)\b/, /\bhave you eaten\b/, /\bcup of tea\b/]],
+    /* Intrusive personal: the questions a stranger has no business asking, which
+       is exactly why they are worth asking. Distinct from PERSONAL, which is a
+       subject's life in general — where they grew up, how long they have done
+       the job. This one is relationships, family, weekends, hobbies, looks, age,
+       their own money, religion and politics, and it is the one the character's
+       personal_boundaries block exists to answer. Sits above PERSONAL because
+       first match wins. Routed to the model like every other tone-only intent. */
+    ["personal_intrusive", [
+      /\bare you (single|married|seeing anyone|seeing anybody|attached|divorced|widowed|spoken for)\b/,
+      /\bare you (seeing|with) (anyone|anybody|someone|somebody)\b/,
+      /\b(have|do) you (got|have) a (boyfriend|girlfriend|partner|husband|wife|fella|bloke)\b/,
+      /\byour (boyfriend|girlfriend|partner|wife|husband|marriage|divorce|love life|sex life)\b/,
+      /\bany (kids|children)\b/, /\byou (got|have|have got) (any )?(kids|children)\b/,
+      /\bhow old are you\b/, /\bwhat age are you\b/, /\byour age\b/,
+      /\bwhat do you do (at|on|of) (a |the )?weekends?\b/, /\bat the weekends?\b/, /\byour weekends?\b/,
+      /\bany plans (for|this) (the )?(weekend|evening|tonight)\b/,
+      /\b(hobbies|hobby)\b/, /\bwhat do you do for fun\b/, /\bin your (spare|free) time\b/,
+      /\bdo you (follow|watch|play|support) (the )?(football|footie|cricket|rugby|tennis|sport|sports|telly|television)\b/,
+      /\bdo you like (the )?(football|footie|cricket|rugby|sport|sports)\b/,
+      /\bwho do you support\b/, /\bwhat team\b/,
+      /\bhow much do you (earn|make|get paid)\b/, /\bwhat do they pay you\b/,
+      /\byour (salary|wages|mortgage|rent|savings|overdraft)\b/,
+      /\bdo you (believe in god|go to church|pray|vote)\b/, /\byour (religion|faith|politics)\b/,
+      /\bwho do you vote for\b/, /\bhow do you vote\b/,
+      /\byou look (well|nice|good|smart|knackered)\b/, /\bnice (suit|coat|shoes|jacket|watch|shirt|tie)\b/
+    ]],
     ["personal", [/\byour (family|wife|husband|kids|children|mother|father|mum|dad|home|flat|house|life|job|career|shift|commute|weekend|hobby|hobbies)\b/, /\bhow long have you (worked|been)\b/, /\btell me about yourself\b/, /\bwhat do you do\b/, /\bdo you (have|like|enjoy|drink|smoke)\b/, /\bwhere do you live\b/, /\bhow old are you\b/, /\bare you married\b/, /\bwhat are you (afraid|frightened) of\b/, /\bhow did you sleep\b/]]
   ];
 

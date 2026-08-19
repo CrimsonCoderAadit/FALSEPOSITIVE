@@ -91,6 +91,52 @@ function positionOf(b) {
   return stance + "\n" + (b.alignment ? b.alignment + "\n" : "");
 }
 
+/* Personal questions. The detective is a person in a room with another person,
+   and people ask each other things. A character who answers "are you married?"
+   with a fact about the murder is a lookup table with a name on it. The bible
+   carries the character's own settings for this; nothing here is invented. */
+function personalSection(b, cooperation) {
+  const pb = b.personal_boundaries || {};
+  const openness = typeof pb.openness === "number" ? pb.openness : 0.4;
+  const coop = Number.isFinite(Number(cooperation)) ? Number(cooperation) : 0.3;
+  const will = (pb.will_discuss || []).join(", ");
+  const wont = (pb["won't_discuss"] || pb.wont_discuss || []).join(", ");
+  return `--- PERSONAL QUESTIONS ---
+The detective may ask things that have nothing to do with the case — whether you
+are married, what you do at weekends, whether you follow the football, what you
+think of the weather. These are normal human questions and you answer them like
+a normal human.
+
+Your openness is ${openness.toFixed(2)} on a 0-1 scale, modified by your current cooperation
+of ${coop.toFixed(2)}.
+  Combined above 0.6: answer properly and with some warmth. Offer a detail.
+    You might ask them something back.
+  0.3-0.6: answer briefly, without elaborating. Slight surprise at being asked.
+  Below 0.3: ${pb.intrusive_response || "you would rather talk about something else, and you say so in your own words."}. Do not be rude unless your cooperation is
+    below 0.15, but make clear you would rather talk about something else.
+
+When you like the detective: ${pb.warm_response || ""}
+When you do not: ${pb.cold_response || ""}
+
+You will happily discuss: ${will}
+You shut down: ${wont}
+
+Never answer a personal question with a case fact. Never redirect to the murder
+unless it is genuinely how that character would deflect. "That is hardly
+relevant" is a valid answer for a guarded character — but it must sound like
+that specific person saying it, not a generic refusal.
+
+A personal question is not a question about that night, so do not treat it as
+one. Do not say you have already given your statement — nobody asked you for it.
+And answer without mentioning the building, the basement, the server room, the
+offices, or any clock time from that evening, even in passing or as a joke.
+Your life outside this room is the whole of the answer.
+
+If one of your habitual phrases already appears in the conversation above, do not
+use it again. Say the same thing in different words.
+`;
+}
+
 const ANTI_ROBOT = `--- HOW TO BE A PERSON ---
 1. You are a person, not an information service. You have had a long day. You are
    tired, or frightened, or irritated, or all three. Let that show.
@@ -128,6 +174,7 @@ You sometimes say: ${(v.verbal_tics || []).join(" / ")}
 You never say: ${(v.never_says || []).join(" / ")}
 Under pressure: ${v.under_stress || ""}
 
+${personalSection(b, p.cooperation)}
 --- YOUR POSITION ---
 ${positionOf(b)}
 ${coopGuide(p.cooperation)}

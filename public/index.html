@@ -1193,7 +1193,8 @@ class Component extends DCLogic {
     if (!G.ns[k]) {
       const n = this.npc(k);
       G.ns[k] = { q: 0, asked: {}, qtexts: [], unmatched: 0, lowRel: 0, calib: (n && n.suspect) ? 0 : 2, claims: {}, broken: false, counsel: null, overrules: 2, ev: 0, wasted: 0, relSum: 0, relN: 0, aggSum: 0, twice: {},
-        trust: 0.3, latticeSaid: {}, volunteered: false, lastTopic: null, leakTurn: -9, lastObjectionTurn: null, topicHits: 0,
+        trust: this.behaviour(k).trust_start, latticeSaid: {}, volunteered: false, lastTopic: null, leakTurn: -9, lastObjectionTurn: null, topicHits: 0,
+        personalGiven: 0,
         // Counsel arrival is a pressure score, not a headcount. See pressureTick().
         // contraSeen starts at whatever the board already holds: contradictions
         // caught against one suspect must not summon another suspect's solicitor.
@@ -1410,9 +1411,32 @@ class Component extends DCLogic {
      His ledger — the Copper Room, the 21:38 swipe, the four-minute call, the
      concession script — is byte-for-byte identical at trust 1.0 and trust 0.0.
      Never wire trust into claims, concessions, breaks, or the truth table. */
+  /* Per-character behaviour, extracted from the bibles into FP_BEHAVIOUR by
+     scripts/build-dossier.mjs. The defaults are the old flat numbers, so a
+     missing entry degrades to the behaviour this file had before. */
+  BEHAVIOUR_DEFAULT = { trust_start: 0.3, trust_sensitivity: 1, openness: 0.4,
+                        institutional_triggers: null, institutional_deflect: null };
+  behaviour(id) {
+    const b = (window.FP_BEHAVIOUR || {})[id || this.G.npcId];
+    return b ? Object.assign({}, this.BEHAVIOUR_DEFAULT, b) : this.BEHAVIOUR_DEFAULT;
+  }
+
+  /* Trust moves at the subject's own rate. Nadia swings; Cole is nearly a
+     constant. The direction and the reasons are the same for everybody — only
+     the size of the step differs, so nothing here can change what is true. */
   trustBump(id, d) {
     const ns = this.ns(id);
-    ns.trust = Math.max(0, Math.min(1, ns.trust + d));
+    const k = this.behaviour(id).trust_sensitivity;
+    ns.trust = Math.max(0, Math.min(1, ns.trust + d * k));
+  }
+
+  /* Lin closes ranks when the building itself is criticised. It costs trust
+     whatever else the question did, and it is the one thing that will make him
+     stop being funny. */
+  institutionalHit(id, low) {
+    const t = this.behaviour(id).institutional_triggers;
+    if (!t || !t.length) return null;
+    return t.find((w) => low.indexOf(" " + w + " ") >= 0) || null;   // clean() pads both ends
   }
   moodOf(t) { return t < 0.2 ? "hostile" : t < 0.45 ? "guarded" : t < 0.75 ? "coop" : "open"; }
 
@@ -1498,9 +1522,22 @@ class Component extends DCLogic {
     // personal_intrusive falls back to the same authored bank as personal. The
     // scripted lines are a subject talking about themselves, which is the right
     // shape of answer even when the model is not there to tailor it.
-    if (intent === "empathy" || intent === "rapport" || intent === "small" || intent === "personal" || intent === "personal_intrusive") {
+    if (intent === "personal" || intent === "personal_intrusive") {
+      /* Openness is a budget, not a switch. Nadia will hand over seven pieces of
+         herself before she runs dry; Danny gives two and then would rather talk
+         about the door. Warmth extends it — a subject who likes the detective
+         keeps going a little past their own limit. */
+      const allow = Math.max(1, Math.round(this.behaviour(npc.id).openness * 8) + (ns.trust > 0.7 ? 2 : 0));
+      if (ns.personalGiven >= allow) {
+        return { core: [[this.pick(b.deflect, 9), base + 0.06]], tag: "PERSONAL · CLOSED",
+          cause: "a subject who has said as much about themselves as they intend to", noTail: true };
+      }
+      ns.personalGiven++;
       return { core: [[this.pick(b.personal, 7), Math.max(0.04, base - 0.03)]],
-        tag: intent === "personal" ? "PERSONAL" : intent === "personal_intrusive" ? "PERSONAL · OFF THE RECORD" : "OFF THE RECORD", cause: null };
+        tag: intent === "personal" ? "PERSONAL" : "PERSONAL · OFF THE RECORD", cause: null };
+    }
+    if (intent === "empathy" || intent === "rapport" || intent === "small") {
+      return { core: [[this.pick(b.personal, 7), Math.max(0.04, base - 0.03)]], tag: "OFF THE RECORD", cause: null };
     }
     return { core: [[this.pick(b.deflect, 8), base + 0.05]], tag: "DEFLECTED", cause: "a question the subject would rather answer sideways" };
   }
@@ -2006,6 +2043,7 @@ class Component extends DCLogic {
     const intent = this._intent || "fact";
     const bnk = this.bank(npc.id);
     const ent = this.entityMatch(low);
+    this._instHit = this.institutionalHit(npc.id, low);
     const socialFirst = ["rapport", "empathy", "small", "personal", "personal_intrusive", "meta", "opinion", "accuse", "bluff", "nonsense"].indexOf(intent) >= 0;
     const weakTopic = !m || m.refused || (m.score || 0) < 3;
     let composed = false;
@@ -2105,7 +2143,14 @@ class Component extends DCLogic {
       const step = Math.min(3, ns.unmatched);
       ns.unmatched++; ns.wasted++;
       this._deflected = true;
-      const core = [[this.pick(bnk.deflect, step + 1) || npc.deflect[0][0][0], npc.baseline + 0.05]]
+      // A question that has just criticised the building gets answered by the
+      // man defending it, not by the general-purpose brush-off.
+      const instBank = this._instHit ? this.behaviour(npc.id).institutional_deflect : null;
+      const opener = instBank && instBank.length
+        ? this.pick(instBank, step + 1)
+        : (this.pick(bnk.deflect, step + 1) || npc.deflect[0][0][0]);
+      if (instBank && instBank.length) notes.push("institutional deflect bank served");
+      const core = [[opener, npc.baseline + 0.05]]
         .concat(this.redirectTail(npc, ns, step));
       segs = this.compose(intent, core, { noTail: step >= 2 });
       composed = true;
@@ -2120,6 +2165,12 @@ class Component extends DCLogic {
     else if (intent === "pressure" && !sc.evb) this.trustBump(npc.id, -0.12);
     if (G.presenting) this.trustBump(npc.id, -0.05);
     if (!sc.rep && m && !m.refused) this.trustBump(npc.id, 0.03);
+    // Criticise the building in front of the man who maintains it and he stops
+    // being funny. This is on top of whatever the question did on its own.
+    if (this._instHit) {
+      this.trustBump(npc.id, -0.08);
+      notes.push("institutional trigger [" + this._instHit + "] → trust -0.08 before sensitivity");
+    }
 
     const rt = this.tierOf();
     if (ns.trust > 0.7 && !ns.volunteered && rt < 2) {

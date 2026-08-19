@@ -392,7 +392,7 @@ window.FP_DATA = {
 
   thesis: "A polygraph measures arousal, not deception. It cannot distinguish guilt from shame, fear, or anger. This is why polygraph evidence is inadmissible in most courts. You watched a confident machine. It was never measuring what you thought it was."
 };
-/* ---- Added layer: opening act, briefings, objectives, chips, nudges, hues ---- */
+/* ---- Added layer: opening act, briefings, objectives, assists, nudges, hues ---- */
 (function (D) {
   D.review = "VERITAS PILOT PROGRAM — CASE REVIEW 0447";
 
@@ -470,7 +470,10 @@ window.FP_DATA = {
     priya: ["Is the silence the technique? Ask me about {t} and I will answer it."],
     danny: ["...You have not asked about {t}. I am not going to volunteer it."]
   };
-  var chips = {
+  /* Authored question text. Used ONLY by the WHAT DO I DO NOW? assist panel —
+     there is no suggested-question strip above the input any more, because a row
+     of ready-made questions told the player which answers existed. */
+  var suggests = {
     reyes: { tod: "What time did he die?", cod: "What killed him?", scene: "What state was the room in?", who: "Who was in the building after nine?", victim: "Who was Elias Varga?", forensics: "Who has the forensics?", next: "Where should I start?" },
     nadia: { names: "Who did you recognise that night?", saw: "What did you see at the front doors?", timing: "How sure are you about the time?", basement: "Did anyone go down to the basement?", herself: "Where were you working?", victim: "What was Mr Varga like?" },
     lin: { garage: "Show me the garage camera.", plate: "Do you have a number plate?", front: "Did the front doors open at 21:30?", lift: "Who walked to the lift?", security: "What about the security desk?", blind: "Where are your blind spots?" },
@@ -482,12 +485,12 @@ window.FP_DATA = {
   Object.keys(D.npcs).forEach(function (k) {
     D.npcs[k].hue = hue[k];
     D.npcs[k].idle = idle[k];
-    (D.npcs[k].topics || []).forEach(function (t) { t.chip = (chips[k] || {})[t.id] || null; });
+    (D.npcs[k].topics || []).forEach(function (t) { t.suggest = (suggests[k] || {})[t.id] || null; });
   });
 
-  D.calibChips = ["State your name for the record.", "Is today Tuesday?"];
-  D.spareChips = ["Is there anything I have not asked you?", "Take me through it once more, from nine o'clock.", "Who else should I be talking to?"];
-  D.keysHint = "ENTER SEND · B BOARD · ESC CLOSE · SPACE ADVANCE";
+  D.calibSuggest = ["State your name for the record.", "Is today Tuesday?"];
+  D.spareSuggest = ["Is there anything I have not asked you?", "Take me through it once more, from nine o'clock.", "Who else should I be talking to?"];
+  D.keysHint = "ENTER SEND · B BOARD · D DOSSIER · ESC CLOSE · SPACE ADVANCE";
 })(window.FP_DATA);
 
 window.dispatchEvent(new Event("fp-data-ready"));
