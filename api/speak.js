@@ -42,48 +42,87 @@ import reyes from "../characters/reyes.json" with { type: "json" };
 import fs from "fs";
 import path from "path";
 import vm from "vm";
+import { fileURLToPath } from "url";
+
+/* The set of question terms that must never reach the model, because a question
+   containing one of them is a question whose answer is authored and load-bearing.
+
+   Two things were wrong with this. It never ran: alibi-data.js ends with
+   `window.dispatchEvent(new Event(...))`, and `Event` does not exist in a bare vm
+   context, so the whole try block threw on the last line, the catch swallowed it,
+   and protectedWords stayed empty in production for every request ever served.
+   The browser globals the file touches are stubbed below.
+
+   And it was indiscriminate. Harvesting every word longer than four characters
+   out of every evidence label put "night" in the set because Danny Okonkwo is
+   night security, "junior" and "partner" because Marcus Hale is a junior partner,
+   "still" because the CCTV still is a still, and the token "20452300" because a
+   time range lost its punctuation. 233 entries, of which the great majority were
+   ordinary English. A guard that fires on "how is your evening going" is not
+   protecting anything.
+
+   What belongs here is what only ever appears when the player is asking about a
+   load-bearing fact: the fact ids themselves, the proper nouns, the registration,
+   the specific clock times, and the multi-word phrasings of claim-carrying and
+   reveal-carrying topics. Single generic words are excluded by construction. */
 
 const protectedWords = new Set();
+
+/* Four sources, and nothing else:
+     1. the fact ids themselves
+     2. the specific clock times and the registration
+     3. the proper nouns
+     4. the keywords of the three claim-carrying topics — the alibi questions
+   Single words have to be a proper noun, carry a digit, or be a term of art in
+   this case. Everything else is ordinary English and does not belong in a guard.
+   Evidence LABELS are never harvested: that is where "night", "junior",
+   "partner", "still", "usable", "flags" and the token "20452300" came from. */
+const NAMES = ["varga", "elias", "hale", "marcus", "priya", "raman", "danny", "okonkwo",
+  "nadia", "osei", "meridian", "farringdon"];
+const SPECIFIC = ["kx19", "kx19 trb", "21 40", "2140", "twenty one forty", "twenty to ten",
+  "nine forty", "half nine", "21 38", "twenty one thirty eight", "21 41", "twenty one forty one",
+  "21 30", "twenty one thirty", "20 52", "twenty fifty two", "copper room"];
+const TERMS = ["ligature", "strangulation", "strangled", "thermostat", "pathologist", "pathology",
+  "credentials", "whereabouts", "fingerprints"];
+const okSingle = new Set([].concat(NAMES, TERMS, SPECIFIC.filter((w) => w.indexOf(" ") < 0)));
+
 try {
-  const alibiDataPath = path.resolve(process.cwd(), "public/alibi-data.js");
-  const dataContent = fs.readFileSync(alibiDataPath, 'utf8');
-  const context = { window: {} };
+  /* Resolved from this module's own location, not from process.cwd(). cwd is
+     whatever the runtime happens to set, and when it is not the repo root the
+     read throws, the catch swallows it and the guard is silently empty again —
+     which is the failure this whole block exists to stop repeating. */
+  const alibiDataPath = fileURLToPath(new URL("../public/alibi-data.js", import.meta.url));
+  const dataContent = fs.readFileSync(alibiDataPath, "utf8");
+  // Browser globals the data file touches on its way out. Without these it throws
+  // on its final line and every line below here is silently skipped.
+  const context = { window: {}, Event: function (t) { this.type = t; }, console };
   vm.createContext(context);
   vm.runInContext("window.dispatchEvent = function(){};\n" + dataContent, context);
   const D = context.window.FP_DATA;
+  if (!D) throw new Error("FP_DATA did not load");
 
-  const addKeyword = (text) => {
-    if (!text) return;
-    protectedWords.add(String(text).toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim());
-  };
-  const addWordsOver4 = (text) => {
-    if (!text) return;
-    const words = String(text).toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(w => w.length > 4);
-    words.forEach(w => protectedWords.add(w));
+  const clean = (t) => String(t).toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+  const add = (text) => {
+    const k = clean(text);
+    if (!k) return;
+    if (k.indexOf(" ") < 0 && !okSingle.has(k) && !/\d/.test(k)) return;
+    protectedWords.add(k);
   };
 
-  if (D) {
-    Object.keys(D.npcs || {}).forEach(k => {
-      const npc = D.npcs[k];
-      (npc.topics || []).forEach(t => {
-        if ((t.rev && t.rev.length) || t.claim) {
-          (t.k || []).forEach(kw => addKeyword(kw));
-        }
-      });
-    });
-    Object.keys(D.ev || {}).forEach(id => {
-      addKeyword(id.replace(/_/g, " "));
-      addWordsOver4(D.ev[id].label);
-    });
-    Object.values(D.truth || {}).forEach(val => {
-      if (Array.isArray(val)) val.forEach(v => addKeyword(v.replace(/_/g, " ")));
-      else addKeyword(String(val).replace(/_/g, " "));
-    });
-  }
-} catch(e) {
-  console.error("Failed to parse alibi-data.js for protected keywords", e);
+  Object.keys(D.ev || {}).forEach((id) => add(id.replace(/_/g, " ")));      // 1
+  Object.values(D.truth || {}).forEach((v) => {
+    if (Array.isArray(v)) v.forEach((x) => add(String(x).replace(/_/g, " ")));
+    else add(String(v).replace(/_/g, " "));
+  });
+  SPECIFIC.forEach(add);                                                    // 2
+  NAMES.concat(TERMS).forEach(add);                                         // 3
+  Object.keys(D.npcs || {}).forEach((k) => (D.npcs[k].topics || []).forEach((t) => {
+    if (t.claim) (t.k || []).forEach(add);                                  // 4
+  }));
+} catch (e) {
+  console.error("protectedWords: failed to build from alibi-data.js —", e && e.message);
 }
-
+console.log("[speak] protectedWords ready: " + protectedWords.size + " terms");
 
 const BIBLES = { cole, counsel, danny, hale, lin, nadia, priya, reyes };
 

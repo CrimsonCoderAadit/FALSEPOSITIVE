@@ -1019,34 +1019,6 @@ class Component extends DCLogic {
       this.VO = window.FP_VOICE;
       this.resetTraces(0.2);
 
-      this.G.protectedWords = new Set();
-      const addKeyword = (text) => {
-        if (!text) return;
-        this.G.protectedWords.add(String(text).toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim());
-      };
-      const addWordsOver4 = (text) => {
-        if (!text) return;
-        const words = String(text).toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(w => w.length > 4);
-        words.forEach(w => this.G.protectedWords.add(w));
-      };
-
-      Object.keys(this.D.npcs || {}).forEach(k => {
-        const npc = this.D.npcs[k];
-        (npc.topics || []).forEach(t => {
-          if ((t.rev && t.rev.length) || t.claim) {
-            (t.k || []).forEach(kw => addKeyword(kw));
-          }
-        });
-      });
-      Object.keys(this.D.ev || {}).forEach(id => {
-        addKeyword(id.replace(/_/g, " "));
-        addWordsOver4(this.D.ev[id].label);
-      });
-      Object.values(this.D.truth || {}).forEach(val => {
-        if (Array.isArray(val)) val.forEach(v => addKeyword(v.replace(/_/g, " ")));
-        else addKeyword(String(val).replace(/_/g, " "));
-      });
-
       this.up();
       return true;
     };
@@ -1851,15 +1823,6 @@ class Component extends DCLogic {
     return { rel, nov, agg, evb, rep };
   }
 
-  hasProtectedWords(low) {
-    if (!this.G.protectedWords) return false;
-    const cleanLow = " " + String(low).toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim() + " ";
-    for (let kw of this.G.protectedWords) {
-      if (cleanLow.indexOf(" " + kw + " ") >= 0) return true;
-    }
-    return false;
-  }
-
   /* Function words the fuzzy scorer must not count. A multi-word keyword used to
      score a full point for a single overlapping token, so "where were you"
      matched on "you" and "what killed him" on "what" — which is how a question
@@ -1877,7 +1840,6 @@ class Component extends DCLogic {
      + "did does done").split(" ").forEach((w) => { o[w] = 1; });
     return o;
   })();
-  FUZZY_STOP = null;   // superseded by STOPWORDS; kept so nothing reads a stale name
 
   fuzzyMatch(low, requiredScore) {
     const lev = (a, b) => {
