@@ -1722,8 +1722,10 @@ class Component extends DCLogic {
     // Once a subject has broken, the authored post-concession voice takes over.
     if (ns.broken && this.LLM_INTENTS.indexOf(intent) < 0) return false;
     if (this.LLM_INTENTS.indexOf(intent) >= 0) return true;
-    // A fact-intent question that matched no topic and no lattice entry.
-    if (intent === "fact") return !m && !(ent && this.latticeLine(ent));
+    /* A fact-intent question that matched no topic and no lattice entry — and the
+       same rule for reasoning about the case as a whole, so an authored answer
+       always wins and only the genuinely unanswerable ones go to the model. */
+    if (intent === "fact" || intent === "case") return !m && !(ent && this.latticeLine(ent));
     return false;                                // bluff, accuse, pressure
   }
 
@@ -1771,6 +1773,7 @@ class Component extends DCLogic {
   // not be able to tell which side of the line an answer came from.
   llmTag(intent) {
     return { meta: "IN CHARACTER · GUIDANCE", opinion: "OPINION", personal: "PERSONAL", follow: "GOING ON",
+      case: "ON THE CASE",
       personal_intrusive: "PERSONAL · OFF THE RECORD",
       empathy: "OFF THE RECORD", rapport: "OFF THE RECORD", small: "OFF THE RECORD" }[intent] || "DEFLECTED";
   }
@@ -2326,6 +2329,8 @@ class Component extends DCLogic {
         // carries the ladder's bookkeeping so counsel pressure, the wasted-turn
         // count and the redirect hints behave identically with the network up or
         // down — only the words change.
+        // `case` is deliberately absent: reasoning about the evidence is an answer,
+        // not a miss, so it does not carry the ladder's wasted-turn bookkeeping.
         if (intent === "fact" || intent === "nonsense") {
           const step = Math.min(3, ns.unmatched);
           ns.unmatched++; ns.wasted++;
@@ -2394,7 +2399,7 @@ class Component extends DCLogic {
       }
     }
 
-    if (!segs && intent !== "fact") {
+    if (!segs && intent !== "fact" && intent !== "case") {
       const r = this.intentCore(intent, ent, npc, ns, bnk, low);
       segs = this.compose(intent, r.core, { noTail: r.noTail });
       tag = r.tag; cause = r.cause; composed = true;

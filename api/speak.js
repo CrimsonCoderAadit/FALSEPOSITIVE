@@ -221,6 +221,31 @@ use it again. Say the same thing in different words.
 `;
 }
 
+/* Reasoning about the case as a whole. Nobody has an authored topic for "could
+   this have been an accident" or "what is the strongest thing I have", so these
+   used to ladder. The character reasons from what THEY know and from what is
+   already on the detective's board, and stops there. */
+function caseSection(p) {
+  if (p.intent !== "case") return "";
+  const board = (p.boardEvidence || []).length
+    ? (p.boardEvidence || []).map((x) => "  · " + x).join("\n")
+    : "  (nothing on the board yet)";
+  return `--- THEY ARE ASKING YOU TO REASON ---
+The detective is not asking what you did. They are asking you to think about the
+case with them.
+
+What is already on their board:
+${board}
+
+Answer from what YOU actually know and from what is on that board, and stop at
+the edge of it. If the honest answer is that the thing they are asking about is
+outside what you can speak to, say which part you CAN speak to and give them
+that much. Do not invent a fact, do not name a killer, and do not speculate past
+your own knowledge — but do not simply refuse either. A flat "that is not for me
+to say" with nothing attached is the worst answer available to you here.
+`;
+}
+
 /* A follow-up is a question about the answer just given. Without the exchange in
    front of it the model answers as though the detective had walked in and said
    "and after that?" cold, which is how that category sat at 17% relevant. */
@@ -282,6 +307,7 @@ Under pressure: ${v.under_stress || ""}
 
 ${personalSection(b, p.cooperation)}
 ${followSection(p)}
+${caseSection(p)}
 --- YOUR POSITION ---
 ${positionOf(b)}
 ${coopGuide(p.cooperation)}

@@ -649,6 +649,29 @@ window.FP_VOICE = (function () {
        garage camera show" and "what do the access logs show" — plain questions
        about what a record contains, answered by Cole refusing to be tricked and
        then telling the detective to ask the exact question they had just asked. */
+    /* Reasoning about the case as a whole — "how many suspects", "could this have
+       been an accident", "what is the strongest thing I have". Nobody owns a topic
+       for these, so they fell to `fact`, matched nothing and laddered. They only
+       reach the model when no authored topic matched; see llmEligible(). */
+    ["case", [
+      /\bhow many (suspects|people are you looking|of them)\b/,
+      /\b(strongest|weakest|best|worst) (thing|part|bit|evidence|case)\b/,
+      /\bcould (this|it) (have been|be) (an accident|accidental|a burglary|a robbery)\b/,
+      /\bdoes (this|it) look like\b/,
+      /\b(was|is) (this|it) (planned|premeditated|deliberate|a moment)\b/,
+      /\bwhat does the (physical )?(evidence|forensics?) (\w+ )?(prove|say|tell|show)\b/,
+      /\bwho do you (think|reckon) (did|killed)\b/,
+      /\bwhat do you think happened\b/,
+      /\bwhat (is|are) (your|the) (read|theory|view of the case)\b/,
+      /\bif you were me\b/,
+      /\bwho (had|has) (a|any) reason\b/,
+      /\bwho (benefits|gains|profits)\b/,
+      /\bwhy would anyone\b/,
+      /\bwhere (should|would) i look\b/,
+      /\bhow strong is\b/,
+      /\bcan (this|it) be proved\b/,
+      /\bdoes (the|any) (footage|evidence|record) rule (anyone|anybody|him|her) out\b/
+    ]],
     ["bluff",    [/\b(we|i)('ve)? ?(have|have got|ve got|hold|already have|got)\b[^?]*\b(footage|film|video|tape|proof|evidence|witness|statement|prints?|dna|logs?|records?)\b/,
                   /\b(we|i)('ve)? ?(got|have) (you|him|her|it) on (camera|film|tape|cctv)\b/,
                   /\b(our|the|this) (footage|film|cctv|camera|logs?|records?|evidence) (shows?|proves?|has|caught) (that )?(you|him|her)\b/,
