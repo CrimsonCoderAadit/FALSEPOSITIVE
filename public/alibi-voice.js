@@ -664,8 +664,248 @@ window.FP_VOICE = (function () {
     ["personal", [/\byour (family|wife|husband|kids|children|mother|father|mum|dad|home|flat|house|life|job|career|shift|commute|weekend|hobby|hobbies)\b/, /\bhow long have you (worked|been)\b/, /\btell me about yourself\b/, /\bwhat do you do\b/, /\bdo you (have|like|enjoy|drink|smoke)\b/, /\bwhere do you live\b/, /\bhow old are you\b/, /\bare you married\b/, /\bwhat are you (afraid|frightened) of\b/, /\bhow did you sleep\b/]]
   ];
 
+  /* ---- Nudge banks ----------------------------------------------------------
+     One line, in the subject's own voice, pointing at something they have not
+     been asked about. {t} is the topic name.
+
+     Three registers, escalating:
+       redirect  — the first prod, offered almost as a courtesy
+       hint      — the struggling player's leg-up, warmer and more explicit
+       impatient — they have watched the detective miss twice and have had enough
+
+     Eight of each per character, cycled without repetition until the pool is
+     spent. The old code had ONE line per register shared by everybody, so "I
+     shall make it easy for you" was said forty-two times in two hundred and
+     eighty answers. */
+  var nudges = {
+    reyes: {
+      redirect: [
+        "Ask me about {t} and I shall have something to say.",
+        "You have not asked about {t}, and it is in the notebook.",
+        "{t}. That is in my notes, if you want it.",
+        "There is {t}, Inspector. Nobody has asked me for it yet.",
+        "I could give you {t}, if that is any use.",
+        "Try me on {t}.",
+        "The notebook has {t} in it and very little else you have not had.",
+        "You might want {t} for the file."
+      ],
+      hint: [
+        "Ask me about {t}, Inspector. I shall make it easy for you.",
+        "I will say this once and plainly: ask me about {t}.",
+        "{t}, Inspector. Ask me that and I will not make you work for it.",
+        "If it helps, the question you want is about {t}.",
+        "Put {t} to me and I will give you the whole of it.",
+        "Ask about {t}. I have it written down and ready.",
+        "Save us both the time and ask me about {t}.",
+        "The one you are missing is {t}. Go on."
+      ],
+      impatient: [
+        "Are you going to ask me about {t} or not?",
+        "Inspector. {t}. We have been at this a while.",
+        "I have a cordon to hold and you still have not asked about {t}.",
+        "{t}, Inspector. I am not going to keep offering.",
+        "Ask about {t} or tell me we are finished.",
+        "Still nothing on {t}. Remarkable.",
+        "You keep going past {t}. I have noticed.",
+        "{t}. Those words. Then I can write this up and go home."
+      ]
+    },
+    nadia: {
+      redirect: [
+        "You never asked me about {t}, Mr Inspector.",
+        "There is {t} as well, if that matters to anybody.",
+        "I could tell you about {t}. Nobody has wanted to know.",
+        "About {t} — I do have something, if you want it.",
+        "Ask me about {t} and I will tell you properly.",
+        "Nobody has asked about {t}. I thought somebody would.",
+        "{t}, Mr Inspector. That is the bit I keep thinking about.",
+        "I have been sitting here waiting to be asked about {t}."
+      ],
+      hint: [
+        "Ask me about {t}, Mr Inspector. I shall make it easy for you.",
+        "Please just ask me about {t}. I would rather say it than sit here.",
+        "{t}. Ask me that one and I will tell you everything I have.",
+        "If you ask me about {t} I will not be difficult about it, I promise.",
+        "The question is about {t}, Mr Inspector. I am trying to help you.",
+        "Ask about {t}. I have been holding it since eleven o'clock.",
+        "You want {t}. Ask me and it is yours.",
+        "{t}, Mr Inspector. Do ask."
+      ],
+      impatient: [
+        "Are we not going to talk about {t} at all?",
+        "I have said about {t} twice now, or tried to.",
+        "Mr Inspector. {t}. Please.",
+        "My feet are swelling and you still have not asked about {t}.",
+        "{t}. I keep saying it and you keep going somewhere else.",
+        "Am I to sit here all night not being asked about {t}?",
+        "You will ask me about {t} eventually. Why not now?",
+        "It is {t}. It has been {t} for an hour."
+      ]
+    },
+    lin: {
+      redirect: [
+        "Ask me about {t} and I shall have something to say.",
+        "{t} is sitting right there, unasked.",
+        "I have {t} queued up, for what it is worth.",
+        "There is {t}. I can pull it in nine seconds.",
+        "You could ask me about {t}. People rarely do.",
+        "{t}, if you want something that is actually on a tape.",
+        "The interesting one is {t}, but you do you.",
+        "Ask about {t}. It is the only thing down here that earns its keep."
+      ],
+      hint: [
+        "Ask me about {t}, Inspector. I shall make it easy for you.",
+        "Right — the question is {t}. I am handing it to you.",
+        "{t}. Say those words and I will put it on screen.",
+        "Let me help. Ask about {t}.",
+        "I will spell it out: {t}.",
+        "Ask me about {t} and we can both go home earlier.",
+        "The thing you want is {t}. Genuinely.",
+        "{t}, Inspector. Ask me and it is on the monitor in nine seconds."
+      ],
+      impatient: [
+        "Are you going to ask me about {t} or not?",
+        "{t}. Still. Nineteen cameras and we are not discussing any of them.",
+        "I have been holding {t} for twenty minutes.",
+        "Inspector. {t}. I am not a juke-box but I am trying.",
+        "You have gone past {t} three times now.",
+        "{t}, or shall I go back to watching empty corridors?",
+        "I could have shown you {t} by now.",
+        "Ask about {t}. I am running out of ways to say it."
+      ]
+    },
+    cole: {
+      redirect: [
+        "Ask me about {t} and I shall have something to say.",
+        "{t} is in the report and has not been requested.",
+        "There is a finding on {t}, if you want it stated.",
+        "You have not asked about {t}. I do not volunteer.",
+        "{t}. That is answerable.",
+        "I can speak to {t} whenever you would like.",
+        "The outstanding question is {t}.",
+        "Ask about {t} and I will give you the finding as written."
+      ],
+      hint: [
+        "Ask me about {t}, Inspector. I shall make it easy for you.",
+        "I will be direct, which is not my habit: ask about {t}.",
+        "{t}. Put that to me and I will answer it fully.",
+        "The question you want is {t}. I am telling you so we can proceed.",
+        "Ask me about {t}. It is the one that will help you.",
+        "{t}, Inspector. I have the finding in front of me.",
+        "Save the detour and ask about {t}.",
+        "You are circling {t} without landing on it. Land on it."
+      ],
+      impatient: [
+        "Are you going to ask me about {t} or not?",
+        "{t} remains unasked. I have other samples waiting.",
+        "Inspector. {t}. I have said so twice.",
+        "This is inefficient. Ask about {t}.",
+        "{t}. I will not raise it a fourth time.",
+        "My time is billed to the Crown. Ask about {t}.",
+        "You have not asked about {t} and I cannot think why.",
+        "{t}, Inspector, or let us call it a night."
+      ]
+    },
+    hale: {
+      redirect: [
+        "Ask me about {t} and I shall have something to say.",
+        "You have not asked about {t}. I assumed you would.",
+        "There is {t}, which — well. Nobody has raised it.",
+        "I could talk about {t}, if that is any help at all.",
+        "{t}. Ask me that and I will not stop talking, honestly.",
+        "Is nobody going to ask me about {t}?",
+        "I keep expecting {t} and it keeps not coming.",
+        "Ask about {t}. I would rather be talking than sitting."
+      ],
+      hint: [
+        "Ask me about {t}, Inspector. I shall make it easy for you.",
+        "Look — ask me about {t}. I am trying to be useful.",
+        "{t}. That is the question. I am aware how that sounds.",
+        "If I were you, and I am aware I am not, I would ask about {t}.",
+        "Please ask me about {t}. I have been rehearsing it in the corridor.",
+        "The thing you want is {t}, and I will give it to you straight.",
+        "Ask about {t} and I will answer it properly, I promise.",
+        "{t}, Inspector. Go on. Ask."
+      ],
+      impatient: [
+        "Are you going to ask me about {t} or not?",
+        "{t}. I have offered it twice now.",
+        "Am I under arrest, or are we going to discuss {t}?",
+        "Inspector — {t}. Please. I have been here since eleven.",
+        "You have walked around {t} for twenty minutes.",
+        "{t}. I want that on the record as something I offered.",
+        "This is intolerable. Ask me about {t}.",
+        "I will sit here as long as you like, but it is {t}."
+      ]
+    },
+    priya: {
+      redirect: [
+        "Ask me about {t} and I shall have something to say.",
+        "You have not asked about {t}. Is that deliberate?",
+        "{t}. That is a question you have not put to me.",
+        "There is {t}, if we are doing this properly.",
+        "Ask about {t}. I will answer it.",
+        "Nobody has asked me about {t}. I have noticed.",
+        "{t} is the obvious one. You have skipped it.",
+        "You could ask about {t} instead of whatever this is."
+      ],
+      hint: [
+        "Ask me about {t}, Inspector. I shall make it easy for you.",
+        "I will do your job for a moment: ask me about {t}.",
+        "{t}. There. That is the question.",
+        "Ask about {t} and I will not answer it with a question.",
+        "The one you want is {t}. I am being helpful, which is new.",
+        "{t}, Inspector. Put it to me plainly and I will answer plainly.",
+        "Ask me about {t}. I would like to go home.",
+        "Try {t}. Genuinely, try {t}."
+      ],
+      impatient: [
+        "Are you going to ask me about {t} or not?",
+        "Is the silence the technique? Ask me about {t}.",
+        "{t}. I have raised it twice and you have ignored it twice.",
+        "Am I being interviewed or investigated? Either way it is {t}.",
+        "{t}, Inspector. Do you need my payroll number as well?",
+        "You keep not asking about {t}. Why is that.",
+        "I have eleven-hour days. {t}. Please.",
+        "{t}. That is the third time."
+      ]
+    },
+    danny: {
+      redirect: [
+        "Ask me about {t} and I shall have something to say.",
+        "...You have not asked about {t}.",
+        "{t}. ...Nobody asked.",
+        "There is {t}. ...If you want.",
+        "...Ask me about {t}.",
+        "{t}. ...That is a thing you could ask.",
+        "...I would answer about {t}.",
+        "You could ask about {t}. ...I am not going to volunteer it."
+      ],
+      hint: [
+        "Ask me about {t}, Inspector. I shall make it easy for you.",
+        "...{t}. Ask me that one.",
+        "It is {t}. ...I am telling you so we can get on.",
+        "...Ask about {t} and I will say it straight.",
+        "{t}. ...That is the one.",
+        "...You want {t}. Just ask.",
+        "Ask me {t}. ...I will not mess you about.",
+        "...{t}, Inspector. Please."
+      ],
+      impatient: [
+        "Are you going to ask me about {t} or not?",
+        "...{t}. I have said.",
+        "It has been {t} for an hour. ...I know what it looks like.",
+        "...You keep not asking about {t}.",
+        "{t}. ...Third time.",
+        "...I have got a job and a mother and you will not ask about {t}.",
+        "{t}. ...Or we can keep sitting.",
+        "...Ask about {t}. Then I can go."
+      ]
+    }
+  };
+
   return { entities: entities, lattice: lattice, banks: banks, tiers: tiers, tierEffects: tierEffects,
-           intents: intents, techniqueCounter: techniqueCounter };
+           intents: intents, techniqueCounter: techniqueCounter, nudges: nudges };
 })();
 
 window.dispatchEvent(new Event("fp-voice-ready"));
