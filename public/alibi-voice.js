@@ -255,6 +255,10 @@ window.FP_VOICE = (function () {
         coop: ["What else do you want from the notebook?", "I can check, if it matters.", "Ask me the next one."],
         open: ["I will find out the rest if you want me to.", "Anything else, and I mean anything.", "I will stand here as long as you need."]
       },
+      /* Asked for an opinion with nobody named in the question. intentCore used
+         to fall back to latticeLine("varga"), so "what is your view of the other
+         partners" was answered with a line about Elias. */
+      opinionNone: ["On people in general? No. I describe what I saw and I leave the rest to you. Give me a name."],
       personal: [
         "Three years in uniform. Two of them on nights, which is why I am upright at this hour and you are not.",
         "My sergeant told me to log everything and go home. I have done half of that.",
@@ -305,6 +309,10 @@ window.FP_VOICE = (function () {
         coop: ["Ask me another, go on.", "What else, Inspector?", "I do not mind answering."],
         open: ["Ask me anything you like. I mean that.", "I would rather be useful than sat here.", "I will stay all night if it helps her family."]
       },
+      /* Asked for an opinion with nobody named in the question. intentCore used
+         to fall back to latticeLine("varga"), so "what is your view of the other
+         partners" was answered with a line about Elias. */
+      opinionNone: ["Oh, I could not say a thing like that about people in general, Mr Inspector. Ask me about somebody and I will try."],
       personal: [
         "I get the 43 at half five and I am in that lobby by six. Eleven years of the 43.",
         "My sister keeps telling me to get days. Days do not pay what nights pay.",
@@ -355,6 +363,10 @@ window.FP_VOICE = (function () {
         coop: ["Want the timestamp on that?", "Go on, ask me another.", "I can pull more if you want it."],
         open: ["I will cut you a copy of anything you name.", "Honestly, ask me all night, this is the best day I have had.", "Say the word and I will go through all nineteen."]
       },
+      /* Asked for an opinion with nobody named in the question. intentCore used
+         to fall back to latticeLine("varga"), so "what is your view of the other
+         partners" was answered with a line about Elias. */
+      opinionNone: ["On people? I watch doors, not personalities. Name one and I might manage something."],
       personal: [
         "Six years down here. I have a window that looks at a wall and the wall is on camera.",
         "I cycle in from Leyton. Forty minutes, and I have been hit twice.",
@@ -405,6 +417,10 @@ window.FP_VOICE = (function () {
         coop: ["Anything else in my remit?", "I can run it again if you want it firmer.", "Go on."],
         open: ["I will re-examine anything you name, tonight.", "You may have the whole file. Ask.", "I would rather you asked me twice than guessed once."]
       },
+      /* Asked for an opinion with nobody named in the question. intentCore used
+         to fall back to latticeLine("varga"), so "what is your view of the other
+         partners" was answered with a line about Elias. */
+      opinionNone: ["That is a question without a subject in it. Name the person and I will tell you what I hold on them."],
       personal: [
         "Sixteen years. Ninety-one trials. One error, in open court, in 2014.",
         "I walk from Farringdon. Twenty-two minutes, and I have timed it, because of course I have.",
@@ -455,6 +471,10 @@ window.FP_VOICE = (function () {
         coop: ["What else? Genuinely, ask me.", "I would rather you asked than assumed.", "Go on."],
         open: ["I will tell you anything. I would rather be talking than sitting.", "Ask me all night if it helps.", "I have nothing to hold back, so hold nothing back."]
       },
+      /* Asked for an opinion with nobody named in the question. intentCore used
+         to fall back to latticeLine("varga"), so "what is your view of the other
+         partners" was answered with a line about Elias. */
+      opinionNone: ["On who, exactly? I am not going to make a general statement about people I work with. Ask me about somebody and I will try."],
       personal: [
         "Eleven years at that firm. Two of them good, and I could name the two.",
         "I have a flat in Clerkenwell I cannot afford and a car I use twice a month.",
@@ -505,6 +525,10 @@ window.FP_VOICE = (function () {
         coop: ["What did you want to ask?", "Go on, then.", "Ask me the rest."],
         open: ["Ask me anything. I would rather this than the waiting room.", "I will tell you whatever you need. Whatever.", "Keep going. I mean it."]
       },
+      /* Asked for an opinion with nobody named in the question. intentCore used
+         to fall back to latticeLine("varga"), so "what is your view of the other
+         partners" was answered with a line about Elias. */
+      opinionNone: ["About whom? You will have to be specific, and then I will decide whether I am answering."],
       personal: [
         "I have been here since six this morning. They will not let anybody go home.",
         "Northern line, nine years, and I have read four hundred books on it.",
@@ -555,6 +579,10 @@ window.FP_VOICE = (function () {
         coop: ["...What else.", "...Ask me.", "...Go on, then."],
         open: ["...I will tell you the rest. All of it.", "...Ask me anything. I am finished with holding it.", "...I should have said all this at eleven o'clock."]
       },
+      /* Asked for an opinion with nobody named in the question. intentCore used
+         to fall back to latticeLine("varga"), so "what is your view of the other
+         partners" was answered with a line about Elias. */
+      opinionNone: ["...About who? ...I would need a name."],
       personal: [
         "Twenty-seven. Two years on that desk. ...My mother thinks it is a good job.",
         "Nine at night to seven. Four on, three off. ...It is a long time to be awake.",

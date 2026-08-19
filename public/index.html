@@ -1657,8 +1657,22 @@ class Component extends DCLogic {
       return { core: [["If it were me, I should be asking about " + t + ".", base + 0.04]], tag: "IN CHARACTER · GUIDANCE", cause: null };
     }
     if (intent === "opinion") {
-      const L = this.latticeLine(ent || "varga");
-      return { core: [[L ? L.text : this.pick(b.personal, 5), L ? L.tension : base + 0.05]], tag: "OPINION", cause: null };
+      /* No entity in the question means no subject to have an opinion about. This
+         used to default to latticeLine("varga"), so "what is your view of the
+         other partners" came back as a line about Elias. */
+      if (!ent) return { core: [[this.pick(b.opinionNone, 5) || this.pick(b.personal, 5), base + 0.05]],
+                         tag: "OPINION · NO SUBJECT", cause: null, noTail: true };
+      const L = this.latticeLine(ent);
+      if (!L) return { core: [[this.pick(b.personal, 5), base + 0.05]], tag: "OPINION", cause: null };
+      /* The lattice line is being spoken, so it counts as spoken: mark it said and
+         carry its reveal. Without this, reyes×board and lin×night_shift could be
+         said aloud without their fact ever registering — and llmEligible has
+         already refused to route those two to the model precisely because they
+         carry one, so that fact was unreachable down this path. */
+      const fresh = !ns.latticeSaid[ent];
+      ns.latticeSaid[ent] = true;
+      return { core: [[L.text, L.tension]], tag: "OPINION" + (fresh ? "" : " · AGAIN"),
+               cause: null, rev: L.rev || null };
     }
     if (intent === "pressure") {
       return { core: [[this.pick(b.deflect, 6), Math.min(1, base + 0.16)]], tag: "PRESSED", cause: "an inspector with nothing in his hand" };
@@ -2357,6 +2371,7 @@ class Component extends DCLogic {
       const r = this.intentCore(intent, ent, npc, ns, bnk, low);
       segs = this.compose(intent, r.core, { noTail: r.noTail });
       tag = r.tag; cause = r.cause; composed = true;
+      if (r.rev) reveals = reveals.concat([r.rev]);
       notes.push("intent " + intent.toUpperCase() + " → composed response (mood " + this.moodOf(ns.trust) + ", trust " + ns.trust.toFixed(2) + ")");
     }
 
@@ -2403,6 +2418,7 @@ class Component extends DCLogic {
       const r = this.intentCore(intent, ent, npc, ns, bnk, low);
       segs = this.compose(intent, r.core, { noTail: r.noTail });
       tag = r.tag; cause = r.cause; composed = true;
+      if (r.rev) reveals = reveals.concat([r.rev]);
       notes.push("intent-only composition: " + intent.toUpperCase());
     }
 
