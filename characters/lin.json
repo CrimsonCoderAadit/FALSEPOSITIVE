@@ -65,8 +65,6 @@
   },
   "trust_sensitivity": 0.8,
   "institutional_triggers": [
-    "camera",
-    "cameras",
     "patrol",
     "budget",
     "security budget",

@@ -297,8 +297,6 @@ window.FP_BEHAVIOUR = {
     "trust_sensitivity": 0.8,
     "openness": 0.6,
     "institutional_triggers": [
-      "camera",
-      "cameras",
       "patrol",
       "budget",
       "security budget",

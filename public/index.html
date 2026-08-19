@@ -1435,8 +1435,16 @@ class Component extends DCLogic {
      stop being funny. */
   institutionalHit(id, low) {
     const t = this.behaviour(id).institutional_triggers;
-    if (!t || !t.length) return null;
-    return t.find((w) => low.indexOf(" " + w + " ") >= 0) || null;   // clean() pads both ends
+    let hit = null;
+    if (t && t.length) {
+      hit = t.find((w) => low.indexOf(" " + w + " ") >= 0) || null;   // clean() pads both ends
+    }
+    if (!hit && id === "lin") {
+      const hasCamera = low.indexOf(" camera ") >= 0 || low.indexOf(" cameras ") >= 0;
+      const hasNeglect = /(broken|dead|not working|why is|has been|filed|tickets|fix|fixed|budget|cut|neglect)/.test(low);
+      if (hasCamera && hasNeglect) hit = "camera";
+    }
+    return hit;
   }
   moodOf(t) { return t < 0.2 ? "hostile" : t < 0.45 ? "guarded" : t < 0.75 ? "coop" : "open"; }
 
@@ -1453,7 +1461,7 @@ class Component extends DCLogic {
     G.ratePulse = delta > 0 ? "up" : "down";
     this.after(950, () => { this.G.ratePulse = null; this.up(); });
   }
-  rawTier() { const r = Math.round(this.G.rating); return r <= 30 ? 0 : r <= 60 ? 1 : r <= 80 ? 2 : 3; }
+  rawTier() { const r = Math.round(this.G.rating); return r <= 32 ? 0 : r <= 68 ? 1 : r <= 85 ? 2 : 3; }
   // Nudge floor: eight turns without progress drops a tier until they move again.
   tierOf() {
     const G = this.G;
