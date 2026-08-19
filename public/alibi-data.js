@@ -202,7 +202,7 @@ window.FP_DATA = {
         [["Tuesday. Yes. All day, I should think.", 0.14]]
       ],
       deflect: [
-        [["Sorry — I want to be helpful, I do, I am just not certain what you are getting at, and I would hate to guess and have it written down.", 0.34]],
+        [["Sorry — I want to be helpful, I do, I am just not certain what it is you want from me here, and I would hate to guess and have it written down.", 0.34]],
         [["Again, I am not being obstructive. Ask me about the evening. Ask me about the firm. I will talk about either until you are sick of me.", 0.36]],
         [["Look. You want to ask me where I was at twenty to ten. Everybody has wanted to ask me that since eleven o'clock. So ask.", 0.42]]
       ],
@@ -217,7 +217,7 @@ window.FP_DATA = {
           topic: "rel", tension: 0.5, breaks: ["board_minutes"],
           base: [["Purely professional. We disagreed about strategy. Partners do.", 0.3], [" It was never personal. He was a difficult man to like and I did not take that personally either.", 0.44]],
           strain: [["Minutes are minutes. Somebody writes them and somebody else initials them.", 0.62], [" We disagreed. That is all that is.", 0.5]],
-          concede: [["He was going to sell the firm out from under me and put my name on the announcement.", 0.9], [" So yes. I minded. Wildly. Is that the word you were fishing for?", 0.72]]
+          concede: [["He was going to sell the firm out from under me and put my name on the announcement.", 0.9], [" So yes. I minded. Wildly. Is that the word you wanted?", 0.72]]
         },
         last_contact: {
           topic: "contact", tension: 0.6, breaks: ["phone_log"],
@@ -430,7 +430,7 @@ window.FP_DATA = {
       objective: "The body is still warm and the building is still sealed. Get the shape of the night before anybody has had time to agree on a story.",
       meet: [["PC Dana Reyes", "First attending. Bored, exact, will not speculate."],
              ["Nadia Osei", "Cleaner. Frightened of being blamed, certain about the doors."]],
-      mech: ["INTERROGATION", "Type any question in your own words. They answer what they are asked and nothing they are not. Suggested questions sit above the box if you want them."],
+      mech: ["INTERROGATION", "Type any question in your own words. They answer what they are asked, and nothing they are not."],
       leave: ["The time of death", "The cause of death", "The three names in the building"]
     },
     2: {

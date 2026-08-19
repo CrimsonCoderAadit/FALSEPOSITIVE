@@ -1604,6 +1604,9 @@ class Component extends DCLogic {
       recentTurns: mine.slice(0, -1).slice(-4).map((l) => ({ speaker: l.who === "you" ? "you" : "them", text: l.text })),
       episode: G.ep,
       questionNumber: ns.q,
+      // Only tier 3 means anything upstream: it licenses a subject to say they
+      // can see what the detective is doing. Every other tier is the same prompt.
+      ratingTier: this.tierOf(),
       counselPresent: !!ns.counsel,
       counselTier: ns.counsel ? ns.counsel.tier : null,
       factsKnownToPlayer: G.board.map((b) => b.id),
@@ -2232,7 +2235,14 @@ class Component extends DCLogic {
       }
     }
     if (rt === 3 && bnk.counter && tag.indexOf("CONCEDED") < 0 && tag.indexOf("BROKEN") < 0) {
-      segs = segs.concat([[" " + this.pick(bnk.counter, 6), Math.max(0.05, npc.baseline - 0.02)]]);
+      /* DANGEROUS is the one tier where a subject is allowed to say out loud that
+         they can see what the detective is doing. Half the time they take the
+         line that names it; the rest of the time they just push back. */
+      const tc = (this.V().techniqueCounter || {})[npc.id];
+      const line = tc && tc.length && Math.random() < 0.5
+        ? this.pick(tc, 6)
+        : this.pick(bnk.counter, 6);
+      segs = segs.concat([[" " + line, Math.max(0.05, npc.baseline - 0.02)]]);
       tag = tag ? tag + " · COUNTER" : "COUNTER";
       notes.push("rating tier DANGEROUS → subject counter-interrogates");
     }
@@ -2259,10 +2269,16 @@ class Component extends DCLogic {
       }
     }
 
+    /* Two questions running that touched nothing. The old guard also demanded
+       `!composed`, which only holds for a strong topic match — and a strong
+       topic match scores well above 0.3 relevance by construction, so the two
+       halves were near-mutually exclusive and this fired zero times in 135
+       turns. It is a nudge for a player who is lost, so it is gated on the two
+       tiers where somebody lost actually is. */
     if (sc.rel < 0.3) ns.lowRel++; else ns.lowRel = 0;
-    if (ns.lowRel >= 2 && this.tierOf() < 2 && intent !== "meta" && !composed) {
+    if (ns.lowRel >= 2 && this.tierOf() < 2 && intent !== "meta") {
       const leak = this.unexplored(npc, ns) || "the thing you have not asked";
-      segs = segs.concat([[" And Inspector — you are circling. If it were me I should be asking about " + leak + ".", npc.baseline + 0.14]]);
+      segs = segs.concat([[" And Inspector — if it were me, I should be asking about " + leak + ".", npc.baseline + 0.14]]);
       notes.push("relevance<0.3 twice → impatient hint leaked: " + leak);
       ns.lowRel = 0;
     }

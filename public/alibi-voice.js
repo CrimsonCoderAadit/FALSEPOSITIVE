@@ -382,7 +382,7 @@ window.FP_VOICE = (function () {
         "Wrong department, right building. The night patrol log stops at twenty forty-five and starts again at eleven.",
         "You have lost me. The garage camera has not lost anybody, though. Ask me about the garage."
       ],
-      counter: ["Why are you asking me that? Who told you to ask me that?", "What have you actually got, Inspector? Genuinely.", "Is this you fishing, or is this you knowing something?"]
+      counter: ["Why are you asking me that? Who told you to ask me that?", "What have you actually got, Inspector? Genuinely.", "Has somebody put my name in front of you, or have you arrived at it on your own?"]
     },
 
     cole: {
@@ -443,10 +443,10 @@ window.FP_VOICE = (function () {
         bluff: ["You have not got that.", "No. No — if you had that we would not be having this conversation, we would be having a very different one.", "You are trying it on. My father was a solicitor, Inspector.", "Show me. Genuinely, show me, put it on the table."],
         personal: ["Me? God. Where do you want me to start.", "That is a human question. Nobody has asked me a human question today.", "I do not mind saying, actually.", "All right, yes."],
         small: ["Evening. Or morning. I have lost it.", "Surviving. Just about.", "It is filthy out. I was soaked coming in and I have not dried since.", "Hello. Yes."],
-        meta: ["Well, if I were you — and I am aware how that sounds—", "You want the honest answer or the helpful one?", "I would ask about the evening. Everybody has been circling the evening.", "Ask me the thing you have been building up to."],
+        meta: ["Well, if I were you — and I am aware how that sounds—", "You want the honest answer or the helpful one?", "I would ask about the evening. Everybody wants to talk about the evening.", "Ask me the thing you actually came in here to ask."],
         opinion: ["I am not going to do your job badly for you.", "You want me to point at somebody. I know what that is.", "This is me speculating, and I want that noted.", "I will say it, but I will not enjoy it."],
         accuse: ["I am sorry — are you accusing me? Say it properly if you are.", "That is a monstrous thing to put in a room.", "You cannot — right. Right. I want that written down exactly as you said it.", "No. No, absolutely not, and I want my solicitor to hear you say it again."],
-        nonsense: ["Sorry — I want to be helpful, I do, I am just not certain what you are getting at.", "I would hate to guess and have it written down.", "Say that again? I am not being difficult."],
+        nonsense: ["Sorry — I want to be helpful, I do, I am just not certain what it is you want from me.", "I would hate to guess and have it written down.", "Say that again? I am not being difficult."],
         fact: ["Right, so—", "The honest answer is—", "I will tell you exactly what happened.", "Yes — well—"]
       },
       tails: {
@@ -527,7 +527,7 @@ window.FP_VOICE = (function () {
         "That is not mine to answer. Here is one that is: I was on a recorded line from nine until nearly ten.",
         "What does that get you? A better question gets you the ninth-floor light being on all evening.",
         "I could not tell you. I can tell you Marcus was in a state last week and everybody saw it.",
-        "You are circling something. Circle the sale — half that floor was going by Christmas.",
+        "There is a better question than that one. The sale — half that floor was going by Christmas.",
         "Not my department. My department is that the accounts have been looked at by somebody, and it was not me who asked for it.",
         "I have nothing for you there. I have the shaft noise, twice, after nine, and I have said it three times.",
         "Ask that of somebody who was downstairs. I was not downstairs and there is a recording that says so."
@@ -540,7 +540,7 @@ window.FP_VOICE = (function () {
         rapport: ["...Thanks. Nobody's said that.", "...Right. Okay.", "You do not have to be nice to me.", "...That is the first decent thing anybody has said tonight."],
         empathy: ["...I am all right.", "I have not told my mother yet.", "...I keep thinking about the door being propped.", "It is not the body. It is the questions."],
         pressure: ["...", "You can shout. It will not make it different.", "...I have not lied to you.", "I know what it looks like. I do know what it looks like."],
-        bluff: ["...No you have not.", "That is not true. That cannot be true.", "...You are trying to catch me out.", "Show me it, then. Go on."],
+        bluff: ["...No you have not.", "That is not true. That cannot be true.", "...That is not something anybody has.", "Show me it, then. Go on."],
         personal: ["...Me?", "Not much to tell.", "...If you want.", "Nobody asks me anything, usually."],
         small: ["...Evening.", "...All right.", "It is cold in that lobby. It is always cold in that lobby.", "...Hello."],
         meta: ["...Ask me about the door.", "You are going to ask about my rounds eventually. Everybody does.", "...I would start downstairs.", "Ask the camera man. He knows everything."],
@@ -584,6 +584,28 @@ window.FP_VOICE = (function () {
       ],
       counter: ["...Why do you keep asking me?", "...What have they said about me?", "...Am I the one, then? Is that what this is?"]
     }
+  };
+
+  /* The only place a subject is allowed to notice how they are being questioned.
+     At DANGEROUS the detective is good enough that the room knows it, and saying
+     so is the tier's whole character. Below it this phrasing is banned outright —
+     it tells a struggling player they are being clever when they are not, and the
+     live model is forbidden from producing it at any tier under three. */
+  var techniqueCounter = {
+    reyes: ["You are working up to something, Inspector. I can hear you doing it.",
+            "That is a question with another question behind it. Above my pay grade, but I noticed."],
+    nadia: ["You are circling, if you do not mind me saying. I have been circled before, in a different room.",
+            "You are working round to something and I would rather you just asked me it."],
+    lin:   ["Is this you fishing, or is this you knowing something? Genuinely, I cannot tell any more.",
+            "You are building a case in here and using me for the bricks. Which is fine. I am just saying I can see it."],
+    cole:  ["That is a leading question and I will answer the one you meant instead.",
+            "You are working towards a conclusion. I am not going to help you arrive at it early."],
+    hale:  ["You are getting at something. I wish you would simply get at it.",
+            "Ask me the thing you have been building up to. Please. I would rather have it than this."],
+    priya: ["You are circling something. Circle the sale — half that floor was going by Christmas.",
+            "What are you driving at? Say it. I would find that easier than whatever this is."],
+    danny: ["...You are trying to catch me out.",
+            "...You keep asking it different ways. I have noticed that."]
   };
 
   var tiers = [
@@ -642,7 +664,8 @@ window.FP_VOICE = (function () {
     ["personal", [/\byour (family|wife|husband|kids|children|mother|father|mum|dad|home|flat|house|life|job|career|shift|commute|weekend|hobby|hobbies)\b/, /\bhow long have you (worked|been)\b/, /\btell me about yourself\b/, /\bwhat do you do\b/, /\bdo you (have|like|enjoy|drink|smoke)\b/, /\bwhere do you live\b/, /\bhow old are you\b/, /\bare you married\b/, /\bwhat are you (afraid|frightened) of\b/, /\bhow did you sleep\b/]]
   ];
 
-  return { entities: entities, lattice: lattice, banks: banks, tiers: tiers, tierEffects: tierEffects, intents: intents };
+  return { entities: entities, lattice: lattice, banks: banks, tiers: tiers, tierEffects: tierEffects,
+           intents: intents, techniqueCounter: techniqueCounter };
 })();
 
 window.dispatchEvent(new Event("fp-voice-ready"));

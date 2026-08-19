@@ -216,9 +216,16 @@ ${Object.keys(b.opinions || {}).map((k) => k.toUpperCase() + ": " + b.opinions[k
    mean", or any equivalent. If you cannot answer, say something true and
    irrelevant instead — that is what real people under pressure do.
 4. Never break character. Never mention being an AI, a model, or a game.
-5. Never refer to the interview mechanics — do not say the detective is
+5. ${p.dangerous
+  ? `The detective is very good, and you have worked that out. You MAY say so —
+   that they are circling, that they are getting at something, that they are
+   building up to a question. You may put a question back to them. Once, briefly,
+   and only if it is the natural thing for you to say. You are still a person in
+   a room and not a narrator: describe what you can feel happening to you, never
+   what they are doing as a method.`
+  : `Never refer to the interview mechanics — do not say the detective is
    "circling", "probing", "fishing", "building a case", or comment on their
-   technique. You are a person in a room, not a narrator.
+   technique. You are a person in a room, not a narrator.`}
 6. Do not use stage directions, asterisks, or bracketed actions.
 7. British English. This is London.
 
@@ -310,12 +317,25 @@ Exactly one segment. Tension between 0.05 and 0.3 — she is never rattled.`;
 
 /* Phrases the fiction cannot survive. A reply containing one of these is treated
    exactly like malformed JSON: retried once, then abandoned to the script. */
+/* The technique-commentary subset, named so the DANGEROUS exception can lift
+   exactly these and nothing else. Everything outside this list stays banned at
+   every tier. */
+const TECHNIQUE = [
+  /\byou'?re (circling|probing|fishing)\b/i, /\byou are (circling|probing|fishing)\b/i,
+  /\bbuilding a case\b/i, /\byour technique\b/i, /\bline of questioning\b/i,
+  /\b(getting|get) at\b/i, /\bfishing for\b/i, /\bbuilding up to\b/i,
+  /\bcatch me out\b/i, /\btrying to catch\b/i, /\bdriving at\b/i,
+  /\bgoing somewhere with this\b/i, /\bworking (up|round|towards) to\b/i,
+  // Bare forms — "is this you fishing", "circling the evening". These words have
+  // no innocent use in this fiction, and a false positive only costs one line.
+  /\bcircling\b/i, /\bprobing\b/i, /\bfishing\b/i
+];
+
 const BANNED = [
   /\bi don'?t know\b/i, /\bi do not know\b/i, /\bi'?m not sure what you mean\b/i,
   /\bi am not sure what you mean\b/i, /\bi can'?t help\b/i, /\bi cannot help with\b/i,
   /\bas an ai\b/i, /\blanguage model\b/i, /\bi'?m an? (ai|assistant)\b/i,
-  /\byou'?re (circling|probing|fishing)\b/i, /\byou are (circling|probing|fishing)\b/i,
-  /\bbuilding a case\b/i, /\byour technique\b/i, /\bline of questioning\b/i,
+  ...TECHNIQUE,
   /\*[^*]+\*/, /\[[^\]]+\]/, /^\s*\(.*\)\s*$/
 ];
 
@@ -336,7 +356,8 @@ function validate(raw, opts) {
     const text = s.text.trim();
     if (!text) return { ok: false, why: "segment text must not be empty" };
     if (text.length > 420) return { ok: false, why: "a segment ran far too long; be brief" };
-    const bad = BANNED.find((re) => re.test(text));
+    const list = opts && opts.dangerous ? BANNED.filter((re) => TECHNIQUE.indexOf(re) < 0) : BANNED;
+    const bad = list.find((re) => re.test(text));
     if (bad) return { ok: false, why: "the reply used a forbidden phrase or a stage direction: " + String(bad) };
     const t = Number(s.tension);
     segments.push({ text, tension: Number.isFinite(t) ? Math.max(0, Math.min(1, t)) : 0.2 });
@@ -446,13 +467,17 @@ export default async function handler(req, res) {
 
   const isCounsel = p.characterId === "counsel";
   const cooperation = Number.isFinite(Number(p.cooperation)) ? Math.max(0, Math.min(1, Number(p.cooperation))) : 0.3;
+  // Investigator Rating tier. Only tier 3 changes anything here: it is the one
+  // tier where a subject may say out loud that they can see what is being done
+  // to them. Anything the client does not send is treated as not tier 3.
+  const dangerous = Number(p.ratingTier) === 3;
   const system = isCounsel
     ? counselPrompt(bible, p)
-    : suspectPrompt(bible, Object.assign({}, p, { cooperation }));
+    : suspectPrompt(bible, Object.assign({}, p, { cooperation, dangerous }));
   const contents = history(p);
   // Counsel says very little, so her one line needs room to vary; the suspects
   // are long enough to differ on their own.
-  const opts = { maxSegments: isCounsel ? 1 : 4, temperature: isCounsel ? 1.3 : 1.0 };
+  const opts = { maxSegments: isCounsel ? 1 : 4, temperature: isCounsel ? 1.3 : 1.0, dangerous: dangerous && !isCounsel };
 
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), TIMEOUT_MS);
