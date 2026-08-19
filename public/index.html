@@ -1283,10 +1283,55 @@ class Component extends DCLogic {
       this.after(400, () => { G.boardOpen = true; this.up(); });
     }
     this.syncObjectives();
+    // The panel reads objIsDone() fresh on every render, so the only thing that
+    // can make a landed fact look unlanded is not rendering. A fact arriving
+    // mid-answer repaints the objectives immediately rather than at turn end.
+    this.up();
     if ((id === "cctv_still_2141" || id === "garage_log_2138") && G.facts.nadia_statement && !G.nadiaContra) {
       G.nadiaContra = true;
       this.after(this.reduced ? 0 : 1000, () => this.contraPairRated(id, "nadia_statement", "The record and the witness cannot both be right. Nobody went out the front at half nine."));
     }
+  }
+
+  /* ---------- content-based fact registration ----------
+     REGISTRATION IS A PROPERTY OF THE CONVERSATION, NOT OF THE ROUTER.
+     Facts used to reach the board only when match() named a topic carrying them
+     in `rev`. Every other route — fuzzy rescue, knowledge lattice, intent bank,
+     deflection ladder, the model — could say the words out loud and register
+     nothing, which is how "name the three in the building" stayed unticked after
+     Nadia had named all three.
+
+     This runs on every finished answer, whatever produced it, and spawns any
+     fact whose signature the emitted text contains. Topic-based reveals are
+     untouched and still fire first; this is the net under them. Signatures and
+     their speaker scoping live in FP_DATA.factSignatures. */
+  normForSig(s) {
+    return " " + String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim() + " ";
+  }
+  registerFromText(npcId, text) {
+    const G = this.G, table = (this.D && this.D.factSignatures) || [];
+    if (!text || !table.length) return [];
+    const n = this.normForSig(text);
+    const added = [];
+    table.forEach((f) => {
+      if (G.facts[f.id]) return;
+      if (f.speakers && npcId && f.speakers.indexOf(npcId) < 0) return;
+      const hit = (f.sig || []).some((s) => (s instanceof RegExp) ? s.test(n) : n.indexOf(" " + s + " ") >= 0);
+      if (!hit) return;
+      this.spawn(f.id, ((this.npc(npcId) || {}).name || "SPOKEN") + " · SAID ALOUD");
+      if (G.facts[f.id]) added.push(f.id);
+    });
+    if (added.length) {
+      this.checkEpisode();
+      this.dossierTick();
+      this.up();
+    }
+    return added;
+  }
+  // The text the player actually saw for a given line, which is what "said" means.
+  saidText(npcId, li) {
+    const l = ((this.G.lines[npcId] || [])[li]);
+    return l ? l.text : "";
   }
 
   contraPair(a, b, text) {
@@ -1332,6 +1377,13 @@ class Component extends DCLogic {
     if (o.kind === "strings") return this.D.slots.every((s) => G.acc.made[s.id]);
     if (o.kind === "locked") return G.acc.attempts > 0;
     return false;
+  }
+  /* Anything backed by more than one fact shows how far along it is. Two of the
+     three names on the board and no counter reads as a broken game, not as
+     progress — which is exactly the report this came from. */
+  objProgress(o) {
+    if (!o.facts || o.facts.length < 2) return "";
+    return o.facts.filter((f) => this.G.facts[f]).length + "/" + o.facts.length;
   }
   syncObjectives() {
     const G = this.G;
@@ -1743,6 +1795,24 @@ class Component extends DCLogic {
     return false;
   }
 
+  /* Function words the fuzzy scorer must not count. A multi-word keyword used to
+     score a full point for a single overlapping token, so "where were you"
+     matched on "you" and "what killed him" on "what" — which is how a question
+     about a colleague came back as the cause-of-death speech. Only content words
+     score now. Words that are genuinely load-bearing keywords in this case —
+     still, left, plate, saw, three, name — are deliberately NOT in here. */
+  FUZZY_STOP = (function () {
+    const o = {};
+    ("the and but for with from was were are been being has had have having "
+     + "you your yours they them their its his her him she that this these those there here "
+     + "what when where why how which who whom whose not nor too very can could will would "
+     + "shall should may might must just now then than also any all each every other another "
+     + "such same more most some else about into over under again please okay yes "
+     + "tell told say said ask asked thing things anything something nothing really actually "
+     + "did does done").split(" ").forEach((w) => { o[w] = 1; });
+    return o;
+  })();
+
   fuzzyMatch(low, requiredScore) {
     const lev = (a, b) => {
       if (!a.length) return b.length;
@@ -1757,14 +1827,16 @@ class Component extends DCLogic {
       }
       return m[b.length][a.length];
     };
-    const inputWords = low.split(/\s+/).filter(w => w.length > 2);
-    
+    const stop = this.FUZZY_STOP;
+    const content = (w) => w.length > 2 && !stop[w];
+    const inputWords = low.split(/\s+/).filter(content);
+
     let best = null, bs = 0;
     const npc = this.npc();
     (npc.topics || []).forEach((t) => {
       let s = 0;
       t.k.forEach((k) => {
-        const kwWords = k.split(/\s+/).filter(w => w.length > 2);
+        const kwWords = k.split(/\s+/).filter(content);
         let kwScore = 0;
         kwWords.forEach(kw => {
           inputWords.forEach(iw => {
@@ -2023,8 +2095,16 @@ class Component extends DCLogic {
       else if (!ns.counsel) ns.pressure += this.pmodel().weights.claimBreak;
     }
     let m = this.match(low);
-    if (!m && this.hasProtectedWords(low)) {
-      const fuz = this.fuzzyMatch(low, 0.5);
+    /* The near-miss rescue used to be gated on the question containing one of the
+       233 protected keywords — a condition that is false precisely when the
+       player has phrased something entirely in their own words, which is the
+       case it exists for. "Who were the three of them" contains no protected
+       word, so the rescue never ran, the question fell to the deflection ladder
+       and Nadia never named anybody. It now runs on every unmatched question;
+       the threshold is 1 rather than 0.5 because the scorer no longer inflates
+       itself on function words. */
+    if (!m) {
+      const fuz = this.fuzzyMatch(low, 1);
       if (fuz && fuz.topic && ((fuz.topic.rev && fuz.topic.rev.length) || fuz.topic.claim)) {
         m = fuz;
       }
@@ -2495,9 +2575,16 @@ class Component extends DCLogic {
     this.live.decay = true;
     this.tgt.tremor = this.live.base * 0.95;
     this.touchIdle();
-    if (p && p.meta.reveals && p.meta.reveals.length) {
+    /* Whatever route produced this answer, anything it actually said is recorded.
+       The authored reveal runs FIRST so a fact the script declares keeps the
+       script's provenance on its card; the content net runs behind it, so only
+       what the script did not declare is credited to having been said aloud.
+       Both land on the same beat, so the board behaves as it always did. */
+    if (p) {
+      const said = this.saidText(p.npcId, p.li);
       this.after(this.reduced ? 0 : 800, () => {
-        p.meta.reveals.forEach((id) => { this.spawn(id, p.meta.src); if (!this.G.facts[id]) console.error("BUG: Fact " + id + " failed to register in G.facts!"); });
+        (p.meta.reveals || []).forEach((id) => { this.spawn(id, p.meta.src); if (!this.G.facts[id]) console.error("BUG: Fact " + id + " failed to register in G.facts!"); });
+        this.registerFromText(p.npcId, said);
         this.checkEpisode();
         // A document reaching the board can complete somebody else's file, and
         // it reaches it here rather than at the end of submit().
@@ -2575,6 +2662,9 @@ class Component extends DCLogic {
       const l = G.lines[this.pend.npcId][this.pend.li];
       l.text = l.text + "—";
       l.tag = "CUT OFF · SUSTAINED";
+      // Counsel cut the answer off, but the player heard whatever got out. If a
+      // fact was already spoken before the interruption, it counts.
+      this.registerFromText(this.pend.npcId, l.text);
     }
     this.pend = null;
     G.typing = false;
@@ -3511,7 +3601,7 @@ class Component extends DCLogic {
         const done = this.objIsDone(o);
         // The three-questions-each objective carries a live per-suspect counter so
         // the requirement is legible without counting turns in your head.
-        const sub = o.kind === "contact" ? this.contactLine() : "";
+        const sub = o.kind === "contact" ? this.contactLine() : this.objProgress(o);
         return {
           label: o.label, mark: done ? "☑" : "☐", sub,
           css: "display:flex;gap:10px;align-items:flex-start;padding:4px 6px;margin:-4px -6px" + (G.objFlash[o.label] ? ";animation:tick 1.4s ease-out" : ""),

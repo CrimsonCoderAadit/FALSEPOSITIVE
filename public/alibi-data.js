@@ -494,6 +494,61 @@ window.FP_DATA = {
 
   D.calibSuggest = ["State your name for the record.", "Is today Tuesday?"];
   D.spareSuggest = ["Is there anything I have not asked you?", "Take me through it once more, from nine o'clock.", "Who else should I be talking to?"];
+  /* ---- Fact signatures: registration by content, not by route ----
+     A fact used to reach the board only if matchTopic() named the topic that
+     declares it in `rev`. Every other route that says the same words out loud —
+     a fuzzy rescue, a knowledge-lattice line, an intent bank, a rung of the
+     deflection ladder, the model — said them and registered nothing, so the
+     objective never ticked and the episode could not be completed.
+
+     A signature is a string that only occurs in this fiction when the fact is
+     genuinely being stated. `speakers` narrows it to the people who are actually
+     in a position to state it; omit it and anybody counts. Matching is on a
+     punctuation-stripped, space-padded copy of the line, so entries are matched
+     at token boundaries and "kx19" will not fire inside a longer token.
+
+     Two timestamps are prefixes of two others — twenty-one forty of twenty-one
+     forty-one, twenty-one thirty of twenty-one thirty-eight — so those two are
+     regexes with a negative lookahead rather than plain strings.
+
+     THIS IS A NET, NOT A REPLACEMENT. Topic `rev` still fires first and still
+     owns the authored beat. This only guarantees that a fact cannot be spoken
+     aloud without being recorded. */
+  D.factSignatures = [
+    { id: "time_of_death",   speakers: ["reyes", "cole"],
+      sig: [/\btwenty one forty\b(?! one)/, "21 40"] },
+    { id: "cause_of_death",  speakers: ["reyes", "cole"],
+      sig: ["ligature strangulation", "strangulation", "strangled", "under his collar", "impression on the neck"] },
+    { id: "marcus_hale",     speakers: null,
+      sig: ["marcus hale", "mr hale"] },
+    { id: "priya_raman",     speakers: null,
+      sig: ["priya raman", "miss raman", "p raman"] },
+    { id: "danny_okonkwo",   speakers: null,
+      sig: ["danny okonkwo", "mr okonkwo", "okonkwo", "danny"] },
+    { id: "server_room",     speakers: ["reyes", "cole", "lin", "nadia"],
+      sig: ["server room", "rack three"] },
+    { id: "rack_cable",      speakers: ["reyes", "cole"],
+      sig: ["patch cable", "category six", "cable off the server rack", "off the rack"] },
+    { id: "cctv_still_2141", speakers: ["lin"],
+      sig: ["twenty one forty one", "21 41", "grey saloon"] },
+    { id: "garage_log_2138", speakers: ["reyes", "cole", "lin"],
+      sig: ["twenty one thirty eight", "21 38"] },
+    { id: "cable_forensics", speakers: ["cole"],
+      sig: ["no usable prints", "none usable", "friction ridge", "braid pattern", "no reasonable second candidate"] },
+    { id: "phone_log",       speakers: ["reyes", "cole"],
+      sig: ["twenty fifty two", "20 52", "four minutes eleven"] },
+    { id: "plate_number",    speakers: ["lin"],
+      sig: ["kx19", "kx19 trb"] },
+    { id: "board_minutes",   speakers: ["reyes", "cole"],
+      sig: ["board minutes", "minutes three sets", "buyout resolution", "not while i am breathing"] },
+    { id: "nadia_statement", speakers: ["nadia"],
+      sig: [/\btwenty one thirty\b(?! eight)/, "21 30", "went out the front", "a long coat"] },
+    { id: "expense_anomaly", speakers: ["cole"],
+      sig: ["irregular expense claims", "eighteen months of irregular", "expense claims authorised"] },
+    { id: "patrol_gap",      speakers: ["lin"],
+      sig: ["twenty forty five to twenty three hundred", "nothing logged nothing walked", "patrol log gap", "20 45"] }
+  ];
+
   D.keysHint = "ENTER SEND · B BOARD · D DOSSIER · ESC CLOSE · SPACE ADVANCE";
 })(window.FP_DATA);
 
