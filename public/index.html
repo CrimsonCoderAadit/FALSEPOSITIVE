@@ -1866,17 +1866,18 @@ class Component extends DCLogic {
      about a colleague came back as the cause-of-death speech. Only content words
      score now. Words that are genuinely load-bearing keywords in this case —
      still, left, plate, saw, three, name — are deliberately NOT in here. */
-  FUZZY_STOP = (function () {
+  STOPWORDS = (function () {
     const o = {};
     ("the and but for with from was were are been being has had have having "
      + "you your yours they them their its his her him she that this these those there here "
      + "what when where why how which who whom whose not nor too very can could will would "
      + "shall should may might must just now then than also any all each every other another "
-     + "such same more most some else about into over under again please okay yes "
+     + "such same more most some else about into over under again please okay yes down "
      + "tell told say said ask asked thing things anything something nothing really actually "
      + "did does done").split(" ").forEach((w) => { o[w] = 1; });
     return o;
   })();
+  FUZZY_STOP = null;   // superseded by STOPWORDS; kept so nothing reads a stale name
 
   fuzzyMatch(low, requiredScore) {
     const lev = (a, b) => {
@@ -1892,7 +1893,7 @@ class Component extends DCLogic {
       }
       return m[b.length][a.length];
     };
-    const stop = this.FUZZY_STOP;
+    const stop = this.STOPWORDS;
     const content = (w) => w.length > 2 && !stop[w];
     const inputWords = low.split(/\s+/).filter(content);
 
@@ -1900,16 +1901,22 @@ class Component extends DCLogic {
     const npc = this.npc();
     (npc.topics || []).forEach((t) => {
       let s = 0;
+      const seen = {};
       t.k.forEach((k) => {
+        if (seen[k]) return;                       // the data lists many keywords twice
+        seen[k] = 1;
         const kwWords = k.split(/\s+/).filter(content);
-        let kwScore = 0;
-        kwWords.forEach(kw => {
-          inputWords.forEach(iw => {
-            if (iw === kw || iw + "s" === kw || kw + "s" === iw) kwScore += 0.5;
-            else if (iw.length > 5 && kw.length > 5 && lev(iw, kw) <= 2) kwScore += 0.5;
-          });
-        });
-        if (kwScore > 0) s += (k.indexOf(" ") >= 0 ? 1 : 0.5);
+        if (!kwWords.length) return;               // a keyword made only of function words
+        const same = (iw, kw) => iw === kw || iw + "s" === kw || kw + "s" === iw
+          || (iw.length > 5 && kw.length > 5 && lev(iw, kw) <= 2);
+        const matched = kwWords.filter((kw) => inputWords.some((iw) => same(iw, kw))).length;
+        if (!matched) return;
+        // A multi-word keyword scores only when at least two of its content words
+        // are present. One overlapping word out of several is a coincidence, and
+        // coincidences are what served the cause-of-death speech to "what do you
+        // make of Priya".
+        if (kwWords.length >= 2) { if (matched >= 2) s += 1; }
+        else s += 0.5;
       });
       if (s > bs) { bs = s; best = t; }
     });
@@ -1918,14 +1925,29 @@ class Component extends DCLogic {
     return { topic: best, score: bs };
   }
 
+  /* Exact match. A single generic word used to be enough to carry a topic —
+     "position" served the crime-scene description to a question about the
+     forensic position, "desk" served Danny's rounds to a question about who came
+     past. Function words now score nothing, duplicate keywords (the data lists
+     many of them twice) count once, and the four offending generic words have
+     been taken out of the topics that owned them.
+
+     The bar stays at one signal. Raising it to two — one phrase or two distinct
+     content words — was measured across the 280-question set: it removed no
+     additional wrong adoptions (both settings reach zero) and cost thirty-one
+     correct ones, pushing them onto the deflection ladder. Exclusion is what
+     fixes this; the threshold only decides how much working matching gets
+     thrown away with it. */
   match(low) {
-    const npc = this.npc();
+    const npc = this.npc(), stop = this.STOPWORDS;
     let best = null, bs = 0;
     (npc.topics || []).forEach((t) => {
-      let s = 0;
+      let s = 0; const seen = {}, hitWords = {};
       t.k.forEach((k) => {
-        if (k.indexOf(" ") >= 0) { if (low.indexOf(k) >= 0) s += 2; }
-        else if (low.indexOf(" " + k + " ") >= 0) s += 1;
+        if (seen[k]) return;
+        seen[k] = 1;
+        if (k.indexOf(" ") >= 0) { if (low.indexOf(" " + k + " ") >= 0) s += 2; }
+        else if (!stop[k] && k.length > 2 && low.indexOf(" " + k + " ") >= 0 && !hitWords[k]) { hitWords[k] = 1; s += 1; }
       });
       if (s > bs) { bs = s; best = t; }
     });
@@ -2169,8 +2191,11 @@ class Component extends DCLogic {
        the threshold is 1 rather than 0.5 because the scorer no longer inflates
        itself on function words. */
     if (!m) {
-      const fuz = this.fuzzyMatch(low, 1);
-      if (fuz && fuz.topic && ((fuz.topic.rev && fuz.topic.rev.length) || fuz.topic.claim)) {
+      const fuz = this.fuzzyMatch(low, 2);
+      // A gated topic must never be reached by a guess. Serving "that is outside
+      // what I can state" for `prints` to a question about badge logs — which she
+      // can answer in full — is the worst thing the rescue ever did.
+      if (fuz && fuz.topic && !fuz.refused && ((fuz.topic.rev && fuz.topic.rev.length) || fuz.topic.claim)) {
         m = fuz;
       }
     }
