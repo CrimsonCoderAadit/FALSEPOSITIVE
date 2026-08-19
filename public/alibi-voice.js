@@ -643,7 +643,19 @@ window.FP_VOICE = (function () {
       /^\s*what happened (next|then|after)\b/,
       /^\s*(then what|and then what)\b/
     ]],
-    ["bluff",    [/\b(we|i) (have|have got|ve got|hold|already have)\b.*\b(footage|film|video|proof|evidence|witness|statement|print|dna|log|record)/, /\b(the )?(footage|film|cctv|camera|log|record)s? (shows?|has|caught|proves?)\b/, /\bwe know you\b/, /\byour (prints?|dna|badge|card) (is|are|was|were) (on|at|in)\b/, /\bsomebody (saw|has said) you\b/, /\bi can prove\b/]],
+    /* A bluff is the detective ASSERTING they hold something they do not. It has
+       to be a first-person claim of possession. The old second pattern was
+       /(footage|log|record)s? (shows?|has|caught)/, which fires on "what does the
+       garage camera show" and "what do the access logs show" — plain questions
+       about what a record contains, answered by Cole refusing to be tricked and
+       then telling the detective to ask the exact question they had just asked. */
+    ["bluff",    [/\b(we|i)('ve)? ?(have|have got|ve got|hold|already have|got)\b[^?]*\b(footage|film|video|tape|proof|evidence|witness|statement|prints?|dna|logs?|records?)\b/,
+                  /\b(we|i)('ve)? ?(got|have) (you|him|her|it) on (camera|film|tape|cctv)\b/,
+                  /\b(our|the|this) (footage|film|cctv|camera|logs?|records?|evidence) (shows?|proves?|has|caught) (that )?(you|him|her)\b/,
+                  /\bwe know (you|that you)\b/,
+                  /\byour (prints?|dna|badge|card) (is|are|was|were) (on|at|in)\b/,
+                  /\bsomebody (saw|has said) you\b/,
+                  /\b(i|we) can prove\b/]],
     ["accuse",   [/\byou killed\b/, /\byou murdered\b/, /\byou did it\b/, /\byou strangled\b/, /\bi am charging you\b/, /\byou are the killer\b/, /\bit was you\b/, /\byou are under arrest\b/]],
     ["rapport",  [/\btake your time\b/, /\bno rush\b/, /\byou are not a suspect\b/, /\byoure not a suspect\b/, /\bnot in any trouble\b/, /\bthank you for\b/, /\bi appreciate\b/, /\bwould you like (a |some )?(water|tea|coffee|break|minute)/, /\bdo you want a (break|minute|moment)/, /\bi am sorry (for|about|to)\b/, /\bim sorry\b/, /\bi understand\b/, /\byou are doing (well|fine)\b/, /\bwe can stop\b/]],
     ["empathy",  [/\bthis must be\b/, /\bmust be (hard|difficult|awful|horrible|frightening)/, /\bare you (all ?right|okay|ok|coping|holding up)/, /\bhow are you (holding|coping|feeling)/, /\byou (seem|look) (upset|shaken|frightened|tired|exhausted)/, /\bit is not your fault\b/, /\bi know this is\b/, /\byou must be (frightened|scared|shaken|exhausted)/]],
