@@ -1283,13 +1283,36 @@ class Component extends DCLogic {
   normForSig(s) {
     return " " + String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim() + " ";
   }
+  /* Facts that break one of Hale's three claims — the 21:40 location, the
+     relationship, the last contact. Derived from the claim data rather than
+     listed, so it stays true if the case is re-authored.
+
+     These are deliberately OUTSIDE the content net. They are the documents the
+     accusation is built on, and the beat they belong to is presenting one to
+     Hale and watching the claim go. Letting a passing mention of "twenty-one
+     thirty-eight" in a Reyes deflection put the badge log on the board in
+     episode one hands the player a break condition they never went and got, and
+     the concession stops being something they earned. The authored `rev` path
+     still registers all four exactly as before. */
+  claimLinkedFacts() {
+    if (this._claimLinked) return this._claimLinked;
+    const s = {};
+    Object.keys((this.D && this.D.npcs) || {}).forEach((k) => {
+      const claims = this.D.npcs[k].claims || {};
+      Object.keys(claims).forEach((c) => (claims[c].breaks || []).forEach((id) => { s[id] = k + "." + c; }));
+    });
+    this._claimLinked = s;
+    return s;
+  }
   registerFromText(npcId, text) {
     const G = this.G, table = (this.D && this.D.factSignatures) || [];
     if (!text || !table.length) return [];
     const n = this.normForSig(text);
+    const claimLinked = this.claimLinkedFacts();
     const added = [];
     table.forEach((f) => {
       if (G.facts[f.id]) return;
+      if (claimLinked[f.id]) return;      // scripted concession path only
       if (f.speakers && npcId && f.speakers.indexOf(npcId) < 0) return;
       const hit = (f.sig || []).some((s) => (s instanceof RegExp) ? s.test(n) : n.indexOf(" " + s + " ") >= 0);
       if (!hit) return;

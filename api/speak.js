@@ -77,6 +77,24 @@ const protectedWords = new Set();
    this case. Everything else is ordinary English and does not belong in a guard.
    Evidence LABELS are never harvested: that is where "night", "junior",
    "partner", "still", "usable", "flags" and the token "20452300" came from. */
+/* Proper nouns are people, not facts. "What do you make of Priya" is a question
+   about a colleague and belongs to the model; "where was Priya at twenty to ten"
+   is reaching for an account of that night and does not. So names are held
+   separately and only block when the question also carries a fact-seeking frame.
+   Meridian and Farringdon stay unconditional: they are the building and the
+   alibi's street, not people. */
+const NAME_TOKENS = new Set(["marcus", "hale", "priya", "raman", "danny", "okonkwo",
+  "varga", "elias", "nadia", "osei", "lin", "cole"]);
+const properNouns = new Set();
+const FACT_FRAMES = [
+  /\bwhere (was|were|is|did|had)\b/,
+  /\bwhat time\b/,
+  /\bwhat (did|was|were)\b[a-z ]{0,24}\b(do|doing|say|saying|up to)\b/,
+  /\baccount for\b/,
+  /\bwhen (did|was|were)\b/,
+  /\bhow long (was|were|did)\b/,
+  /\bdid \w+ (go|leave|enter|swipe|come|walk)\b/
+];
 const NAMES = ["varga", "elias", "hale", "marcus", "priya", "raman", "danny", "okonkwo",
   "nadia", "osei", "meridian", "farringdon"];
 const SPECIFIC = ["kx19", "kx19 trb", "21 40", "2140", "twenty one forty", "twenty to ten",
@@ -106,6 +124,8 @@ try {
     const k = clean(text);
     if (!k) return;
     if (k.indexOf(" ") < 0 && !okSingle.has(k) && !/\d/.test(k)) return;
+    // A term made entirely of names — "priya", "marcus hale" — is a person.
+    if (k.split(" ").every((w) => NAME_TOKENS.has(w))) { properNouns.add(k); return; }
     protectedWords.add(k);
   };
 
@@ -116,13 +136,15 @@ try {
   });
   SPECIFIC.forEach(add);                                                    // 2
   NAMES.concat(TERMS).forEach(add);                                         // 3
+  NAME_TOKENS.forEach((n) => properNouns.add(n));
   Object.keys(D.npcs || {}).forEach((k) => (D.npcs[k].topics || []).forEach((t) => {
     if (t.claim) (t.k || []).forEach(add);                                  // 4
   }));
 } catch (e) {
   console.error("protectedWords: failed to build from alibi-data.js —", e && e.message);
 }
-console.log("[speak] protectedWords ready: " + protectedWords.size + " terms");
+console.log("[speak] protectedWords ready: " + protectedWords.size + " terms, "
+  + properNouns.size + " proper nouns (blocking only with a fact-seeking frame)");
 
 const BIBLES = { cole, counsel, danny, hale, lin, nadia, priya, reyes };
 
@@ -597,8 +619,17 @@ export default async function handler(req, res) {
   const inputStr = String(p.playerInput || "");
   const cleanLow = " " + String(inputStr).toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim() + " ";
   let hasProtected = false;
-  for (let kw of protectedWords) {
+  for (const kw of protectedWords) {
     if (cleanLow.indexOf(" " + kw + " ") >= 0) { hasProtected = true; break; }
+  }
+  if (!hasProtected) {
+    // A name on its own is a person and the model may talk about them. It blocks
+    // only when the question is reaching for that person's account of the night.
+    let named = false;
+    for (const n of properNouns) {
+      if (cleanLow.indexOf(" " + n + " ") >= 0) { named = true; break; }
+    }
+    if (named && FACT_FRAMES.some((re) => re.test(cleanLow))) hasProtected = true;
   }
   if (hasProtected) {
     return res.status(200).json({ error: true, reason: "protected" });
