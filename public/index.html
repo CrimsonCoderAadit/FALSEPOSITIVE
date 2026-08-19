@@ -319,7 +319,7 @@ button{cursor:pointer}
 
 <sc-if value="{{ scr.play }}">
 <div style="position:absolute;inset:0;display:flex;flex-direction:column;animation:fadeup .3s ease-out">
-  <div style="height:54px;flex:none;border-bottom:1px solid #27272a;display:flex;align-items:center;gap:18px;padding:0 20px;background:#0d0d10;overflow-x:auto;overflow-y:hidden;white-space:nowrap">
+  <div style="height:54px;flex:none;border-bottom:1px solid #27272a;display:flex;align-items:center;gap:18px;padding:0 20px;background:#0d0d10;overflow-x:auto;overflow-y:hidden;white-space:nowrap;position:relative;z-index:10">
     <div style="font-family:'Bodoni Moda',Didot,serif;font-size:19px;color:#f4efe5">FALSE P<span style="color:#c1121f">O</span>SITIVE</div>
     <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#a1a1aa;text-transform:uppercase">EP {{ epNo }} · {{ epTitle }}</div>
     <div style="flex:1"></div>

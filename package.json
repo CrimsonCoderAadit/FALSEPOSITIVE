@@ -3,9 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dossier": "node scripts/build-dossier.mjs"
+    "dossier": "node scripts/build-dossier.mjs",
+    "test:play": "playwright test tests/playthrough.spec.js --headed --project=webkit"
   },
   "dependencies": {
     "jsdom": "^29.1.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.1"
   }
 }
