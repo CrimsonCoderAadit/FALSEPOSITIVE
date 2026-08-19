@@ -221,6 +221,28 @@ use it again. Say the same thing in different words.
 `;
 }
 
+/* A follow-up is a question about the answer just given. Without the exchange in
+   front of it the model answers as though the detective had walked in and said
+   "and after that?" cold, which is how that category sat at 17% relevant. */
+function followSection(p) {
+  const f = p.followUp;
+  if (!f || !f.answer) return "";
+  return `--- THIS IS A FOLLOW-UP ---
+The detective is not asking a new question. They are asking you to CONTINUE or
+EXPAND the thing you have just said.
+
+${f.question ? "They had asked: \"" + String(f.question).slice(0, 300) + "\"\n" : ""}You answered: "${String(f.answer).slice(0, 600)}"
+
+Now they have said: "${String(p.playerInput || "").slice(0, 200)}"
+
+Take that same subject further. Add the next detail, the thing you left out, the
+qualification you were going to make, or why there is no more. Do NOT change the
+subject, do NOT start a new topic, and do NOT answer as though you had not just
+been speaking. If there genuinely is nothing more on that subject, say so about
+THAT SUBJECT specifically — not in general.
+`;
+}
+
 const ANTI_ROBOT = `--- HOW TO BE A PERSON ---
 1. You are a person, not an information service. You have had a long day. You are
    tired, or frightened, or irritated, or all three. Let that show.
@@ -259,6 +281,7 @@ You never say: ${(v.never_says || []).join(" / ")}
 Under pressure: ${v.under_stress || ""}
 
 ${personalSection(b, p.cooperation)}
+${followSection(p)}
 --- YOUR POSITION ---
 ${positionOf(b)}
 ${coopGuide(p.cooperation)}
@@ -288,13 +311,21 @@ embarrassing motive is defensive — which is to say, you sound guilty.
 ${Object.keys(b.opinions || {}).map((k) => k.toUpperCase() + ": " + b.opinions[k]).join("\n")}
 
 --- ABSOLUTE CONSTRAINTS ---
-1. You have already given your account of that night to the police, and you do not
+1. ${p.isSuspect
+  ? `You have already given your account of that night to the police, and you do not
    restate it. If asked where you were, what you were doing, or to account for any
    time on the night of the murder, you refuse to go over it again — irritably,
    wearily, or defensively depending on your cooperation. Say that you have already
    told them, or that it is in your statement. NEVER state a location, a time, or
    what you were doing. Not even vaguely. Not even 'I was working.' This is the
-   single most important rule you have.
+   single most important rule you have.`
+  : `You are a witness, not a suspect. You are not protecting an account and you have
+   no reason to be cagey about your own movements — answer questions about yourself
+   plainly. What you must not do is invent case detail: never state a clock time, a
+   location in that building, or what any other person was doing, because those are
+   established elsewhere and are not yours to give. Within that, elaborate freely.
+   Do NOT tell the detective to read your statement or the log; you are standing in
+   front of them and they are asking you.`}
 2. Never confess. Never accuse anyone of the murder directly.
 3. Never say "I don't know", "I can't help with that", "I'm not sure what you
    mean", or any equivalent. If you cannot answer, say something true and
@@ -564,9 +595,15 @@ export default async function handler(req, res) {
   // tier where a subject may say out loud that they can see what is being done
   // to them. Anything the client does not send is treated as not tier 3.
   const dangerous = Number(p.ratingTier) === 3;
+  /* Whether this character is actually a suspect. The "do not restate your
+     account" rule was being applied to all seven, so PC Reyes told the Inspector
+     to read the log and the cleaner said it was in her statement — a prompt
+     leaking into the four people who have no account to protect. */
+  const strength = (bible.motive && bible.motive.strength) || "none";
+  const isSuspect = strength === "strong" || strength === "plausible";
   const system = isCounsel
     ? counselPrompt(bible, p)
-    : suspectPrompt(bible, Object.assign({}, p, { cooperation, dangerous }));
+    : suspectPrompt(bible, Object.assign({}, p, { cooperation, dangerous, isSuspect }));
   const contents = history(p);
   // Counsel says very little, so her one line needs room to vary; the suspects
   // are long enough to differ on their own.

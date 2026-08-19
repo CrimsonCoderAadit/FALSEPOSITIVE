@@ -1698,7 +1698,7 @@ class Component extends DCLogic {
      the authored banks below run exactly as they did before it existed. */
 
   // Intents that can only change tone.
-  LLM_INTENTS = ["small", "rapport", "empathy", "personal", "personal_intrusive", "opinion", "meta", "nonsense"];
+  LLM_INTENTS = ["small", "rapport", "empathy", "personal", "personal_intrusive", "opinion", "meta", "nonsense", "follow"];
 
   // Read this as a list of reasons to say no. When uncertain, it says no.
   llmEligible(intent, m, ent, npc, ns, obj) {
@@ -1741,6 +1741,18 @@ class Component extends DCLogic {
       mood: this.moodOf(ns.trust),
       baseline: npc.baseline,
       recentTurns: mine.slice(0, -1).slice(-4).map((l) => ({ speaker: l.who === "you" ? "you" : "them", text: l.text })),
+      // A follow-up is about the answer just given. Handing the model the exchange
+      // it is being asked to continue is the difference between elaborating and
+      // starting again from nothing.
+      followUp: intent === "follow" ? (function () {
+        const hist = mine.slice(0, -1);
+        let answer = null, question = null;
+        for (let i = hist.length - 1; i >= 0; i--) {
+          if (!answer) { if (hist[i].who !== "you") answer = hist[i].text; }
+          else if (hist[i].who === "you") { question = hist[i].text; break; }
+        }
+        return answer ? { question: question, answer: answer } : null;
+      })() : null,
       episode: G.ep,
       questionNumber: ns.q,
       // Only tier 3 means anything upstream: it licenses a subject to say they
@@ -1758,7 +1770,7 @@ class Component extends DCLogic {
   // The tag the authored path would have shown for this intent. The player must
   // not be able to tell which side of the line an answer came from.
   llmTag(intent) {
-    return { meta: "IN CHARACTER · GUIDANCE", opinion: "OPINION", personal: "PERSONAL",
+    return { meta: "IN CHARACTER · GUIDANCE", opinion: "OPINION", personal: "PERSONAL", follow: "GOING ON",
       personal_intrusive: "PERSONAL · OFF THE RECORD",
       empathy: "OFF THE RECORD", rapport: "OFF THE RECORD", small: "OFF THE RECORD" }[intent] || "DEFLECTED";
   }

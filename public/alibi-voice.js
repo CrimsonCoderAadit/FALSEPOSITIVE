@@ -627,6 +627,22 @@ window.FP_VOICE = (function () {
 
   /* Intent classification patterns. Order matters — first match wins. */
   var intents = [
+    /* A follow-up is a question about the ANSWER JUST GIVEN, not a fresh subject.
+       There was no intent for it, so "and after that?" and "go on" fell through to
+       `fact`, matched no topic, and were answered as though the detective had
+       walked in and said them cold. It sits above everything except the two
+       intents that change the state of the room. `low` arrives space-padded. */
+    ["follow", [
+      /^\s*(and|so|well)\s*\??\s*$/,
+      /^\s*and (then|after that|the rest|what|now|next)\b/,
+      /^\s*(go on|carry on|keep going|continue)\b/,
+      /^\s*(tell me more|anything else|what else|is that all|nothing else)\b/,
+      /^\s*why not\b/,
+      /^\s*(are you sure|are you certain|you sure|how sure)\b/,
+      /^\s*(show me again|say that again|again please)\b/,
+      /^\s*what happened (next|then|after)\b/,
+      /^\s*(then what|and then what)\b/
+    ]],
     ["bluff",    [/\b(we|i) (have|have got|ve got|hold|already have)\b.*\b(footage|film|video|proof|evidence|witness|statement|print|dna|log|record)/, /\b(the )?(footage|film|cctv|camera|log|record)s? (shows?|has|caught|proves?)\b/, /\bwe know you\b/, /\byour (prints?|dna|badge|card) (is|are|was|were) (on|at|in)\b/, /\bsomebody (saw|has said) you\b/, /\bi can prove\b/]],
     ["accuse",   [/\byou killed\b/, /\byou murdered\b/, /\byou did it\b/, /\byou strangled\b/, /\bi am charging you\b/, /\byou are the killer\b/, /\bit was you\b/, /\byou are under arrest\b/]],
     ["rapport",  [/\btake your time\b/, /\bno rush\b/, /\byou are not a suspect\b/, /\byoure not a suspect\b/, /\bnot in any trouble\b/, /\bthank you for\b/, /\bi appreciate\b/, /\bwould you like (a |some )?(water|tea|coffee|break|minute)/, /\bdo you want a (break|minute|moment)/, /\bi am sorry (for|about|to)\b/, /\bim sorry\b/, /\bi understand\b/, /\byou are doing (well|fine)\b/, /\bwe can stop\b/]],
