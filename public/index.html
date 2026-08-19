@@ -1708,7 +1708,7 @@ class Component extends DCLogic {
   // what the game does; these are the fallbacks if an older data file is served.
   pmodel() {
     const p = this.D && this.D.counsel && this.D.counsel.pressureModel;
-    return p || { weights: { evidence: 25, reveal: 18, contra: 30, claimBreak: 35, aggression: 15, relevant: 10, social: 2, deflected: 4 }, arrive: 100, floor: 5, ceiling: 14, notice: 50 };
+    return p || { weights: { evidence: 25, reveal: 30, contra: 30, claimBreak: 35, aggression: 20, relevant: 22, social: 3, deflected: 6 }, arrive: 90, floor: 5, ceiling: 14, notice: 50 };
   }
   // Maximum one objection per three questions, and five sustained objections in an
   // interrogation before counsel is done objecting altogether. (Declared with the
@@ -1730,7 +1730,11 @@ class Component extends DCLogic {
     if (fresh > 0) { ns.contraSeen = G.contras.length; bump(w.contra * fresh, "contradiction ×" + fresh); }
     if (this._brokeClaim) bump(w.claimBreak, "break condition");
     if (sc.agg > 0.6) bump(w.aggression, "aggression");
-    if (sc.rel > 0.5) bump(w.relevant, "relevance");
+    /* Relevance is graded rather than a pass mark. A binary threshold meant a
+       detective asking steadily decent questions accrued nothing at all and
+       simply waited out the fourteen-question ceiling; now the pressure in the
+       room tracks how close to the bone the questions are. */
+    if (sc.rel >= 0.25) bump(Math.round(w.relevant * Math.min(1, sc.rel * 1.4)), "relevance " + sc.rel.toFixed(2));
     if (["rapport", "empathy", "small", "personal"].indexOf(intent) >= 0) bump(w.social, "small talk");
     else if (this._deflected) bump(w.deflected, "deflected");
     ns.pressure += add;

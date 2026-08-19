@@ -342,18 +342,22 @@ window.FP_DATA = {
     // questions, always by `ceiling`. `notice` is the first warning state in the
     // left panel. Kept as data so the balance sim reads the same numbers the
     // game does.
+    /* What summons counsel. Weighted so that a detective who is asking good
+       questions gets a solicitor even with nothing on the board — the old
+       numbers made documents the only thing that counted, and every player
+       without them simply waited out the fourteen-question ceiling. */
     pressureModel: {
       weights: {
         evidence: 25,   // a document put in front of the subject
-        reveal: 18,     // a question that turned up a new fact
+        reveal: 30,     // a question that turned up a new fact
         contra: 30,     // a contradiction caught (per contradiction)
         claimBreak: 35, // a break condition presented against a standing claim
-        aggression: 15, // agg > 0.6
-        relevant: 10,   // rel > 0.5
-        social: 2,      // rapport, empathy, small talk, personal
-        deflected: 4    // unmatched or deflected
+        aggression: 20, // agg > 0.6
+        relevant: 22,   // scaled by how relevant, from rel 0.25 upward
+        social: 3,      // rapport, empathy, small talk, personal
+        deflected: 6    // unmatched or deflected
       },
-      arrive: 100, floor: 5, ceiling: 14, notice: 50
+      arrive: 90, floor: 5, ceiling: 14, notice: 50
     }
   },
 
