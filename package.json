@@ -4,5 +4,8 @@
   "type": "module",
   "scripts": {
     "dossier": "node scripts/build-dossier.mjs"
+  },
+  "dependencies": {
+    "jsdom": "^29.1.1"
   }
 }

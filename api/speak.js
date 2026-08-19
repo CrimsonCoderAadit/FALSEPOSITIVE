@@ -39,6 +39,51 @@ import lin from "../characters/lin.json" with { type: "json" };
 import nadia from "../characters/nadia.json" with { type: "json" };
 import priya from "../characters/priya.json" with { type: "json" };
 import reyes from "../characters/reyes.json" with { type: "json" };
+import fs from "fs";
+import path from "path";
+import vm from "vm";
+
+const protectedWords = new Set();
+try {
+  const alibiDataPath = path.resolve(process.cwd(), "public/alibi-data.js");
+  const dataContent = fs.readFileSync(alibiDataPath, 'utf8');
+  const context = { window: {} };
+  vm.createContext(context);
+  vm.runInContext("window.dispatchEvent = function(){};\n" + dataContent, context);
+  const D = context.window.FP_DATA;
+
+  const addKeyword = (text) => {
+    if (!text) return;
+    protectedWords.add(String(text).toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim());
+  };
+  const addWordsOver4 = (text) => {
+    if (!text) return;
+    const words = String(text).toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(w => w.length > 4);
+    words.forEach(w => protectedWords.add(w));
+  };
+
+  if (D) {
+    Object.keys(D.npcs || {}).forEach(k => {
+      const npc = D.npcs[k];
+      (npc.topics || []).forEach(t => {
+        if ((t.rev && t.rev.length) || t.claim) {
+          (t.k || []).forEach(kw => addKeyword(kw));
+        }
+      });
+    });
+    Object.keys(D.ev || {}).forEach(id => {
+      addKeyword(id.replace(/_/g, " "));
+      addWordsOver4(D.ev[id].label);
+    });
+    Object.values(D.truth || {}).forEach(val => {
+      if (Array.isArray(val)) val.forEach(v => addKeyword(v.replace(/_/g, " ")));
+      else addKeyword(String(val).replace(/_/g, " "));
+    });
+  }
+} catch(e) {
+  console.error("Failed to parse alibi-data.js for protected keywords", e);
+}
+
 
 const BIBLES = { cole, counsel, danny, hale, lin, nadia, priya, reyes };
 
@@ -454,6 +499,15 @@ export default async function handler(req, res) {
   if (!p || typeof p !== "object") return res.status(200).json({ error: true, reason: "bad-request" });
 
   const inputStr = String(p.playerInput || "");
+  const cleanLow = " " + String(inputStr).toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim() + " ";
+  let hasProtected = false;
+  for (let kw of protectedWords) {
+    if (cleanLow.indexOf(" " + kw + " ") >= 0) { hasProtected = true; break; }
+  }
+  if (hasProtected) {
+    return res.status(200).json({ error: true, reason: "protected" });
+  }
+
   if (/(21:40|twenty to ten|half nine|nine o'?clock|that night)/i.test(inputStr) ||
       (/(where were you|what were you doing|account for|walk me through)/i.test(inputStr) && /(meridian|basement|server room)/i.test(inputStr))) {
     return res.status(200).json({ error: true, reason: "load_bearing" });
