@@ -4506,6 +4506,16 @@ class Component extends DCLogic {
   };
 
   playSeason1 = () => {
+    [this.cliffI, this.recapI, this.backI2].forEach((i) => { if (i) clearInterval(i); });
+    this.cliffI = this.recapI = this.backI2 = null;
+    this.clearBeat();
+    this.stopNarration();
+    this.tms.forEach(clearTimeout); this.tms = [];
+    this.pend = null;
+    this.G = this.fresh(this.G);
+    this.live.sup = 1;
+    this.resetTraces(0.2);
+
     this.G.season = 's1';
     this.D = window.FP_SEASONS.s1;
     this.VO = window.FP_SEASONS.s1.voice;
@@ -4522,6 +4532,16 @@ class Component extends DCLogic {
     this.up();
   };
   playSeason2 = () => {
+    [this.cliffI, this.recapI, this.backI2].forEach((i) => { if (i) clearInterval(i); });
+    this.cliffI = this.recapI = this.backI2 = null;
+    this.clearBeat();
+    this.stopNarration();
+    this.tms.forEach(clearTimeout); this.tms = [];
+    this.pend = null;
+    this.G = this.fresh(this.G);
+    this.live.sup = 1;
+    this.resetTraces(0.2);
+
     this.G.season = 's2';
     this.D = window.FP_SEASONS.s2;
     this.VO = window.FP_SEASONS.s2.voice;
