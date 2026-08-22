@@ -480,8 +480,32 @@
     render.__annotated = tpl.innerHTML;
     return render;
   }
+  function isTag(n, tag) {
+    return n && n.nodeType === Node.ELEMENT_NODE && n.tagName.toLowerCase() === tag;
+  }
+  function isBlankText(n) {
+    return n && n.nodeType === Node.TEXT_NODE && !(n.nodeValue ?? "").trim();
+  }
   function walkChildren(node, host) {
-    return [...node.childNodes].map((c) => walk(c, host)).filter((b) => b != null);
+    const nodes = [...node.childNodes];
+    const out = [];
+    for (let i = 0; i < nodes.length; i++) {
+      // <sc-else> is not a standalone directive: it only means anything as the
+      // partner of the <sc-if> immediately before it, whitespace aside. Pair them
+      // here so exactly one of the two branches can ever render.
+      if (isTag(nodes[i], "sc-if")) {
+        let j = i + 1;
+        while (isBlankText(nodes[j])) j++;
+        if (isTag(nodes[j], "sc-else")) {
+          out.push(walkIf(nodes[i], host, walkChildren(nodes[j], host)));
+          i = j;
+          continue;
+        }
+      }
+      const b = walk(nodes[i], host);
+      if (b != null) out.push(b);
+    }
+    return out;
   }
   var SLIDE_ID_VALUE_RE = /^[0-9a-f]{8}$/;
   var DECK_CONTROL_FLOW_RE = /^(sc-if|sc-for|sc-else|dc-import|x-import)$/;
@@ -554,6 +578,7 @@
     const tag = el.tagName.toLowerCase();
     if (tag === "sc-for") return walkFor(el, host);
     if (tag === "sc-if") return walkIf(el, host);
+    if (tag === "sc-else") return walkOrphanElse(el);
     if (tag === "x-import") return walkXImport(el, host);
     if (tag === "sc-helmet") return host.helmet(el);
     if (tag === "dc-import") return walkComponent(el, host);
@@ -643,7 +668,18 @@
       );
     };
   }
-  function walkIf(el, host) {
+  // An <sc-else> with no <sc-if> before it has no condition to be the inverse of.
+  // Render nothing and say so, rather than quietly emitting the branch alongside
+  // whatever the author expected to replace.
+  function walkOrphanElse(el) {
+    const where = (el.parentElement && el.parentElement.localName) || "template";
+    console.error(
+      "[dc-runtime] <sc-else> in <" + where + "> has no <sc-if> immediately before it. " +
+      "Nothing was rendered for it. Use two <sc-if>s with complementary conditions instead."
+    );
+    return () => null;
+  }
+  function walkIf(el, host, elseKids) {
     const valGet = compileAttr(el.getAttribute("value") || "");
     const hintRaw = el.getAttribute("hint-placeholder-val");
     const hintGet = hintRaw != null ? compileAttr(hintRaw) : null;
@@ -651,10 +687,11 @@
     return (vals, ctx, key) => {
       let v = valGet(vals);
       if (v === void 0 && hintGet && ctx?.__streamingNow) v = hintGet(vals);
-      return v ? h(
+      const branch = v ? kids : elseKids;
+      return branch ? h(
         getReact().Fragment,
         { key },
-        kids.map((b, j) => b(vals, ctx, j))
+        branch.map((b, j) => b(vals, ctx, j))
       ) : null;
     };
   }

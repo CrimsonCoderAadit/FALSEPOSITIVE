@@ -4,7 +4,11 @@
   "type": "module",
   "scripts": {
     "dossier": "node scripts/build-dossier.mjs",
-    "test:play": "playwright test tests/playthrough.spec.js --headed --project=webkit"
+    "test:play": "playwright test tests/playthrough.spec.js --headed --project=webkit",
+    "test:endings": "playwright test --config=playwright.matrix.config.js",
+    "narration": "node scripts/generate_narration.mjs",
+    "beats": "node scripts/beat_audit.mjs",
+    "test:fx": "playwright test --config=tests/fx.config.js"
   },
   "dependencies": {
     "jsdom": "^29.1.1"

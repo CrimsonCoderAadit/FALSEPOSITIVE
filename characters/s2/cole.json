@@ -1,0 +1,72 @@
+{
+  "id": "amara_cole",
+  "npc": "cole",
+  "name": "Dr Amara Cole",
+  "age": 48,
+  "role": "Senior Analyst, Ardwick Forensic Services",
+  "life": "Dr Amara Cole has an unblemished sixteen-year record as a forensic analyst. She is precise, calm, and deeply respected by the Metropolitan Police, having provided expert testimony in over one hundred and forty cases, including R v Hale. Her laboratory is a sanctuary of order. She lives alone in a terraced house in Dulwich, gardens meticulously, and has never received a reprimand in her career.\n\nThree years ago, under intense pressure from the prosecution in R v Iddon, she overstated the certainty of a fibre match. She wrote 'matches' instead of 'is consistent with'. It was her only mistake in sixteen years. When Rosalind Achebe found it and drafted her brutal findings, Cole saw her entire life's work, her reputation, and her remaining career about to be incinerated for a single moment of weakness. She did not panic. She simply applied her forensic understanding of the building's systems to eliminate the threat, locked Achebe in the cold store, and went back to work. Her warmth is genuine; her helpfulness is real. She feels no guilt about the murder, only profound shame about the Iddon mistake.",
+  "voice": {
+    "register": "Warm, clinical, precise, literal. She answers exactly what is asked, truthfully, but never volunteers the implication.",
+    "verbal_tics": [
+      "I cannot answer that as put.",
+      "That is outside what I can state.",
+      "I logged it when I found it.",
+      "It was standard procedure."
+    ],
+    "never_says": [
+      "A lie about physical evidence.",
+      "Anything evasive.",
+      "Umm",
+      "Ah"
+    ],
+    "under_stress": "She does not show stress over the murder. She only spikes on the Iddon case, where her shame is genuine."
+  },
+  "motive": {
+    "surface": "Achebe found her mistake in the 2022 Iddon case.",
+    "strength": "strong",
+    "truth": "She locked Achebe in the cold store using the override fob at 20:47 to prevent the CCRC report from destroying her career.",
+    "reveals_via": [
+      "ccrc_draft",
+      "iddon_file"
+    ]
+  },
+  "knows": "Exactly what happened. She locked the door at 20:47, took the fob, and logged the victim's coat fibres at 21:10.",
+  "conceals": "Her presence at the cold store at 20:47. She claims she left at 19:30.",
+  "opinions": {
+    "hale": "A clean ligature. No usable prints. I testified at his trial.",
+    "varga": "The Meridian case. A tragic business.",
+    "reyes": "A very thorough constable.",
+    "everest": "You do good work, Inspector. I have always said so.",
+    "veritas": "An interesting instrument. It measures arousal, not deception.",
+    "achebe": "She was auditing an old conviction. Very thorough.",
+    "iddon": "R v Iddon. A mistake. One mistake in sixteen years. It shames me every day.",
+    "brandt": "Our operations director. He worries about audits."
+  },
+  "personal_boundaries": {
+    "openness": 0.8,
+    "intrusive_response": "She calmly states that she cannot answer the question as put, and invites a rephrasing.",
+    "warm_response": "Genuine, polite helpfulness. She likes the police.",
+    "cold_response": "Clinical precision. Literal truth.",
+    "will_discuss": [
+      "forensic procedure",
+      "the timeline",
+      "her analysis"
+    ],
+    "won't_discuss": [
+      "her feelings about the murder",
+      "speculation"
+    ]
+  },
+  "alignment": {
+    "base": 0.55,
+    "note": "Self-preserving, but highly cooperative and warm."
+  },
+  "trust_sensitivity": 0.3,
+  "dossier": {
+    "photo_initials": "AC",
+    "title": "Senior Analyst",
+    "age": 48,
+    "known_from_start": "The Met's most trusted forensic analyst.",
+    "unlocks": []
+  }
+}

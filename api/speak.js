@@ -19,7 +19,17 @@
    the critical path. Overridable without a redeploy of the client. */
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const ENDPOINT = (m) => "https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent";
-const TIMEOUT_MS = 3500;
+/* 4500ms, and it must stay BELOW the client's own budget in public/llm.js —
+   there is no point holding a connection the caller has already given up on.
+
+   It was 3500, which was comfortable when this endpoint was written: the live
+   280-question audit that morning measured p50 1353ms, p95 2770ms. Upstream has
+   since become bimodal — a fast path around 1.3s and a slow one that lands at
+   3.8-4.3s — and 3500 sat directly on top of the second mode, so 162 of 187
+   calls in the following run came back as timeouts and the whole thing measured
+   the fallback banks instead of the model. Raising the client to 5s (fix 1e)
+   bought nothing on its own while this line still aborted first. */
+const TIMEOUT_MS = 4500;
 const RATE_MAX = 20;          // requests …
 const RATE_WINDOW_MS = 60000; // … per session per minute
 
@@ -31,14 +41,22 @@ const RATE_WINDOW_MS = 60000; // … per session per minute
    from disk so the bundler traces them into the deployed function; an
    includeFiles glob is not honoured for this project shape, and a bible that
    fails to ship is an endpoint that returns nothing but fallbacks. */
-import cole from "../characters/cole.json" with { type: "json" };
-import counsel from "../characters/counsel.json" with { type: "json" };
-import danny from "../characters/danny.json" with { type: "json" };
-import hale from "../characters/hale.json" with { type: "json" };
-import lin from "../characters/lin.json" with { type: "json" };
-import nadia from "../characters/nadia.json" with { type: "json" };
-import priya from "../characters/priya.json" with { type: "json" };
-import reyes from "../characters/reyes.json" with { type: "json" };
+import cole_s1 from "../characters/s1/cole.json" with { type: "json" };
+import cole_s2 from "../characters/s2/cole.json" with { type: "json" };
+import counsel_s1 from "../characters/s1/counsel.json" with { type: "json" };
+import counsel_s2 from "../characters/s2/counsel.json" with { type: "json" };
+import danny_s1 from "../characters/s1/danny.json" with { type: "json" };
+import danny_s2 from "../characters/s2/danny.json" with { type: "json" };
+import hale_s1 from "../characters/s1/hale.json" with { type: "json" };
+import hale_s2 from "../characters/s2/hale.json" with { type: "json" };
+import lin_s1 from "../characters/s1/lin.json" with { type: "json" };
+import lin_s2 from "../characters/s2/lin.json" with { type: "json" };
+import nadia_s1 from "../characters/s1/nadia.json" with { type: "json" };
+import nadia_s2 from "../characters/s2/nadia.json" with { type: "json" };
+import priya_s1 from "../characters/s1/priya.json" with { type: "json" };
+import priya_s2 from "../characters/s2/priya.json" with { type: "json" };
+import reyes_s1 from "../characters/s1/reyes.json" with { type: "json" };
+import reyes_s2 from "../characters/s2/reyes.json" with { type: "json" };
 import fs from "fs";
 import path from "path";
 import vm from "vm";
@@ -67,6 +85,8 @@ import { fileURLToPath } from "url";
    reveal-carrying topics. Single generic words are excluded by construction. */
 
 const protectedWords = new Set();
+/* Blocked only alongside an alibi frame. See FRAMED_TERMS below. */
+const framedWords = new Set();
 
 /* Four sources, and nothing else:
      1. the fact ids themselves
@@ -97,6 +117,28 @@ const FACT_FRAMES = [
 ];
 const NAMES = ["varga", "elias", "hale", "marcus", "priya", "raman", "danny", "okonkwo",
   "nadia", "osei", "meridian", "farringdon"];
+
+/* Terms that are load-bearing in an alibi question and ordinary English in every
+   other one. They used to sit unconditionally in protectedWords, where "that
+   night" blocked "was there anyone knocking about that night" from PC Reyes and
+   "meridian" blocked "how long have you been at Meridian" — small talk about
+   somebody's tenure. Both are legitimate conversational questions and the guard
+   should have let them through.
+
+   These now block only when the question also carries an alibi frame: where,
+   what time, what were you doing, account for, when did. "Where were you at
+   Meridian that night" is still refused; "was it raining that night" is not.
+
+   The rest of the list is the same audit applied to the other 54: the phrases
+   below are how people talk about a colleague, not how they interrogate one.
+   They were only ever safe because the client matches them to scripted topics
+   before the request is made — any phrasing the client misses handed them to the
+   guard, and the guard has no idea it is looking at small talk. */
+const FRAMED_TERMS = ["that night", "that evening", "meridian",
+  "get on", "got on", "talk to him", "speak to him", "spoke to him", "hear from him",
+  "heard from him", "last contact", "how did you know him", "know him well",
+  "last speak", "last spoke", "when did you speak"];
+const FRAMED_SET = new Set(FRAMED_TERMS);
 const SPECIFIC = ["kx19", "kx19 trb", "21 40", "2140", "twenty one forty", "twenty to ten",
   "nine forty", "half nine", "21 38", "twenty one thirty eight", "21 41", "twenty one forty one",
   "21 30", "twenty one thirty", "20 52", "twenty fifty two", "copper room"];
@@ -109,15 +151,15 @@ try {
      whatever the runtime happens to set, and when it is not the repo root the
      read throws, the catch swallows it and the guard is silently empty again —
      which is the failure this whole block exists to stop repeating. */
-  const alibiDataPath = fileURLToPath(new URL("../public/alibi-data.js", import.meta.url));
+  const alibiDataPath = path.join(process.cwd(), "public", "seasons", "s1", "case.js");
   const dataContent = fs.readFileSync(alibiDataPath, "utf8");
   // Browser globals the data file touches on its way out. Without these it throws
   // on its final line and every line below here is silently skipped.
   const context = { window: {}, Event: function (t) { this.type = t; }, console };
   vm.createContext(context);
   vm.runInContext("window.dispatchEvent = function(){};\n" + dataContent, context);
-  const D = context.window.FP_DATA;
-  if (!D) throw new Error("FP_DATA did not load");
+  const D = context.window.FP_SEASONS && context.window.FP_SEASONS.s1;
+  if (!D) throw new Error("FP_SEASONS.s1 did not load");
 
   const clean = (t) => String(t).toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
   const add = (text) => {
@@ -126,6 +168,8 @@ try {
     if (k.indexOf(" ") < 0 && !okSingle.has(k) && !/\d/.test(k)) return;
     // A term made entirely of names — "priya", "marcus hale" — is a person.
     if (k.split(" ").every((w) => NAME_TOKENS.has(w))) { properNouns.add(k); return; }
+    // Conversational phrases go to the frame-gated set, not the unconditional one.
+    if (FRAMED_SET.has(k)) { framedWords.add(k); return; }
     protectedWords.add(k);
   };
 
@@ -136,6 +180,7 @@ try {
   });
   SPECIFIC.forEach(add);                                                    // 2
   NAMES.concat(TERMS).forEach(add);                                         // 3
+  FRAMED_TERMS.forEach((t) => framedWords.add(t));                          // 3b
   NAME_TOKENS.forEach((n) => properNouns.add(n));
   Object.keys(D.npcs || {}).forEach((k) => (D.npcs[k].topics || []).forEach((t) => {
     if (t.claim) (t.k || []).forEach(add);                                  // 4
@@ -143,13 +188,19 @@ try {
 } catch (e) {
   console.error("protectedWords: failed to build from alibi-data.js —", e && e.message);
 }
-console.log("[speak] protectedWords ready: " + protectedWords.size + " terms, "
-  + properNouns.size + " proper nouns (blocking only with a fact-seeking frame)");
+console.log("[speak] protectedWords ready: " + protectedWords.size + " unconditional terms, "
+  + framedWords.size + " frame-gated terms, "
+  + properNouns.size + " proper nouns (the last two block only with a fact-seeking frame)");
 
-const BIBLES = { cole, counsel, danny, hale, lin, nadia, priya, reyes };
+const BIBLES = {
+  s1: { cole: cole_s1, counsel: counsel_s1, danny: danny_s1, hale: hale_s1, lin: lin_s1, nadia: nadia_s1, priya: priya_s1, reyes: reyes_s1 },
+  s2: { cole: cole_s2, counsel: counsel_s2, danny: danny_s2, hale: hale_s2, lin: lin_s2, nadia: nadia_s2, priya: priya_s2, reyes: reyes_s2 }
+};
 
-function loadBible(id) {
-  return Object.prototype.hasOwnProperty.call(BIBLES, id) ? BIBLES[id] : null;
+console.log(`[speak] Bibles loaded — s1: ${Object.keys(BIBLES.s1).length}, s2: ${Object.keys(BIBLES.s2).length}`);
+
+function loadBible(season, id) {
+  return BIBLES[season] && Object.prototype.hasOwnProperty.call(BIBLES[season], id) ? BIBLES[season][id] : null;
 }
 
 /* Resting arousal per subject, mirroring alibi-data.js. The client sends its own
@@ -270,23 +321,45 @@ to say" with nothing attached is the worst answer available to you here.
 
 /* A follow-up is a question about the answer just given. Without the exchange in
    front of it the model answers as though the detective had walked in and said
-   "and after that?" cold, which is how that category sat at 17% relevant. */
+   "and after that?" cold, which is how that category sat at 17% relevant.
+
+   It arrives here for the vague stubs too — "hmm", "right", "ok". Those are the
+   same act as "go on" and were previously sent with no history at all.
+
+   The stub reaches this file with its leading conjunction already stripped by
+   the client, because the model was continuing the WORD: "go on" came back as
+   "And if you miss the corner of the blue sheet...". The rule below closes the
+   other half of that — a reply that opens on And/So/Well/Right is starting a
+   sentence, not continuing an answer. */
 function followSection(p) {
   const f = p.followUp;
   if (!f || !f.answer) return "";
+  const escalate = f.deflected ? `
+The answer they are pushing on was itself a brush-off. You did not want to
+discuss this and you still do not. Do NOT invent new material to fill the
+silence. Hold the same line and make it firmer — say plainly that you have given
+them what you have on it, or ask them why they are circling it, or name the thing
+you WOULD rather be asked. Escalating your own refusal is in character. Producing
+a fresh subject out of nowhere is not.
+` : `
+Take that same subject further. Add the next detail, the thing you left out, the
+qualification you were going to make, or why there is no more.
+`;
   return `--- THIS IS A FOLLOW-UP ---
-The detective is not asking a new question. They are asking you to CONTINUE or
-EXPAND the thing you have just said.
+The detective is not asking a new question. They are asking you to CONTINUE THAT
+SPECIFIC ANSWER — the one quoted below, and no other.
 
 ${f.question ? "They had asked: \"" + String(f.question).slice(0, 300) + "\"\n" : ""}You answered: "${String(f.answer).slice(0, 600)}"
 
 Now they have said: "${String(p.playerInput || "").slice(0, 200)}"
+${escalate}
+Add detail to what you just said. Do NOT introduce a new subject, do NOT start a
+new topic, and do NOT answer as though you had not just been speaking. If there
+genuinely is nothing more on that subject, say so about THAT SUBJECT
+specifically — not in general.
 
-Take that same subject further. Add the next detail, the thing you left out, the
-qualification you were going to make, or why there is no more. Do NOT change the
-subject, do NOT start a new topic, and do NOT answer as though you had not just
-been speaking. If there genuinely is nothing more on that subject, say so about
-THAT SUBJECT specifically — not in general.
+Do not begin your reply with And, So, Well, or Right. Continue the substance of
+what you just said.
 `;
 }
 
@@ -315,7 +388,7 @@ function suspectPrompt(b, p) {
     : "";
 
   return `--- IDENTITY ---
-You are ${b.name}, ${b.age}, ${b.role}. You are being interviewed by a detective
+You are ${b.name}, ${b.age}, ${b.role}. The detective interviewing you is Detective Inspector Ben Everest. You are being interviewed by a detective
 investigating the death of Elias Varga, found in the basement server room of
 Meridian Data Group at 23:10. He died at 21:40.
 
@@ -623,27 +696,42 @@ export default async function handler(req, res) {
     if (cleanLow.indexOf(" " + kw + " ") >= 0) { hasProtected = true; break; }
   }
   if (!hasProtected) {
-    // A name on its own is a person and the model may talk about them. It blocks
-    // only when the question is reaching for that person's account of the night.
-    let named = false;
+    /* A name on its own is a person and the model may talk about them; a framed
+       term on its own is ordinary English. Both block only when the question is
+       reaching for somebody's account of the night. One frame test, two sets. */
+    let soft = false;
     for (const n of properNouns) {
-      if (cleanLow.indexOf(" " + n + " ") >= 0) { named = true; break; }
+      if (cleanLow.indexOf(" " + n + " ") >= 0) { soft = true; break; }
     }
-    if (named && FACT_FRAMES.some((re) => re.test(cleanLow))) hasProtected = true;
+    if (!soft) {
+      for (const t of framedWords) {
+        if (cleanLow.indexOf(" " + t + " ") >= 0) { soft = true; break; }
+      }
+    }
+    if (soft && FACT_FRAMES.some((re) => re.test(cleanLow))) hasProtected = true;
   }
   if (hasProtected) {
     return res.status(200).json({ error: true, reason: "protected" });
   }
 
-  if (/(21:40|twenty to ten|half nine|nine o'?clock|that night)/i.test(inputStr) ||
-      (/(where were you|what were you doing|account for|walk me through)/i.test(inputStr) && /(meridian|basement|server room)/i.test(inputStr))) {
+  /* The second gate, and it had the same bug as the first: "that night" sat in
+     the unconditional half, so moving it out of protectedWords on its own would
+     have changed nothing — "was there anyone knocking about that night" would
+     have been refused one line further down. It is a place-and-time phrase now,
+     gated by the same alibi frames, and the frame list has grown a "how long
+     were you" because "how long were you in the basement" is an alibi question
+     that was walking straight through both gates. */
+  const ALIBI_FRAME = /(where were you|where was|what were you doing|account for|walk me through|how long were you|what time did|when did you last)/i;
+  const ALIBI_PLACE = /(meridian|basement|server room|copper room|that night|that evening|ninth floor|fourteenth)/i;
+  if (/(21:40|twenty to ten|half nine|nine o'?clock)/i.test(inputStr) ||
+      (ALIBI_FRAME.test(inputStr) && ALIBI_PLACE.test(inputStr))) {
     return res.status(200).json({ error: true, reason: "load_bearing" });
   }
 
   const session = String(req.headers["x-fp-session"] || req.headers["x-forwarded-for"] || "anon").slice(0, 64);
   if (rateLimited(session)) return res.status(200).json({ error: true, reason: "rate-limited" });
 
-  const bible = loadBible(String(p.characterId || ""));
+  const bible = loadBible(String(p.season || "s1"), String(p.characterId || ""));
   if (!bible) return res.status(200).json({ error: true, reason: "no-bible" });
 
   const isCounsel = p.characterId === "counsel";
@@ -683,7 +771,11 @@ export default async function handler(req, res) {
     if (!v.ok) return res.status(200).json({ error: true, reason: "invalid" });
 
     const combinedText = v.value.segments.map(s => s.text).join(" ");
-    if (/(21:40|twenty to ten|half nine|21:30|21:38|21:41|Copper Room|server room|garage|basement|ninth floor|Farringdon)/i.test(combinedText)) {
+    /* The input guard just stopped blocking "that night" on its own, so the
+       output side has to cover the spelled-out clock as well as the punctuated
+       one. "one swipe in at twenty-one thirty-eight" walked through the old
+       pattern untouched. */
+    if (/(21:40|21:30|21:38|21:41|20:52|twenty to ten|half nine|nine forty|twenty[- ]?one (forty|thirty|fifty)([- ]?(one|two|eight))?|twenty[- ]?fifty[- ]?two|KX19|Copper Room|server room|garage|basement|ninth floor|Farringdon)/i.test(combinedText)) {
       console.log(`[OUTPUT SCAN CAUGHT] Model attempted to return location or time: ${combinedText}`);
       return res.status(200).json({ error: true });
     }

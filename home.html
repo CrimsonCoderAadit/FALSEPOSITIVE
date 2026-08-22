@@ -1,0 +1,3676 @@
+<html><head><style>
+    .sc-placeholder{background:color-mix(in srgb,currentColor 8%,transparent);
+      border:1px solid color-mix(in srgb,currentColor 50%,transparent);
+      border-radius:2px;box-sizing:border-box;overflow:hidden}
+    @keyframes sc-shine{0%{background-position:100% 50%}100%{background-position:0% 50%}}
+    html.sc-dc-streaming .sc-placeholder,
+    html.sc-dc-streaming .sc-interp.sc-missing{position:relative;
+      background:color-mix(in srgb,currentColor 5%,transparent);
+      border-color:transparent}
+    html.sc-dc-streaming .sc-placeholder::before,
+    html.sc-dc-streaming .sc-interp.sc-missing::before{content:'';
+      position:absolute;inset:0;pointer-events:none;
+      background:linear-gradient(90deg,rgba(217,119,87,0) 25%,rgba(247,225,211,.95) 37%,rgba(217,119,87,0) 63%);
+      background-size:400% 100%;animation:sc-shine 1.4s ease infinite}
+    html.sc-dc-streaming .sc-placeholder:nth-child(n+9 of .sc-placeholder)::before,
+    html.sc-dc-streaming .sc-interp.sc-missing:nth-child(n+9 of .sc-interp.sc-missing)::before{animation:none;
+      background:color-mix(in srgb,currentColor 8%,transparent)}
+    .sc-placeholder-error{padding:4px 8px;font:11px/1.4 ui-monospace,monospace;
+      color:color-mix(in srgb,currentColor 70%,transparent);word-break:break-word}
+    .sc-interp.sc-missing{display:inline-block;width:2em;height:1em;overflow:hidden;
+      vertical-align:text-bottom;background:rgba(255,255,255,.3);border:1px solid rgba(0,0,0,.5);
+      border-radius:2px;box-sizing:border-box;color:transparent;
+      user-select:none}
+    .sc-interp.sc-unresolved{font-family:ui-monospace,monospace;font-size:.85em;
+      color:color-mix(in srgb,currentColor 50%,transparent);
+      background:color-mix(in srgb,currentColor 10%,transparent);border-radius:3px;
+      padding:0 3px}
+    .sc-host.sc-has-error{position:relative}
+    .sc-logic-error{position:absolute;top:8px;left:8px;z-index:2147483647;max-width:60ch;
+      padding:6px 10px;background:#b00020;color:#fff;font:12px/1.4 ui-monospace,monospace;
+      border-radius:4px;white-space:pre-wrap;pointer-events:none}
+    /* Mirrors PRINT_BASELINE_CSS in apps/web deck-stage-export.ts — keep both
+       in sync until dc-runtime regains a build step. */
+    @media print {
+      @page { margin: 0.5cm; }
+      figure, table { break-inside: avoid; }
+      #dc-root, #dc-root > .sc-host { height: auto; }
+      *, *::before, *::after {
+        print-color-adjust: exact; -webkit-print-color-adjust: exact;
+        backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+        animation-delay: -99s !important; animation-duration: .001s !important;
+        animation-iteration-count: 1 !important; animation-fill-mode: both !important;
+        animation-play-state: running !important; transition-duration: 0s !important;
+      }
+    }
+  </style><title>FALSE POSITIVE — The Black Box Murders</title>
+
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script><style>x-dc{display:none!important}</style><script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script><script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
+<script src="./blur.js"></script>
+<link rel="preload" as="image" href="alibi_intro_bg.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="alibi_intro_scene.jpg" fetchpriority="high">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;1,6..96,400&amp;family=Outfit:wght@300;400;500;600&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet" data-dc-tpl="1"><style data-dc-tpl="2">
+html,body{margin:0;padding:0;background:#09090b}
+*{box-sizing:border-box}
+a{color:#c1121f;text-decoration:none}
+a:hover{color:#e0424a}
+::selection{background:#a4161a;color:#f6f1e7}
+input,button{font:inherit;color:inherit}
+button{cursor:pointer}
+@keyframes glitch{0%,92%,100%{transform:none;opacity:1}93%{transform:translateX(-3px);opacity:.7}94%{transform:translateX(4px)}95%{transform:none}96%{opacity:.4}97%{opacity:1}}
+@keyframes scan{0%{transform:translateY(-110%)}100%{transform:translateY(110%)}}
+@keyframes slam{from{transform:scale(1.15);opacity:.2}to{transform:scale(1);opacity:1}}
+@keyframes drop{from{opacity:0;transform:translateY(-26px)}60%{opacity:1}to{opacity:1;transform:none}}
+@keyframes fadeup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes flash{0%,100%{box-shadow:0 0 0 0 rgba(193,18,31,0)}50%{box-shadow:0 0 0 5px rgba(193,18,31,.9)}}
+@keyframes tick{0%,100%{background:transparent}30%{background:rgba(92,142,99,.28)}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(6%,-4%) scale(1.12)}100%{transform:translate(0,0) scale(1)}}
+@keyframes drift2{0%{transform:translate(0,0) scale(1.1)}50%{transform:translate(-7%,5%) scale(1)}100%{transform:translate(0,0) scale(1.1)}}
+@keyframes slidein{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes rows{0%{transform:translateY(0)}100%{transform:translateY(-50%)}}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes dash{to{stroke-dashoffset:-600}}
+@keyframes wordin{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes labelin{from{opacity:0;letter-spacing:.7em}to{opacity:1;letter-spacing:.25em}}
+@keyframes rulein{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes backout{to{opacity:0;filter:blur(8px);transform:translateY(-24px)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes runstring{to{stroke-dashoffset:0}}
+@keyframes dimout{from{opacity:1}to{opacity:.06}}
+@keyframes slackout{from{opacity:.85}to{opacity:.09}}
+@keyframes sweep{from{transform:translateY(-120%)}to{transform:translateY(520%)}}
+@keyframes fill{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes ratepulse{0%{box-shadow:0 0 0 0 rgba(92,142,99,0)}30%{box-shadow:0 0 0 3px rgba(92,142,99,.5)}100%{box-shadow:0 0 0 0 rgba(92,142,99,0)}}
+@keyframes ratedrop{0%{box-shadow:0 0 0 0 rgba(217,163,75,0)}30%{box-shadow:0 0 0 3px rgba(217,163,75,.5)}100%{box-shadow:0 0 0 0 rgba(217,163,75,0)}}
+@keyframes thinkdot{0%,60%,100%{opacity:.18;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#33333a}
+::-webkit-scrollbar-track{background:#0e0e11}
+</style><script src="./seasons/s1/case.js" data-dc-tpl="3"></script><script src="./seasons/s1/voice.js" data-dc-tpl="4"></script><script src="./seasons/s2/case.js" data-dc-tpl="5"></script><script src="./seasons/s2/voice.js" data-dc-tpl="6"></script><script src="./alibi-dossier.js" data-dc-tpl="7"></script><script src="./llm.js" data-dc-tpl="8"></script></head>
+<body>
+<div id="dc-root"><div class="sc-host" data-sc-name="Root"><div data-dc-tpl="9" style="height: 100vh; width: 100%; overflow: hidden; background: rgb(9, 9, 11); color: rgb(228, 228, 231); font-family: &quot;Cormorant Garamond&quot;, serif; position: relative;"><div data-dc-tpl="11" style="position: absolute; inset: 0px; background: radial-gradient(at 50% 40%, rgba(23, 23, 28, 0.85) 0%, rgba(9, 9, 11, 0.95) 70%), url(&quot;&quot;) center center / cover no-repeat; filter: blur(10px); transform: scale(1.05);"></div><div data-dc-tpl="12" style="position: absolute; inset: 0px; background: radial-gradient(at 50% 40%, rgba(23, 23, 28, 0.85) 0%, rgba(9, 9, 11, 0.95) 70%), url(&quot;./alibi_intro_bg.jpg&quot;) center center / cover no-repeat; transition: opacity 0.4s ease-out;"></div><div data-dc-tpl="13" style="position: absolute; inset: 0px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;">
+  <div data-dc-tpl="14" style="position: absolute; inset: 0px; background: repeating-linear-gradient(rgba(255, 255, 255, 0.035) 0px, rgba(255, 255, 255, 0.035) 1px, transparent 1px, transparent 3px); pointer-events: none;"></div>
+  <div data-dc-tpl="15" style="position: absolute; left: 0px; right: 0px; height: 120px; background: linear-gradient(transparent, rgba(193, 18, 31, 0.1), transparent); animation: 4.5s linear 0s infinite normal none running scan; pointer-events: none;"></div>
+  <div data-dc-tpl="16" style="font-family: Outfit, sans-serif; text-transform: uppercase; letter-spacing: 0.34em; font-size: 11px; color: rgb(139, 131, 120); margin-bottom: 26px;"><span class="sc-interp">METROPOLITAN POLICE · SERIOUS CRIME</span> &nbsp;·&nbsp; <span class="sc-interp">CASE No. 7741-M</span> &nbsp;·&nbsp; D.I. BEN EVEREST</div>
+  <div data-dc-tpl="17" style="font-family: &quot;Bodoni Moda&quot;, Didot, serif; font-size: 96px; line-height: 0.9; letter-spacing: 0.02em; color: rgb(244, 239, 229); animation: 5s steps(1) 0s infinite normal none running glitch; text-align: center;">FALSE P<span data-dc-tpl="18" style="color: rgb(193, 18, 31);">O</span>SITIVE</div>
+  <div data-dc-tpl="19" style="width: 420px; height: 1px; background: linear-gradient(to right, transparent, rgb(164, 22, 26), transparent); margin: 26px 0px 20px;"></div>
+  <div data-dc-tpl="20" style="font-family: Outfit, sans-serif; text-transform: uppercase; letter-spacing: 0.5em; font-size: 14px; color: rgb(212, 212, 216);"></div>
+  <div data-dc-tpl="21" style="margin-top: 44px; max-width: 520px; text-align: center; font-size: 16px; line-height: 1.75; color: rgb(161, 161, 170);"></div>
+  <button data-dc-tpl="22" style="margin-top: 44px; background: rgb(164, 22, 26); border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 14px 30px; font-family: Outfit, sans-serif; font-size: 11px; letter-spacing: 0.24em; color: rgb(246, 241, 231); text-transform: uppercase;">PRESS SPACE TO BEGIN</button></div>
+
+    <div data-dc-tpl="531" style="font-family: &quot;Bodoni Moda&quot;, Didot, serif; font-size: 72px; line-height: 1; letter-spacing: 0.02em; color: rgb(244, 239, 229); animation: 5s steps(1) 0s infinite normal none running glitch;">FALSE P<span data-dc-tpl="532" style="color: rgb(193, 18, 31);">O</span>SITIVE</div>
+  </div>
+
+  <div data-dc-tpl="533" style="display: flex; justify-content: center; gap: 14px; margin-top: 20px;">
+    <button data-dc-tpl="534" style="background: rgb(164, 22, 26); border-width: medium; border-style: none; border-color: currentcolor; border-image: none; padding: 13px 24px; font-family: Outfit, sans-serif; font-size: 10px; letter-spacing: 0.2em; color: rgb(246, 241, 231); text-transform: uppercase;">CONTINUE TO EPILOGUE ▸</button>
+  </div>
+      <sc-else data-dc-tpl="683">
+        <div data-dc-tpl="684" style="font-size: 16px; line-height: 1.6; color: rgb(82, 82, 91);">LOCKED. Complete Season 1 with a correct verdict to unlock.</div>
+      </sc-else>
+    
+    
+    <div data-dc-tpl="685" style="margin-top: 30px; text-align: center;">
+      <button data-dc-tpl="686" style="background: transparent; border: 1px solid rgb(63, 63, 70); padding: 10px 20px; font-family: Outfit, sans-serif; font-size: 9px; letter-spacing: 0.2em; color: rgb(113, 113, 122); text-transform: uppercase;">RESET PROGRESS</button>
+    </div>
+  
+
+
+
+</div></div>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+  state = { v: 0 };
+  nodes = {};
+  tms = [];
+  N = 600;
+  t = 0;
+  ch = { eda: [], cardio: [], resp: [], tremor: [] };
+  cv = { eda: 0.2, cardio: 0.2, resp: 0.3, tremor: 0.15 };
+  tgt = { tremor: 0.15 };
+  live = { anx: 0.2, base: 0.2, deflect: false, sup: 1, decay: true };
+  // Objection budget. At most one objection every OBJ_GAP questions, and at most
+  // MAX_SUSTAINED sustained objections in a single interrogation.
+  OBJ_GAP = 3;
+  MAX_SUSTAINED = 5;
+  // Questions owed to each suspect before the accusation opens. The two
+  // calibration controls count towards it.
+  CONTACT_NEED = 3;
+
+  fresh(preserve = {}) {
+    return {
+      season: preserve.season || 's1',
+      seasonProgress: preserve.seasonProgress || { s1: { status: 'unplayed' }, s2: { status: 'unplayed' } },
+      scr: "cold", backI: 0, backLines: 0, briefFor: 1, recapOf: 1,
+      ep: 1, npcId: null, boardOpen: false, input: "",
+      facts: {}, board: [], ns: {}, lines: {}, quotes: {},
+      presenting: null, dirLog: [], contras: [], strings: [], objection: null,
+      counselCard: null, toast: null, doneEps: {}, clock: 1420, typing: false,
+      recapBeat: -1, recapBeats: [], cliffCount: 5, peaks: [], flash: {},
+      taught: false, maxTier: 0, turn: 0, nadiaContra: false, seenSeason2: false,
+      acc: { sel: null, made: {}, attempts: 0, msg: null, lastPair: [] }, verdict: null,
+      epStats: { 1: { f: 0, c: 0, q: 0 }, 2: { f: 0, c: 0, q: 0 }, 3: { f: 0, c: 0, q: 0 } },
+      objDone: {}, objFlash: {}, help: false, hintSeen: {}, hintFor: 0,
+      booting: false, bootDone: false, coach: null, coachDone: false,
+      // Character dossier. `met` is first contact; `dos` is the set of unlock
+      // ids established so far, in discovery order, per character. Nothing in
+      // here is ever read by scoring or by the accusation — it is a record of
+      // what the detective has established, kept for the detective.
+      met: {}, dos: {}, dosOpen: false, dosSel: null,
+      spike: null, idleAt: 0, fromSelect: false,
+      rating: 50, ratingHist: [], ratingCurve: [50], lastTier: 0, tierLog: [], ratePanel: false, ratePulse: null, lastProgress: 0,
+      tierTime: { 0: 0, 1: 0, 2: 0, 3: 0 }, rateLow: 50, rateHigh: 50,
+      backReady: false, backOut: false, backHold: false,
+      // Responsive UI state only — never read by scoring, rating, or any game rule.
+      vw: (typeof window !== "undefined" ? window.innerWidth : 1440),
+      railOpen: false, veritasOpen: true,
+      // Live dialogue. `thinking` holds the speaker's name while a model call is
+      // in flight; `demo` (Ctrl+Shift+D) forces every turn onto scripted content
+      // and bypasses the network entirely.
+      thinking: null, demo: !!(window.FP_LLM && window.FP_LLM.isDemo()), llmTurns: 0
+    };
+  }
+
+  G = this.fresh(this.G || {});
+
+  // ---------- lifecycle ----------
+  componentDidMount() {
+    this.reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const boot = () => {
+      if (!window.FP_SEASONS) return false;
+      this.D = window.FP_SEASONS[this.G.season];
+      this.VO = window.FP_SEASONS[this.G.season].voice;
+      this.resetTraces(0.2);
+
+      this.up();
+      return true;
+    };
+    if (!boot()) {
+      this.bootI = setInterval(() => { if (boot()) { clearInterval(this.bootI); this.bootI = null; } }, 50);
+      this.onData = () => boot();
+      window.addEventListener("fp-data-ready", this.onData);
+      window.addEventListener("fp-voice-ready", this.onData);
+    }
+    this.onKey = (e) => {
+      const tag = (e.target && e.target.tagName) || "";
+      const typing = tag === "INPUT" || tag === "TEXTAREA";
+      const G = this.G;
+      // Ctrl+Shift+D — the venue escape hatch. Every turn goes to authored content
+      // and nothing touches the network. Deliberately handled before the
+      // input-focus bail-out, so it works with the cursor in the question box.
+      if (e.shiftKey && (e.ctrlKey || e.metaKey) && (e.key === "D" || e.key === "d")) {
+        e.preventDefault();
+        G.demo = window.FP_LLM ? window.FP_LLM.toggleDemo() : true;
+        this.toast(G.demo ? "DEMO MODE ON" : "DEMO MODE OFF",
+          G.demo ? "ALL DIALOGUE SERVED FROM SCRIPT · NETWORK BYPASSED" : "LIVE DIALOGUE RESTORED · SCRIPT STILL AUTHORITATIVE ON THE CASE");
+        this.up();
+        return;
+      }
+      if (e.shiftKey && (e.ctrlKey || e.metaKey) && (e.key === "U" || e.key === "u")) {
+        e.preventDefault();
+        G.seasonProgress.s1.status = 'complete';
+        G.seasonProgress.s1.correct = true;
+        this.toast("DEVELOPER OVERRIDE", "ALL SEASONS UNLOCKED");
+        this.up();
+        return;
+      }
+      if (e.key === "Escape") {
+        if (G.objection) return;
+        if (G.dosOpen) { this.closeDossier(); return; }
+        if (G.boardOpen) { this.toggleBoard(); return; }
+        if (G.help) { G.help = false; this.up(); return; }
+        if (G.railOpen) { G.railOpen = false; this.up(); return; }
+      }
+      if (typing) return;
+      if ((e.key === "b" || e.key === "B") && this.uiFor().board) { e.preventDefault(); this.toggleBoard(); }
+      if ((e.key === "d" || e.key === "D") && (G.scr === "play" || G.scr === "select")) { e.preventDefault(); this.toggleDossier(); }
+      if (e.key === "Backspace" && G.scr === "back") { e.preventDefault(); this.backPrev(); return; }
+      if (e.key === " " || e.key === "Enter") {
+        if (G.scr === "cold") { e.preventDefault(); this.beginBack(); }
+        else if (G.scr === "back") { e.preventDefault(); this.backNext(); }
+        else if (G.scr === "brief") { e.preventDefault(); this.beginPlay(); }
+        else if (G.scr === "cliff") { e.preventDefault(); this.cliffSkip(); }
+        else if (G.scr === "recap") { e.preventDefault(); this.recapSkip(); }
+      }
+    };
+    window.addEventListener("keydown", this.onKey);
+    // Viewport width for the responsive breakpoints (play-screen rail/VERITAS
+    // drawers, accusation-board scale). rAF-coalesced so a drag-resize doesn't
+    // flood re-renders. Layout concern only — never read by game logic.
+    this._resizeQueued = false;
+    this.onResize = () => {
+      if (this._resizeQueued) return;
+      this._resizeQueued = true;
+      requestAnimationFrame(() => {
+        this._resizeQueued = false;
+        const w = window.innerWidth;
+        if (w !== this.G.vw) { this.G.vw = w; this.up(); }
+      });
+    };
+    window.addEventListener("resize", this.onResize);
+    this.grainI = setInterval(() => this.backAtmosphere(), 100);
+    this.rafId = requestAnimationFrame(this.tick);
+  }
+
+  componentWillUnmount() {
+    if (this.grainI) clearInterval(this.grainI);
+    this.tms.forEach(clearTimeout);
+    this.tms = [];
+    [this.bootI, this.cliffI, this.recapI, this.backI2].forEach((i) => { if (i) clearInterval(i); });
+    if (this.rafId) cancelAnimationFrame(this.rafId);
+    window.removeEventListener("keydown", this.onKey);
+    if (this.onData) window.removeEventListener("fp-data-ready", this.onData);
+    if (this.onResize) window.removeEventListener("resize", this.onResize);
+    window.removeEventListener("pointermove", this.onMove);
+    window.removeEventListener("pointerup", this.onUp);
+  }
+
+  up() { this.setState((s) => ({ v: s.v + 1 })); }
+  after(ms, fn) { const id = setTimeout(() => { this.tms = this.tms.filter((x) => x !== id); fn(); }, ms); this.tms.push(id); return id; }
+  ref(k) {
+    this._rc = this._rc || {};
+    if (!this._rc[k]) this._rc[k] = (el) => { this.nodes[k] = el; };
+    return this._rc[k];
+  }
+  uiFor() {
+    const n = this.G.ep, play = this.G.scr === "play";
+    return { poly: play && n === 3, board: (play && n >= 2) || this.G.scr === "acc", counsel: play && n === 3 };
+  }
+
+  // ---------- polygraph ----------
+  resetTraces(base) {
+    this.live.base = base;
+    for (const k of ["eda", "cardio", "resp", "tremor"]) {
+      const a = [];
+      for (let i = 0; i < this.N; i++) a.push(base + (Math.random() - 0.5) * 0.02);
+      this.ch[k] = a;
+    }
+    this.cv = { eda: base, cardio: base, resp: base, tremor: base };
+    this.tgt.tremor = base;
+    this.live.anx = base;
+    this._prevAnx = base;
+    this._card = 0;
+  }
+
+  gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) * 0.024; }
+
+  tick = (ts) => {
+    this.rafId = requestAnimationFrame(this.tick);
+    if (!this._last) this._last = 0;
+    if (ts - this._last < 50) return;
+    this._last = ts;
+    this.t += 0.05;
+    const L = this.live;
+    if (L.decay && !this.G.typing) L.anx += (L.base - L.anx) * 0.006;
+    L.anx = Math.max(0, Math.min(1, L.anx));
+
+    this.cv.eda += (L.anx - this.cv.eda) * 0.018;
+    const d = L.anx - this._prevAnx;
+    this._prevAnx = L.anx;
+    this._card = Math.max(this._card * 0.92, Math.min(1, Math.abs(d) * 16));
+    this.cv.cardio = L.base * 0.55 + this._card * 0.75 + 0.04 * Math.sin(this.t * 3.3);
+    const s = Math.sin(this.t * 1.15);
+    this.cv.resp = L.deflect
+      ? L.base * 0.75 + 0.3 * Math.abs(Math.sin(this.t * 2.6)) * (0.55 + 0.45 * Math.sin(this.t * 8.1))
+      : L.base * 0.7 + 0.2 + 0.17 * s;
+    this.cv.tremor += (this.tgt.tremor - this.cv.tremor) * 0.11;
+
+    for (const k of ["eda", "cardio", "resp", "tremor"]) {
+      const idle = 0.012 * Math.sin(this.t * (k === "resp" ? 1.7 : 5.1) + (k === "eda" ? 1 : 0));
+      const nz = this.gauss() * (this.tierOf() === 2 ? 1.15 : 1);
+      const v = Math.max(0.01, Math.min(1, this.cv[k] + nz + idle));
+      const a = this.ch[k];
+      a.push(v);
+      if (a.length > this.N) a.shift();
+    }
+    if (this.G.typing) { const sc = this.nodes.scroll; if (sc) sc.scrollTop = sc.scrollHeight; }
+    this.idleCheck();
+    this.paintBackWave();
+    this.paint();
+  };
+
+  paint() {
+    if (!this.uiFor().poly) return;
+    const L = this.live, sup = Math.max(0.05, Math.min(1.6, L.sup * this.supMod())), base = L.base, H = 48, W = 300;
+    for (const k of ["eda", "cardio", "resp", "tremor"]) {
+      const el = this.nodes[k + "Line"];
+      const a = this.ch[k];
+      if (el && a.length) {
+        let p = "";
+        for (let i = 0; i < a.length; i++) {
+          const v = Math.max(0, Math.min(1, base + (a[i] - base) * sup));
+          p += ((i / (this.N - 1)) * W).toFixed(1) + "," + (H - v * (H - 4) - 2).toFixed(1) + " ";
+        }
+        el.setAttribute("points", p);
+      }
+      const bl = this.nodes[k + "Base"];
+      if (bl) {
+        const y = (H - base * (H - 4) - 2).toFixed(1);
+        bl.setAttribute("y1", y); bl.setAttribute("y2", y);
+      }
+      const dv = this.nodes[k + "Dev"];
+      if (dv && a.length) {
+        const dev = (a[a.length - 1] - base) / Math.max(0.1, 1 - base) * sup;
+        dv.textContent = (dev >= 0 ? "+" : "") + dev.toFixed(2);
+        dv.style.color = dev > 0.62 ? "#e0424a" : dev > 0.3 ? "#d9a34b" : "#a1a1aa";
+        if (el) el.setAttribute("stroke-width", dev > 0.62 ? "2.6" : "1.2");
+      }
+    }
+    const pb = this.nodes.pressure;
+    if (pb) pb.style.width = Math.round(Math.max(3, Math.min(100, this.cv.eda * 100))) + "%";
+    const pn = this.nodes.pressureNum;
+    if (pn) pn.textContent = this.cv.eda.toFixed(2);
+    const st = this.nodes.polyState;
+    if (st) {
+      st.textContent = sup < 0.99 ? "SUPPRESSED ×" + sup.toFixed(2) : "LIVE";
+      st.style.color = sup < 0.99 ? "#e0424a" : "#d9a34b";
+    }
+  }
+
+  // ---------- helpers ----------
+  npc(id) {
+    const k = id || this.G.npcId;
+    return (this.D && this.D.npcs && k) ? (this.D.npcs[k] || null) : null;
+  }
+  ns(id) {
+    const G = this.G, k = id || G.npcId;
+    if (!k) return null;
+    if (!G.ns[k]) {
+      const n = this.npc(k);
+      G.ns[k] = { q: 0, asked: {}, qtexts: [], unmatched: 0, lowRel: 0, calib: (n && n.suspect) ? 0 : 2, claims: {}, broken: false, counsel: null, overrules: 2, ev: 0, wasted: 0, relSum: 0, relN: 0, aggSum: 0, twice: {},
+        trust: this.behaviour(k).trust_start, latticeSaid: {}, volunteered: false, lastTopic: null, leakTurn: -9, lastObjectionTurn: null, topicHits: 0,
+        personalGiven: 0,
+        // Counsel arrival is a pressure score, not a headcount. See pressureTick().
+        // contraSeen starts at whatever the board already holds: contradictions
+        // caught against one suspect must not summon another suspect's solicitor.
+        pressure: 0, contraSeen: (G.contras || []).length, counselAt: null,
+        // Objection budget, per interrogation. objQ is the question number the last
+        // objection fired on (density cap), sustained is the running total against
+        // the cap, sustainStreak counts sustains with no overrule between them and
+        // drives the forced-allowance that makes a dead end impossible.
+        // One appended nudge at a time, never inside NUDGE_GAP turns of the last,
+        // and never the same topic or the same phrasing twice running.
+        lastNudgeTurn: null, lastNudgeTopic: null, nudgeUsed: {},
+        objQ: null, sustained: 0, sustainStreak: 0, objMuted: false };
+    }
+    return G.ns[k];
+  }
+  ep() { return (this.D && this.D.eps) ? (this.D.eps[this.G.ep - 1] || this.D.eps[0]) : null; }
+  clockStr() { const c = this.G.clock; const h = Math.floor(c / 60) % 24, m = c % 60; return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m; }
+  toast(title, body, click) { this.G.toast = { title, body, click: click || null }; this.after(3600, () => { this.G.toast = null; this.up(); }); }
+  norm(v) { const b = this.live.base; return (v - b) / Math.max(0.1, 1 - b); }
+
+  pushLine(who, text, tag, hue) {
+    const G = this.G, id = G.npcId;
+    if (!G.lines[id]) G.lines[id] = [];
+    G.lines[id].push({ who, text, tag: tag || "", hue: hue || null });
+    this.after(20, () => { const el = this.nodes.scroll; if (el) el.scrollTop = el.scrollHeight; });
+    return G.lines[id].length - 1;
+  }
+
+  spawn(id, src) {
+    const G = this.G, D = this.D;
+    if (G.facts[id] || G.board.length >= Object.keys(D.ev).length || !D.ev[id]) return;
+    this.noteProgress();
+    G.facts[id] = true;
+    if (G.epStats[G.ep]) G.epStats[G.ep].f++;
+    const e = D.ev[id], i = G.board.length;
+    G.board.push({
+      id, label: e.label, type: e.type || "circumstantial", kind: e.kind, role: e.role || "support",
+      src: src || "CASE FILE", x: 46 + (i % 5) * 176 + Math.random() * 16, y: 40 + Math.floor(i / 5) * 196 + Math.random() * 14,
+      rot: (Math.random() * 8 - 4), fresh: true
+    });
+    const lines = G.lines[G.npcId] || [];
+    for (let j = lines.length - 1; j >= 0; j--) if (lines[j].who !== "you") { G.quotes[id] = lines[j].text.trim().slice(0, 150); break; }
+    this.after(this.reduced ? 0 : 900, () => { const b = G.board.find((x) => x.id === id); if (b) b.fresh = false; this.up(); });
+    if (G.ep === 2 && !G.coachDone) {
+      G.coachDone = true;
+      G.coach = "Records can contradict testimony. Present them and see what breaks.";
+      this.after(400, () => { G.boardOpen = true; this.up(); });
+    }
+    this.syncObjectives();
+    // The panel reads objIsDone() fresh on every render, so the only thing that
+    // can make a landed fact look unlanded is not rendering. A fact arriving
+    // mid-answer repaints the objectives immediately rather than at turn end.
+    this.up();
+    if ((id === "cctv_still_2141" || id === "garage_log_2138") && G.facts.nadia_statement && !G.nadiaContra) {
+      G.nadiaContra = true;
+      this.after(this.reduced ? 0 : 1000, () => this.contraPairRated(id, "nadia_statement", "The record and the witness cannot both be right. Nobody went out the front at half nine."));
+    }
+    
+    // Season 2: Automatic Contradiction (Cole's departure vs Door Log)
+    if (id === "door_log_2047" && G.facts.amara_cole && !G.coleContra) {
+      G.coleContra = true;
+      this.after(this.reduced ? 0 : 1000, () => this.contraPairRated(id, "amara_cole", "The record and the analyst cannot both be right. Dr Cole stated she left at half past seven."));
+    }
+  }
+
+  /* ---------- content-based fact registration ----------
+     REGISTRATION IS A PROPERTY OF THE CONVERSATION, NOT OF THE ROUTER.
+     Facts used to reach the board only when match() named a topic carrying them
+     in `rev`. Every other route — fuzzy rescue, knowledge lattice, intent bank,
+     deflection ladder, the model — could say the words out loud and register
+     nothing, which is how "name the three in the building" stayed unticked after
+     Nadia had named all three.
+
+     This runs on every finished answer, whatever produced it, and spawns any
+     fact whose signature the emitted text contains. Topic-based reveals are
+     untouched and still fire first; this is the net under them. Signatures and
+     their speaker scoping live in FP_DATA.factSignatures. */
+  normForSig(s) {
+    return " " + String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim() + " ";
+  }
+  /* Facts that break one of Hale's three claims — the 21:40 location, the
+     relationship, the last contact. Derived from the claim data rather than
+     listed, so it stays true if the case is re-authored.
+
+     These are deliberately OUTSIDE the content net. They are the documents the
+     accusation is built on, and the beat they belong to is presenting one to
+     Hale and watching the claim go. Letting a passing mention of "twenty-one
+     thirty-eight" in a Reyes deflection put the badge log on the board in
+     episode one hands the player a break condition they never went and got, and
+     the concession stops being something they earned. The authored `rev` path
+     still registers all four exactly as before. */
+  claimLinkedFacts() {
+    if (this._claimLinked) return this._claimLinked;
+    const s = {};
+    Object.keys((this.D && this.D.npcs) || {}).forEach((k) => {
+      const claims = this.D.npcs[k].claims || {};
+      Object.keys(claims).forEach((c) => (claims[c].breaks || []).forEach((id) => { s[id] = k + "." + c; }));
+    });
+    this._claimLinked = s;
+    return s;
+  }
+  registerFromText(npcId, text) {
+    const G = this.G, table = (this.D && this.D.factSignatures) || [];
+    if (!text || !table.length) return [];
+    const n = this.normForSig(text);
+    const claimLinked = this.claimLinkedFacts();
+    const added = [];
+    table.forEach((f) => {
+      if (G.facts[f.id]) return;
+      if (claimLinked[f.id]) return;      // scripted concession path only
+      if (f.speakers && npcId && f.speakers.indexOf(npcId) < 0) return;
+      const hit = (f.sig || []).some((s) => (s instanceof RegExp) ? s.test(n) : n.indexOf(" " + s + " ") >= 0);
+      if (!hit) return;
+      this.spawn(f.id, ((this.npc(npcId) || {}).name || "SPOKEN") + " · SAID ALOUD");
+      if (G.facts[f.id]) added.push(f.id);
+    });
+    if (added.length) {
+      this.checkEpisode();
+      this.dossierTick();
+      this.up();
+    }
+    return added;
+  }
+  // The text the player actually saw for a given line, which is what "said" means.
+  saidText(npcId, li) {
+    const l = ((this.G.lines[npcId] || [])[li]);
+    return l ? l.text : "";
+  }
+
+  contraPair(a, b, text) {
+    const G = this.G;
+    if (!G.facts[a] || !G.facts[b]) return;
+    if (G.contras.some((c) => c.a === a && c.b === b)) return;
+    G.contras.push({ a, b, text, at: this.clockStr(), ep: G.ep });
+    G.strings.push({ a, b });
+    if (G.epStats[G.ep]) G.epStats[G.ep].c++;
+    G.flash[a] = true; G.flash[b] = true;
+    this.toast("CONTRADICTION LOGGED", text);
+    this.after(2200, () => { G.flash[a] = false; G.flash[b] = false; this.up(); });
+    this.up();
+  }
+
+  // ---------- accusation gate ----------
+  // Three questions to each suspect, with the two calibration controls counting
+  // towards the three. Calibration plus one real question opens the accusation.
+  contactOf(id) {
+    const s = this.G.ns[id];
+    if (!s) return 0;
+    return Math.min(2, s.calib || 0) + (s.q || 0);
+  }
+  contactCounts() {
+    const D = this.D;
+    return (this.ep().npcs || []).map((id) => {
+      const n = D.npcs[id];
+      return { id, short: n ? n.name.split(" ").slice(-1)[0] : id, n: Math.min(this.CONTACT_NEED, this.contactOf(id)), need: this.CONTACT_NEED, done: this.contactOf(id) >= this.CONTACT_NEED };
+    });
+  }
+  contactLine() { return this.contactCounts().map((c) => c.short + " " + c.n + "/" + c.need).join(" · "); }
+  accReady() { return (this.ep().npcs || []).every((id) => this.contactOf(id) >= this.CONTACT_NEED); }
+
+  // ---------- objectives ----------
+  objList() { return (this.D.objectives[this.G.ep] || []); }
+  objIsDone(o) {
+    const G = this.G;
+    if (o.facts) return o.facts.every((f) => G.facts[f]);
+    if (o.kind === "concede") return Object.keys(G.ns).some((k) => { const s = G.ns[k]; return s.claims && Object.keys(s.claims).some((c) => s.claims[c].conceded); });
+    if (o.kind === "calibrated") return (this.ep().npcs || []).every((id) => G.ns[id] && G.ns[id].calib >= 2);
+    if (o.kind === "engaged") return (this.ep().npcs || []).every((id) => G.ns[id] && G.ns[id].topicHits >= 5);
+    if (o.kind === "contact") return this.accReady();
+    if (o.kind === "strings") return this.D.slots.every((s) => G.acc.made[s.id]);
+    if (o.kind === "locked") return G.acc.attempts > 0;
+    return false;
+  }
+  /* Anything backed by more than one fact shows how far along it is. Two of the
+     three names on the board and no counter reads as a broken game, not as
+     progress — which is exactly the report this came from. */
+  objProgress(o) {
+    if (!o.facts || o.facts.length < 2) return "";
+    return o.facts.filter((f) => this.G.facts[f]).length + "/" + o.facts.length;
+  }
+  syncObjectives() {
+    const G = this.G;
+    this.objList().forEach((o) => {
+      const done = this.objIsDone(o);
+      if (done && !G.objDone[o.label]) {
+        G.objDone[o.label] = true;
+        G.objFlash[o.label] = true;
+        this.after(1500, () => { G.objFlash[o.label] = false; this.up(); });
+      }
+    });
+  }
+
+  // ---------- idle nudge ----------
+  /* With the question strip gone this is the main thing that keeps a silent
+     player moving, so it is the tier's principal lever: the better they are
+     doing, the longer the room will sit in silence before somebody helps. At
+     DANGEROUS nobody helps at all. */
+  IDLE_WAIT = [15000, 25000, 40000, 0];
+
+  /* The topic the room would nudge towards. This used to return the first
+     unasked topic in declaration order, which never changes until that topic is
+     asked — so every prod Reyes made for twenty-eight turns named "what she
+     would do next". It now picks at random among the unasked, and never names
+     the same one twice running for that subject. */
+  unexplored(npc, ns) {
+    const pool = (npc.topics || []).filter((t) => !ns.asked[t.id]);
+    const fall = (npc.topics || []).filter((t) => ns.asked[t.id] === 1);
+    const from = pool.length ? pool : fall;
+    if (!from.length) return null;
+    const fresh = from.filter((t) => t.recap !== ns.lastNudgeTopic);
+    const pick = (fresh.length ? fresh : from)[Math.floor(Math.random() * (fresh.length ? fresh.length : from.length))];
+    return pick ? pick.recap : null;
+  }
+
+  /* One line from the subject's own bank, cycled so the pool is exhausted before
+     anything repeats. The old code had a single hard-coded line per register
+     shared by all seven, which is how "I shall make it easy for you" was said
+     forty-two times in two hundred and eighty answers. */
+  NUDGE_REGISTER = ["redirect", "hint", "impatient"];
+  nudgeLine(npc, ns, register, topic) {
+    const V = this.V();
+    const bank = ((V && V.nudges && V.nudges[npc.id]) || {})[register] || [];
+    if (!bank.length || !topic) return null;
+    ns.nudgeUsed = ns.nudgeUsed || {};
+    let used = ns.nudgeUsed[register] || [];
+    if (used.length >= bank.length) used = [];
+    const free = bank.map((_, i) => i).filter((i) => used.indexOf(i) < 0);
+    const i = free[Math.floor(Math.random() * free.length)];
+    used.push(i);
+    ns.nudgeUsed[register] = used;
+    return bank[i].replace(/\{t\}/g, topic);
+  }
+
+  /* ---------- the one nudge emitter ----------
+     Four separate places used to append a prod, none of them aware of the other
+     three, so a single answer could end with three different people's idea of a
+     hint. Everything routes through here now and it returns AT MOST ONE segment.
+
+     Priority: a volunteered lattice line outranks every prod, because it is
+     content — often a fact — rather than a complaint that the player is missing
+     something. The three prods below it are subject to two rules: they only fire
+     on an answer that carried no real content, and never within NUDGE_GAP turns
+     of the last one. */
+  NUDGE_GAP = 4;
+  REDIRECT_TAGS = ["DEFLECTED", "DEFLECTED · REDIRECT", "DEFLECTED · IMPATIENT", "DEFLECTED · TOPIC NAMED"];
+  nudge(npc, ns, opts) {
+    const G = this.G, o = opts || {};
+
+    // 1. Volunteered lattice line — content, and exempt from the prod rules.
+    if (o.volunteer && ns.trust > o.volGate && !ns.volunteered && this.tierOf() < 2) {
+      const V = this.V();
+      const unsaid = Object.keys((V && V.lattice[npc.id]) || {}).filter((k) => !ns.latticeSaid[k]);
+      if (unsaid.length) {
+        const k = unsaid[Math.floor(Math.random() * unsaid.length)];
+        const L = this.latticeLine(k);
+        if (L) {
+          ns.latticeSaid[k] = true; ns.volunteered = true;
+          this.adjust(2, "Rapport unlocked a volunteered line");
+          return { seg: [" And — since you have been decent with me. " + L.text, L.tension],
+                   rev: L.rev || null, tag: "VOLUNTEERED",
+                   note: "trust " + ns.trust.toFixed(2) + " over gate " + o.volGate + " → volunteered lattice line: " + k };
+        }
+      }
+    }
+
+    // Prods only ever land on an answer that said nothing, and never in a cluster.
+    if (!o.contentFree) return null;
+    if (G.turn - (ns.lastNudgeTurn == null ? -99 : ns.lastNudgeTurn) < this.NUDGE_GAP) return null;
+
+    const register = o.tier0 ? "hint" : o.impatient ? "impatient"
+      : o.step >= 2 ? "impatient" : o.step >= 1 ? "redirect" : null;
+    if (!register) return null;
+    const topic = this.unexplored(npc, ns);
+    if (!topic) return null;
+    const line = this.nudgeLine(npc, ns, register, topic);
+    if (!line) return null;
+    ns.lastNudgeTurn = G.turn;
+    ns.lastNudgeTopic = topic;
+    const lift = register === "impatient" ? 0.14 : register === "hint" ? 0.02 : 0.09;
+    return { seg: [" " + line, Math.max(0.05, npc.baseline + lift)], rev: null,
+             note: "nudge [" + register + "] → " + topic };
+  }
+
+  idleCheck() {
+    const G = this.G;
+    if (G.scr !== "play" || G.typing || G.thinking || G.objection || G.boardOpen || G.dosOpen || !G.idleAt) return;
+    const wait = this.IDLE_WAIT[this.tierOf()] || 0;
+    if (!wait) return;
+    if (Date.now() - G.idleAt < wait) return;
+    G.idleAt = Date.now();
+    const npc = this.npc(), ns = this.ns();
+    if (!npc) return;
+    // In character, and it names something. A nudge that says "ask me something"
+    // is no better than the silence it interrupts.
+    const tpc = this.unexplored(npc, ns);
+    const tpl = (npc.idle && npc.idle[0]) || "You have not asked me about {t}.";
+    const line = tpc
+      ? tpl.replace("{t}", tpc)
+      : "You have had everything I have, Inspector. Put it to somebody else.";
+    this.type({ segs: [[line, Math.min(0.6, npc.baseline + 0.08)]], tag: "UNPROMPTED", cause: "an interview going quiet" });
+    this.up();
+  }
+  touchIdle() { this.G.idleAt = Date.now(); }
+
+  // ---------- voice: intent, lattice, trust, rating ----------
+  V() { return this.VO || window.FP_VOICE; }
+  bank(id) { const V = this.V(); return (V && V.banks[id]) || {}; }
+  pick(arr, k) {
+    if (!arr || !arr.length) return "";
+    return arr[Math.floor(Math.random() * arr.length + (k || 0)) % arr.length];
+  }
+
+  classify(low, raw) {
+    const V = this.V();
+    const t = low.trim();
+    if (!V || !t) return "nonsense";
+    for (let i = 0; i < V.intents.length; i++) {
+      const pats = V.intents[i][1];
+      for (let j = 0; j < pats.length; j++) if (pats[j].test(low)) return V.intents[i][0];
+    }
+    if (t.split(" ").length < 2 && !/\?/.test(raw)) return "nonsense";
+    return "fact";
+  }
+
+  // A bluff is a claim of material the Inspector is not actually holding.
+  isBluff(low) {
+    const G = this.G, D = this.D;
+    if (G.presenting) return false;
+    let holds = false;
+    G.board.forEach((b) => {
+      D.ev[b.id].label.toLowerCase().split(/[^a-z0-9]+/).forEach((w) => { if (w.length > 4 && low.indexOf(w) >= 0) holds = true; });
+    });
+    return !holds;
+  }
+
+  entityMatch(low) {
+    const V = this.V();
+    if (!V) return null;
+    let best = null, bs = 0;
+    Object.keys(V.entities).forEach((id) => {
+      V.entities[id].k.forEach((k) => {
+        const hit = k.indexOf(" ") >= 0 ? low.indexOf(" " + k) >= 0 : low.indexOf(" " + k + " ") >= 0;
+        if (hit && k.length > bs) { bs = k.length; best = id; }
+      });
+    });
+    return best;
+  }
+
+  latticeLine(entId, npcId) {
+    const V = this.V(), npc = this.npc(npcId);
+    const row = V && npc && V.lattice[npc.id];
+    const raw = row && row[entId];
+    if (!raw) return null;
+    if (typeof raw === "string") return { text: raw, tension: Math.min(0.9, npc.baseline + 0.06), rev: null };
+    return { text: raw[0], tension: raw[1] != null ? raw[1] : npc.baseline + 0.06, rev: raw[2] || null };
+  }
+
+  /* TRUST CHANGES WHAT A WITNESS VOLUNTEERS. IT NEVER CHANGES WHAT IS TRUE.
+     A trusting Hale is warmer, chattier, and quicker to offer a lattice line.
+     His ledger — the Copper Room, the 21:38 swipe, the four-minute call, the
+     concession script — is byte-for-byte identical at trust 1.0 and trust 0.0.
+     Never wire trust into claims, concessions, breaks, or the truth table. */
+  /* Per-character behaviour, extracted from the bibles into FP_BEHAVIOUR by
+     scripts/build-dossier.mjs. The defaults are the old flat numbers, so a
+     missing entry degrades to the behaviour this file had before. */
+  BEHAVIOUR_DEFAULT = { trust_start: 0.3, trust_sensitivity: 1, openness: 0.4,
+                        institutional_triggers: null, institutional_deflect: null };
+  behaviour(id) {
+    const b = (window.FP_BEHAVIOUR || {})[id || this.G.npcId];
+    return b ? Object.assign({}, this.BEHAVIOUR_DEFAULT, b) : this.BEHAVIOUR_DEFAULT;
+  }
+
+  /* Trust moves at the subject's own rate. Nadia swings; Cole is nearly a
+     constant. The direction and the reasons are the same for everybody — only
+     the size of the step differs, so nothing here can change what is true. */
+  trustBump(id, d) {
+    const ns = this.ns(id);
+    const k = this.behaviour(id).trust_sensitivity;
+    ns.trust = Math.max(0, Math.min(1, ns.trust + d * k));
+  }
+
+  /* Lin closes ranks when the building itself is criticised. It costs trust
+     whatever else the question did, and it is the one thing that will make him
+     stop being funny. */
+  institutionalHit(id, low) {
+    const t = this.behaviour(id).institutional_triggers;
+    let hit = null;
+    if (t && t.length) {
+      hit = t.find((w) => low.indexOf(" " + w + " ") >= 0) || null;   // clean() pads both ends
+    }
+    if (!hit && id === "lin") {
+      const hasCamera = low.indexOf(" camera ") >= 0 || low.indexOf(" cameras ") >= 0;
+      const hasNeglect = /(broken|dead|not working|why is|has been|filed|tickets|fix|fixed|budget|cut|neglect)/.test(low);
+      if (hasCamera && hasNeglect) hit = "camera";
+    }
+    return hit;
+  }
+  moodOf(t) { return t < 0.2 ? "hostile" : t < 0.45 ? "guarded" : t < 0.75 ? "coop" : "open"; }
+
+  adjust(delta, reason) {
+    const G = this.G;
+    const before = G.rating;
+    const preT = this.tierOf();
+    G.rating = Math.max(0, Math.min(100, G.rating + delta * 0.4));
+    if (Math.abs(G.rating - before) < 0.005) return;
+    G.rateLow = Math.min(G.rateLow, G.rating);
+    G.rateHigh = Math.max(G.rateHigh, G.rating);
+    G.ratingHist.unshift({ d: delta, reason: reason, at: this.clockStr(), tier: this.tierLabel(), turn: G.turn });
+    if (G.ratingHist.length > 80) G.ratingHist.pop();
+    G.ratePulse = delta > 0 ? "up" : "down";
+    this.after(950, () => { this.G.ratePulse = null; this.up(); });
+  }
+  rawTier() { const r = Math.round(this.G.rating); return r <= 32 ? 0 : r <= 68 ? 1 : r <= 85 ? 2 : 3; }
+  // Nudge floor: eight turns without progress drops a tier until they move again.
+  tierOf() {
+    const G = this.G;
+    let t = this.rawTier();
+    if (G.scr === "play" && G.turn - G.lastProgress >= 8) t = Math.max(0, t - 1);
+    return t;
+  }
+  tierLabel() { const V = this.V(); return V ? V.tiers[this.tierOf()].name : ""; }
+  /* What counts as getting somewhere. It used to be only a logged contradiction
+     or a presented break condition, so a detective steadily filling the board
+     was floored a tier for doing well quietly. Collecting anything, landing on
+     a topic that carries evidence, or establishing a line in somebody's file
+     all count now. */
+  noteProgress() { this.G.lastProgress = this.G.turn; }
+  // Difficulty only. Every claim stays breakable at every tier — re-presenting
+  // the same document counts, so the case is winnable at rating 100.
+  /* Documents needed to crack a claim, counted as DISTINCT evidence ids. The
+     ceiling is the number of break conditions the claim actually owns — a claim
+     with two ways in can never demand three, or a good player is locked out of
+     the concession the case is built on by the fact of being good. */
+  concedeThreshold(claim) {
+    const t = this.tierOf();
+    const want = t >= 2 ? 2 : 1;
+    const have = claim && claim.breaks ? claim.breaks.length : 1;
+    return Math.max(1, Math.min(want, have));
+  }
+  supMod() { const t = this.tierOf(); return t === 0 ? 1.25 : t === 3 ? 0.5 : 1; }
+  contraPairRated(a, b, text) {
+    const n = this.G.contras.length;
+    this.contraPair(a, b, text);
+    if (this.G.contras.length > n) { this.adjust(5, "Caught a contradiction: " + text); this.noteProgress(); }
+  }
+
+  compose(intent, core, opts) {
+    const npc = this.npc(), ns = this.ns(), b = this.bank(npc.id);
+    if (!b.op) return core;
+    const o = opts || {};
+    const base = npc.baseline;
+    const op = this.pick(b.op[intent] || b.op.fact, 1);
+    const tail = o.noTail ? "" : this.pick((b.tails || {})[this.moodOf(ns.trust)], 2);
+    const out = [];
+    if (op) out.push([op, Math.max(0.04, base - 0.02)]);
+    core.forEach((seg) => out.push([" " + String(seg[0]).replace(/^\s+/, ""), seg[1]]));
+    if (tail) out.push([" " + tail, Math.max(0.04, base - 0.04)]);
+    return out;
+  }
+
+  // Content for an intent that carries no authored topic. Never returns nothing.
+  intentCore(intent, ent, npc, ns, b, low, subj) {
+    const base = npc.baseline;
+    const unasked = (npc.topics || []).filter((t) => !ns.asked[t.id]);
+    if (intent === "bluff") {
+      return { core: [[this.pick(b.deflect, 3), Math.min(1, base + 0.18)]], tag: "BLUFF CALLED",
+        cause: "an inspector claiming a document that does not exist", noTail: true };
+    }
+    if (intent === "accuse") {
+      return { core: [[this.pick(b.counter, 4), Math.min(1, base + 0.42)]], tag: "PREMATURE ACCUSATION",
+        cause: "being named for a murder in a small room", noTail: true };
+    }
+    if (intent === "meta") {
+      const t = unasked.length ? unasked[0].recap : "the evening itself";
+      return { core: [["If it were me, I should be asking about " + t + ".", base + 0.04]], tag: "IN CHARACTER · GUIDANCE", cause: null };
+    }
+    if (intent === "opinion") {
+      /* No entity in the question means no subject to have an opinion about. This
+         used to default to latticeLine("varga"), so "what is your view of the
+         other partners" came back as a line about Elias. */
+      if (!ent) return { core: [[this.pick(b.opinionNone, 5) || this.pick(b.personal, 5), base + 0.05]],
+                         tag: "OPINION · NO SUBJECT", cause: null, noTail: true };
+      const L = this.latticeLine(ent);
+      if (!L) return { core: [[this.pick(b.personal, 5), base + 0.05]], tag: "OPINION", cause: null };
+      /* The lattice line is being spoken, so it counts as spoken: mark it said and
+         carry its reveal. Without this, reyes×board and lin×night_shift could be
+         said aloud without their fact ever registering — and llmEligible has
+         already refused to route those two to the model precisely because they
+         carry one, so that fact was unreachable down this path. */
+      const fresh = !ns.latticeSaid[ent];
+      ns.latticeSaid[ent] = true;
+      return { core: [[L.text, L.tension]], tag: "OPINION" + (fresh ? "" : " · AGAIN"),
+               cause: null, rev: L.rev || null };
+    }
+    if (intent === "pressure") {
+      return { core: [[this.pick(b.deflect, 6), Math.min(1, base + 0.16)]], tag: "PRESSED", cause: "an inspector with nothing in his hand" };
+    }
+    // personal_intrusive falls back to the same authored bank as personal. The
+    // scripted lines are a subject talking about themselves, which is the right
+    // shape of answer even when the model is not there to tailor it.
+    if (intent === "personal" || intent === "personal_intrusive") {
+      /* Openness is a budget, not a switch. Nadia will hand over seven pieces of
+         herself before she runs dry; Danny gives two and then would rather talk
+         about the door. Warmth extends it — a subject who likes the detective
+         keeps going a little past their own limit. */
+      const allow = Math.max(1, Math.round(this.behaviour(npc.id).openness * 8) + (ns.trust > 0.7 ? 2 : 0));
+      if (ns.personalGiven >= allow) {
+        return { core: [[this.pick(b.deflect, 9), base + 0.06]], tag: "PERSONAL · CLOSED",
+          cause: "a subject who has said as much about themselves as they intend to", noTail: true };
+      }
+      ns.personalGiven++;
+      return { core: [[this.pick(b.personal, 7), Math.max(0.04, base - 0.03)]],
+        tag: intent === "personal" ? "PERSONAL" : "PERSONAL · OFF THE RECORD", cause: null };
+    }
+    if (intent === "empathy" || intent === "rapport" || intent === "small") {
+      return { core: [[this.pick(b.personal, 7), Math.max(0.04, base - 0.03)]], tag: "OFF THE RECORD", cause: null };
+    }
+    /* Same rule as the ladder: name the subject if there is one. This is the
+       path a `nonsense` turn takes, and "hmm" with a subject behind it in the
+       question deserves better than the general-purpose brush-off. */
+    const tpl = subj ? this.pick(b.subjectDeflect, 8) : "";
+    return { core: [[tpl ? this.fillSubject(tpl, subj) : this.pick(b.deflect, 8), base + 0.05]],
+      tag: "DEFLECTED", cause: "a question the subject would rather answer sideways" };
+  }
+
+  /* ---------- live dialogue ----------
+     THE SCRIPT IS AUTHORITATIVE AND THE MODEL IS NOT.
+     Everything that can change the state of the case — a claim, a break
+     condition, a concession, a revealed fact, a calibration control, a gated
+     refusal, the accusation — is authored, and stays authored. The model is
+     allowed to change the temperature of a room and nothing else. It never sees
+     a fact the player has not already been shown, it cannot spawn evidence, and
+     the single number it is permitted to move is trust, by at most 0.05.
+     If it is slow, wrong, unreachable or out of character, this returns null and
+     the authored banks below run exactly as they did before it existed. */
+
+  // Intents that can only change tone.
+  LLM_INTENTS = ["small", "rapport", "empathy", "personal", "personal_intrusive", "opinion", "meta", "nonsense", "follow"];
+
+  // Read this as a list of reasons to say no. When uncertain, it says no.
+  llmEligible(intent, m, ent, npc, ns, obj) {
+    const G = this.G;
+    if (!window.FP_LLM || window.FP_LLM.isDemo()) return false;
+    if (!npc || !ns || G.scr !== "play") return false;
+    if (ns.calib < 2) return false;              // calibration controls are scripted
+    if (G.presenting) return false;              // a document in the hand is always scripted
+    if (obj) return false;                       // counsel is about to cut this answer off
+    if (m && m.refused) return false;            // a gated refusal is a rule, not a mood
+    if (m && !m.refused) {
+      const t = m.topic;
+      if (t.claim) return false;                 // claim-linked: load-bearing
+      if (t.rev && t.rev.length) return false;   // reveals a fact
+      if (t.twice) return false;                 // ask-twice stub is authored
+      if ((m.score || 0) >= 3) return false;     // a solid topic hit belongs to the script
+    }
+    // A lattice line the player has not had yet can still carry a fact onto the
+    // board. Those stay scripted whatever the intent.
+    if (ent) { const L = this.latticeLine(ent); if (L && L.rev && !G.facts[L.rev]) return false; }
+    // Once a subject has broken, the authored post-concession voice takes over.
+    if (ns.broken && this.LLM_INTENTS.indexOf(intent) < 0) return false;
+    if (this.LLM_INTENTS.indexOf(intent) >= 0) return true;
+    /* A fact-intent question that matched no topic and no lattice entry — and the
+       same rule for reasoning about the case as a whole, so an authored answer
+       always wins and only the genuinely unanswerable ones go to the model. */
+    if (intent === "fact" || intent === "case") return !m && !(ent && this.latticeLine(ent));
+    return false;                                // bluff, accuse, pressure
+  }
+
+  // Everything the model is told. No bible, no prompt, no key on this side — and
+  // no fact the player is not already holding.
+  llmPayload(raw, intent, npc, ns) {
+    const G = this.G;
+    const mine = (G.lines[G.npcId] || []).filter((l) => l.who === "you" || l.who === npc.name);
+    /* THE "AND" LATCH. Sent verbatim, "go on" and "and?" gave the model a leading
+       conjunction to continue instead of an answer to continue, and it obliged:
+       "go on" came back as "And if you miss the corner of the blue sheet...".
+       It was continuing the word. The stub is stripped down to whatever it
+       actually asks for, and the previous answer is handed over separately in
+       followUp — that is the thing to be continued. Nothing here changes what
+       the player sees on screen; only what the model is asked. */
+    const LATCH = /^\s*(and|so|well|right|but|then|ok|okay)\b/i;
+    const stubbed = (intent === "follow" || intent === "nonsense")
+      ? (function () {
+          const t = String(raw).replace(/^\s*(and|so|well|right|but|then|ok|okay)\b[\s,.?!;:—-]*/i, "").trim();
+          if (t.length >= 2) return t;
+          /* The whole utterance WAS the conjunction — "and?", "so?", "right".
+             Sending it back hands the model a word to continue instead of an
+             answer to continue, which is the latch this exists to break. A
+             neutral continuation cue means the same thing with nothing to grab. */
+          return LATCH.test(String(raw)) ? "go on" : String(raw);
+        })()
+      : raw;
+    return {
+      characterId: npc.id,
+      season: G.season,
+      seasonProgress: G.seasonProgress,
+      playerInput: stubbed,
+      intent: intent,
+      cooperation: ns.trust,
+      trust: ns.trust,
+      mood: this.moodOf(ns.trust),
+      baseline: npc.baseline,
+      recentTurns: mine.slice(0, -1).slice(-4).map((l) => ({ speaker: l.who === "you" ? "you" : "them", text: l.text })),
+      /* A follow-up is about the answer just given. Handing the model the exchange
+         it is being asked to continue is the difference between elaborating and
+         starting again from nothing.
+
+         `nonsense` gets it too now. "hmm", "right", "ok" are the same act as
+         "go on" — a detective asking for more of what they just heard — but they
+         were classified apart and sent with no history, so the model answered
+         them cold. That was most of what held the vague/lazy category at 14%. */
+      followUp: (intent === "follow" || intent === "nonsense") ? (function () {
+        const hist = mine.slice(0, -1);
+        let answer = null, question = null;
+        for (let i = hist.length - 1; i >= 0; i--) {
+          if (!answer) { if (hist[i].who !== "you") answer = hist[i].text; }
+          else if (hist[i].who === "you") { question = hist[i].text; break; }
+        }
+        if (!answer) return null;
+        /* Whether the thing being followed up was itself a brush-off. A follow-up
+           to a deflection should escalate the deflection, not invent new
+           material to deflect with. */
+        let deflected = false;
+        for (let i = hist.length - 1; i >= 0; i--) {
+          if (hist[i].who !== "you") {
+            deflected = /^(DEFLECTED|REFUSED|PRESSED|BLUFF|WITHHOLDING|PERSONAL · CLOSED)/.test(String(hist[i].tag || ""));
+            break;
+          }
+        }
+        return { question: question, answer: answer, deflected: deflected };
+      })() : null,
+      episode: G.ep,
+      questionNumber: ns.q,
+      // Only tier 3 means anything upstream: it licenses a subject to say they
+      // can see what the detective is doing. Every other tier is the same prompt.
+      ratingTier: this.tierOf(),
+      counselPresent: !!ns.counsel,
+      counselTier: ns.counsel ? ns.counsel.tier : null,
+      factsKnownToPlayer: G.board.map((b) => b.id),
+      boardEvidence: G.board.map((b) => b.label),
+      hasBeenAccused: !!ns.accusedOnce,
+      hasBeenCaughtLying: Object.keys(ns.claims).some((k) => ns.claims[k].hits > 0)
+    };
+  }
+
+  // The tag the authored path would have shown for this intent. The player must
+  // not be able to tell which side of the line an answer came from.
+  llmTag(intent) {
+    return { meta: "IN CHARACTER · GUIDANCE", opinion: "OPINION", personal: "PERSONAL", follow: "GOING ON",
+      case: "ON THE CASE",
+      personal_intrusive: "PERSONAL · OFF THE RECORD",
+      empathy: "OFF THE RECORD", rapport: "OFF THE RECORD", small: "OFF THE RECORD" }[intent] || "DEFLECTED";
+  }
+
+  // ---------- scoring ----------
+  clean(s) { return (" " + s.toLowerCase().replace(/[^\w\s:']/g, " ").replace(/\s+/g, " ") + " "); }
+
+  openKeywords() {
+    const npc = this.npc(), ns = this.ns();
+    let k = [];
+    (npc.topics || []).forEach((t) => { if (!ns.asked[t.id]) k = k.concat(t.k); });
+    return k;
+  }
+
+  // Case relevance, distinct from topic novelty (openKeywords, above): every topic on
+  // this NPC whether asked or not, every entity the voice layer recognises, and every
+  // fact/evidence label in the case. A question can be perfectly relevant to the
+  // murder while re-treading a topic already asked once — relevance and novelty are
+  // not the same signal, and only novelty should ever go stale.
+  relKeywords() {
+    const npc = this.npc(), D = this.D, V = this.V();
+    let k = [];
+    (npc.topics || []).forEach((t) => { k = k.concat(t.k); });
+    if (V && V.entities) Object.keys(V.entities).forEach((id) => { k = k.concat(V.entities[id].k); });
+    Object.keys(D.ev).forEach((id) => {
+      k.push(id.replace(/_/g, " "));
+      D.ev[id].label.toLowerCase().split(/[^a-z0-9]+/).forEach((w) => { if (w.length > 3) k.push(w); });
+    });
+    return k;
+  }
+
+  hitCount(keys, low) {
+    let hits = 0;
+    keys.forEach((k) => { if (low.indexOf(" " + k) >= 0 || low.indexOf(k + " ") >= 0) hits += k.indexOf(" ") >= 0 ? 2 : 1; });
+    return hits;
+  }
+
+  score(low, raw) {
+    const D = this.D, G = this.G, ns = this.ns();
+    const rel = Math.min(1, this.hitCount(this.relKeywords(), low) / 4);
+    const nov = Math.min(1, this.hitCount(this.openKeywords(), low) / 4);
+    let a = 0;
+    D.hostile.forEach((h) => { if (low.indexOf(h) >= 0) a += 0.35; });
+    const letters = raw.replace(/[^a-zA-Z]/g, "");
+    if (letters.length > 6 && raw.toUpperCase() === raw) a += 0.4;
+    if (raw.indexOf("!") >= 0) a += 0.12;
+    const agg = Math.min(1, a);
+    let evb = !!G.presenting;
+    if (!evb) {
+      G.board.forEach((b) => {
+        b.label.toLowerCase().split(/[^a-z0-9]+/).forEach((w) => { if (w.length > 4 && low.indexOf(w) >= 0) evb = true; });
+      });
+    }
+    let rep = false;
+    const words = low.trim().split(" ").filter((w) => w.length > 3);
+    ns.qtexts.forEach((prev) => {
+      const pw = prev.split(" ").filter((w) => w.length > 3);
+      if (!pw.length || !words.length) return;
+      const inter = words.filter((w) => pw.indexOf(w) >= 0).length;
+      if (inter / Math.max(words.length, pw.length) > 0.6) rep = true;
+    });
+    return { rel, nov, agg, evb, rep };
+  }
+
+  /* Function words the fuzzy scorer must not count. A multi-word keyword used to
+     score a full point for a single overlapping token, so "where were you"
+     matched on "you" and "what killed him" on "what" — which is how a question
+     about a colleague came back as the cause-of-death speech. Only content words
+     score now. Words that are genuinely load-bearing keywords in this case —
+     still, left, plate, saw, three, name — are deliberately NOT in here. */
+  STOPWORDS = (function () {
+    const o = {};
+    ("the and but for with from was were are been being has had have having "
+     + "you your yours they them their its his her him she that this these those there here "
+     + "what when where why how which who whom whose not nor too very can could will would "
+     + "shall should may might must just now then than also any all each every other another "
+     + "such same more most some else about into over under again please okay yes down "
+     + "tell told say said ask asked thing things anything something nothing really actually "
+     + "did does done").split(" ").forEach((w) => { o[w] = 1; });
+    return o;
+  })();
+
+  LEV = (a, b) => {
+    if (!a.length) return b.length;
+    if (!b.length) return a.length;
+    const m = [];
+    for (let i = 0; i <= b.length; i++) { m[i] = [i]; if (i === 0) continue;
+      for (let j = 1; j <= a.length; j++) {
+        m[0][j] = j;
+        if (b.charAt(i - 1) === a.charAt(j - 1)) m[i][j] = m[i - 1][j - 1];
+        else m[i][j] = Math.min(m[i - 1][j - 1] + 1, Math.min(m[i][j - 1] + 1, m[i - 1][j] + 1));
+      }
+    }
+    return m[b.length][a.length];
+  };
+
+  fuzzyMatch(low, requiredScore) {
+    const lev = this.LEV;
+    const stop = this.STOPWORDS;
+    const content = (w) => w.length > 2 && !stop[w];
+    const inputWords = low.split(/\s+/).filter(content);
+
+    let best = null, bs = 0;
+    const npc = this.npc();
+    (npc.topics || []).forEach((t) => {
+      let s = 0;
+      const seen = {};
+      t.k.forEach((k) => {
+        if (seen[k]) return;                       // the data lists many keywords twice
+        seen[k] = 1;
+        const kwWords = k.split(/\s+/).filter(content);
+        if (!kwWords.length) return;               // a keyword made only of function words
+        const same = (iw, kw) => iw === kw || iw + "s" === kw || kw + "s" === iw
+          || (iw.length > 5 && kw.length > 5 && lev(iw, kw) <= 2);
+        const matched = kwWords.filter((kw) => inputWords.some((iw) => same(iw, kw))).length;
+        if (!matched) return;
+        // A multi-word keyword scores only when at least two of its content words
+        // are present. One overlapping word out of several is a coincidence, and
+        // coincidences are what served the cause-of-death speech to "what do you
+        // make of Priya".
+        if (kwWords.length >= 2) { if (matched >= 2) s += 1; }
+        else s += 0.5;
+      });
+      if (s > bs) { bs = s; best = t; }
+    });
+    if (!best || bs < requiredScore) return null;
+    if (best.req && best.req.some((f) => !this.G.facts[f])) return { topic: best, refused: true };
+    return { topic: best, score: bs };
+  }
+
+  /* The near-miss scorer, minus the threshold and the gate. fuzzyMatch() is the
+     rescue — it ADOPTS a topic and serves its content, and the audit harness
+     watches it to count rescues. ladderSubject() only wants to know what the
+     question was probably about so it can name it while refusing, which is not
+     the same act and must not be counted as one. Same arithmetic, two callers,
+     one of which never serves a word of the topic it names. */
+  fuzzyScore(low) {
+    const lev = this.LEV;
+    const stop = this.STOPWORDS;
+    const content = (w) => w.length > 2 && !stop[w];
+    const inputWords = low.split(/\s+/).filter(content);
+    let best = null, bs = 0;
+    const npc = this.npc();
+    (npc.topics || []).forEach((t) => {
+      let s = 0;
+      const seen = {};
+      t.k.forEach((k) => {
+        if (seen[k]) return;
+        seen[k] = 1;
+        const kwWords = k.split(/\s+/).filter(content);
+        if (!kwWords.length) return;
+        const same = (iw, kw) => iw === kw || iw + "s" === kw || kw + "s" === iw
+          || (iw.length > 5 && kw.length > 5 && lev(iw, kw) <= 2);
+        const matched = kwWords.filter((kw) => inputWords.some((iw) => same(iw, kw))).length;
+        if (!matched) return;
+        if (kwWords.length >= 2) { if (matched >= 2) s += 1; }
+        else s += 0.5;
+      });
+      if (s > bs) { bs = s; best = t; }
+    });
+    return best ? { topic: best, score: bs } : null;
+  }
+
+  /* Relaxed entity match. entityMatch() requires the whole token with both
+     spaces — "who badged in that night" does not contain " badge ", so the
+     lattice never saw it. This one will take a prefix, and is used ONLY where a
+     miss would otherwise mean the brush-off. It may speak; the caller makes sure
+     it never registers a fact, because a stemmed guess must not move the ledger. */
+  entityNear(low) {
+    const V = this.V();
+    if (!V) return null;
+    const words = low.split(/\s+/).filter((w) => w.length > 3);
+    let best = null, bs = 0;
+    Object.keys(V.entities).forEach((id) => {
+      V.entities[id].k.forEach((k) => {
+        if (k.length < 4) return;
+        const hit = k.indexOf(" ") >= 0
+          ? low.indexOf(" " + k) >= 0
+          : words.some((w) => w === k || w.indexOf(k) === 0 || k.indexOf(w) === 0);
+        if (hit && k.length > bs) { bs = k.length; best = id; }
+      });
+    });
+    return best;
+  }
+
+  /* What the question was about, for the one path that has decided not to answer
+     it. The ladder used to deflect without knowing the subject, which is how a
+     question about the mechanism of the killing came back as who is holding the
+     cable, and "long day?" came back as a headcount. Nothing here registers a
+     fact, marks a topic asked or moves the ledger — it reads, it names, and the
+     caller refuses. A subject slightly off the mark is still an answer that
+     heard the question; adopting the wrong topic's CONTENT is the failure this
+     must never become, and it cannot, because the caller only prints the name. */
+  SUBJECT_PHRASES = ["that night", "that evening", "the building", "the room", "the scene",
+    "the body", "the sale", "the buyout", "the firm", "the whole thing", "the case", "the money"];
+  SUBJECT_SKIP = { anyone: 1, anybody: 1, somebody: 1, someone: 1, everyone: 1, everybody: 1,
+    nobody: 1, sure: 1, going: 1, know: 1, think: 1, make: 1, look: 1, mean: 1 };
+  SUBJECT_TAIL = { itself: 1, himself: 1, herself: 1, themselves: 1, exactly: 1, really: 1,
+    actually: 1, though: 1, anyway: 1, at: 1, all: 1 };
+  DETERMINERS = { the: 1, that: 1, this: 1, your: 1, his: 1, her: 1, their: 1, our: 1, those: 1, these: 1 };
+  ladderSubject(low, m, ent, intent) {
+    const V = this.V();
+    // 1. an entity the voice layer already recognises
+    if (ent && V && V.entities[ent] && V.entities[ent].label) return V.entities[ent].label;
+    // 2. the topic that was matched, gated or not
+    if (m && m.topic && m.topic.recap) return m.topic.recap;
+    // 3. a topic below the answering threshold. Good enough to NAME, which is the
+    //    whole use — the threshold that matters is the one match() enforces.
+    const near = this.fuzzyScore(low);
+    if (near && near.score >= 0.5 && near.topic.recap) return near.topic.recap;
+    // 4. a relaxed entity, for the questions that inflect the token away
+    const ne = this.entityNear(low);
+    if (ne && V.entities[ne] && V.entities[ne].label) return V.entities[ne].label;
+    // 5. a phrase built out of function words that is still plainly a subject
+    for (let i = 0; i < this.SUBJECT_PHRASES.length; i++) {
+      if (low.indexOf(" " + this.SUBJECT_PHRASES[i] + " ") >= 0) return this.SUBJECT_PHRASES[i];
+    }
+    /* 6. a question asking the room to reason has exactly one subject, and it is
+       not whichever adjective survives the stopword filter. Salvaging a word out
+       of "what is the strongest thing I have" produced "You are asking me about
+       strongest", which is worse than saying nothing. */
+    if (intent === "case") return "what happened here";
+    // 7. the longest run of content words left in the question, as a noun phrase
+    const stop = this.STOPWORDS;
+    const words = low.split(/\s+/).filter(Boolean);
+    let best = [], bestAt = -1, run = [], runAt = -1;
+    words.forEach((w, i) => {
+      if (w.length > 2 && !stop[w] && !this.SUBJECT_SKIP[w]) { if (!run.length) runAt = i; run.push(w); }
+      else { if (run.length > best.length) { best = run; bestAt = runAt; } run = []; }
+    });
+    if (run.length > best.length) { best = run; bestAt = runAt; }
+    // "the killing itself" is about the killing; the reflexive is not the subject.
+    while (best.length > 1 && this.SUBJECT_TAIL[best[best.length - 1]]) best = best.slice(0, -1);
+    if (!best.length || !best.some((w) => w.length >= 4)) return null;
+    const det = bestAt > 0 ? words[bestAt - 1] : "";
+    const phrase = best.slice(0, 3).join(" ");
+    return this.DETERMINERS[det] ? det + " " + phrase : "the " + phrase;
+  }
+
+  /* {s} at the head of a line starts a sentence, including behind Danny's
+     ellipsis, so it is capitalised there and nowhere else. */
+  fillSubject(tpl, s) {
+    if (!tpl || !s) return "";
+    const head = /^[\s.]*\{s\}/.test(tpl);
+    return tpl.replace(/\{s\}/g, function (mm, off) {
+      return (head && off <= 3) ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+    });
+  }
+
+  /* Exact match. A single generic word used to be enough to carry a topic —
+     "position" served the crime-scene description to a question about the
+     forensic position, "desk" served Danny's rounds to a question about who came
+     past. Function words now score nothing, duplicate keywords (the data lists
+     many of them twice) count once, and the four offending generic words have
+     been taken out of the topics that owned them.
+
+     The bar stays at one signal. Raising it to two — one phrase or two distinct
+     content words — was measured across the 280-question set: it removed no
+     additional wrong adoptions (both settings reach zero) and cost thirty-one
+     correct ones, pushing them onto the deflection ladder. Exclusion is what
+     fixes this; the threshold only decides how much working matching gets
+     thrown away with it. */
+  match(low) {
+    const npc = this.npc(), stop = this.STOPWORDS;
+    let best = null, bs = 0;
+    (npc.topics || []).forEach((t) => {
+      let s = 0; const seen = {}, hitWords = {};
+      t.k.forEach((k) => {
+        if (seen[k]) return;
+        seen[k] = 1;
+        if (k.indexOf(" ") >= 0) { if (low.indexOf(" " + k + " ") >= 0) s += 2; }
+        else if (!stop[k] && k.length > 2 && low.indexOf(" " + k + " ") >= 0 && !hitWords[k]) { hitWords[k] = 1; s += 1; }
+      });
+      if (s > bs) { bs = s; best = t; }
+    });
+    if (!best || bs < 1) return null;
+    if (best.req && best.req.some((f) => !this.G.facts[f])) return { topic: best, refused: true };
+    return { topic: best, score: bs };
+  }
+
+  refsUnknown(low) {
+    const G = this.G, D = this.D;
+    let bad = false;
+    Object.keys(D.ev).forEach((id) => {
+      if (G.facts[id]) return;
+      const ws = D.ev[id].label.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 5);
+      if (ws.some((w) => low.indexOf(w) >= 0)) bad = true;
+    });
+    return bad;
+  }
+
+  // ---------- counsel ----------
+  // Balance numbers live in the case data so the balance simulation reads exactly
+  // what the game does; these are the fallbacks if an older data file is served.
+  pmodel() {
+    const p = this.D && this.D.counsel && this.D.counsel.pressureModel;
+    return p || { weights: { evidence: 25, reveal: 30, contra: 30, claimBreak: 35, aggression: 20, relevant: 22, social: 3, deflected: 6 }, arrive: 90, floor: 5, ceiling: 14, notice: 50 };
+  }
+  // Maximum one objection per three questions, and five sustained objections in an
+  // interrogation before counsel is done objecting altogether. (Declared with the
+  // other instance fields at the top of the class.)
+
+  // How much this question raised the temperature in the room. Called once per
+  // question, after build() — everything it reads is settled by then.
+  pressureTick(sc, built, intent) {
+    const G = this.G, ns = this.ns(), w = this.pmodel().weights;
+    let add = 0;
+    const why = [];
+    const bump = (n, label) => { if (n) { add += n; why.push(label + " +" + n); } };
+    if (this._presented) bump(w.evidence, "evidence presented");
+    if ((built.reveals || []).some((id) => !G.facts[id])) bump(w.reveal, "new fact");
+    // Contradictions can land a beat after the answer (the board runs them on a
+    // timer), so score anything the board has picked up since the last question
+    // rather than only what resolved inside this one.
+    const fresh = G.contras.length - ns.contraSeen;
+    if (fresh > 0) { ns.contraSeen = G.contras.length; bump(w.contra * fresh, "contradiction ×" + fresh); }
+    if (this._brokeClaim) bump(w.claimBreak, "break condition");
+    if (sc.agg > 0.6) bump(w.aggression, "aggression");
+    /* Relevance is graded rather than a pass mark. A binary threshold meant a
+       detective asking steadily decent questions accrued nothing at all and
+       simply waited out the fourteen-question ceiling; now the pressure in the
+       room tracks how close to the bone the questions are. */
+    if (sc.rel >= 0.25) bump(Math.round(w.relevant * Math.min(1, sc.rel * 1.4)), "relevance " + sc.rel.toFixed(2));
+    if (["rapport", "empathy", "small", "personal"].indexOf(intent) >= 0) bump(w.social, "small talk");
+    else if (this._deflected) bump(w.deflected, "deflected");
+    ns.pressure += add;
+    if (add) built.notes.push("counsel pressure +" + add + " (" + why.join(", ") + ") → " + ns.pressure);
+    return add;
+  }
+
+  // The only place that decides counsel is coming. Floor and ceiling are hard:
+  // never before question `floor`, always by question `ceiling`.
+  counselDue() {
+    const ns = this.ns(), P = this.pmodel();
+    if (ns.counsel || !this.npc().suspect) return false;
+    if (ns.q < P.floor) return false;
+    return ns.pressure >= P.arrive || ns.q >= P.ceiling;
+  }
+
+  arriveCounsel() {
+    const G = this.G, D = this.D, ns = this.ns(), npc = this.npc();
+    const avgRel = ns.relN ? ns.relSum / ns.relN : 0;
+    const sc = 2 * G.contras.length + 1.5 * ns.ev + avgRel - ns.wasted;
+    let tier = sc < 3 ? 0 : sc < 7 ? 1 : 2;
+    const rt = this.tierOf();
+    if (rt === 0) tier = 0; else if (rt === 2) tier = Math.min(2, tier + 1); else if (rt === 3) tier = 2;
+    const T = D.counsel.tiers[tier];
+    ns.counsel = { tier: tier, score: sc };
+    ns.counselAt = ns.q;
+    G.maxTier = Math.max(G.maxTier, tier);
+    this.live.sup = T.sup;
+    G.counselCard = { name: T.name, rep: T.rep, mult: T.mult.toFixed(1), line: T.arrive, dismiss: () => { G.counselCard = null; this.up(); } };
+    this.after(9000, () => { if (G.counselCard) { G.counselCard = null; this.up(); } });
+    this.pushLine("clerk", "Counsel enters and sits. " + T.name + " does not look at " + npc.name.split(" ").slice(-1)[0] + ".", "COUNSEL SEATED");
+  }
+
+  // Every gate that can stop an objection before its grounds are even considered.
+  // Density and the sustained cap both live here so no caller can route around
+  // them (the bluff path in submit() used to).
+  mayObject() {
+    const ns = this.ns();
+    if (!ns || !ns.counsel) return false;
+    if (ns.objMuted) return false;
+    if ((ns.sustained || 0) >= this.MAX_SUSTAINED) return false;
+    if (ns.objQ != null && ns.q - ns.objQ < this.OBJ_GAP) return false;
+    return true;
+  }
+
+  // The escape hatch that makes a dead end structurally impossible: no challenges
+  // left and two sustained objections in a row, so the next question goes through
+  // on any grounds at all.
+  forcedThrough() {
+    const ns = this.ns();
+    return !!ns && ns.overrules <= 0 && (ns.sustainStreak || 0) >= 2;
+  }
+
+  /* Counsel objects on a roll, never on a certainty, and the odds are a reading
+     of how the interview is going. He is not an obstacle — he is an instrument
+     the player can hear themselves in. Going badly and he relaxes; going well and
+     he starts fighting.
+       P(object) = base[tier] × performance × cap
+     The cap term is the 1-per-3-questions and 5-per-interrogation budget, which
+     mayObject() already enforces before grounds are even considered; it is
+     written into the formula so the model reads whole in one place. */
+  objectionOdds() {
+    const ns = this.ns();
+    if (!ns || !ns.counsel) return 0;
+    const base = [0.25, 0.40, 0.55][ns.counsel.tier] || 0.25;
+    const r = this.G.rating;
+    const perf = r < 40 ? 0.5 : r > 70 ? 1.4 : 1.0;
+    const cap = this.mayObject() ? 1 : 0;
+    return Math.max(0, Math.min(1, base * perf * cap));
+  }
+
+  // Counsel had grounds and let them go. He says so anyway, without stopping the
+  // answer — which is how his presence is felt on the turns he does not take.
+  COUNSEL_ASIDES = [
+    ["Answer only what you know.", "You needn't speculate.", "Only what you saw, please."],
+    ["Answer only what you know.", "You needn't speculate.", "That was not the question put to you.", "Only if you are certain."],
+    ["Answer only what you know.", "You needn't speculate.", "Carefully.", "If you are guessing, say so and stop."]
+  ];
+
+  async counselAside(tier, raw, intent) {
+    const ns = this.ns();
+    // Said tonight already, so neither the script nor the model repeats itself.
+    const said = ns.asides = ns.asides || [];
+    const bank = (this.COUNSEL_ASIDES[tier] || this.COUNSEL_ASIDES[0]);
+    const fresh = bank.filter((l) => said.indexOf(l) < 0);
+    const scripted = this.pick(fresh.length ? fresh : bank, 3);
+    let line = scripted;
+    if (window.FP_LLM && !window.FP_LLM.isDemo()) {
+      const out = await window.FP_LLM.speak({
+        characterId: "counsel", playerInput: raw, intent: intent,
+        cooperation: 0.5, trust: 0.5, mood: "guarded",
+        recentTurns: [], episode: this.G.ep, questionNumber: ns ? ns.q : 0,
+        counselPresent: true, counselTier: tier,
+        clientName: (this.npc() || {}).name || "",
+        avoid: said.slice(-4),
+        factsKnownToPlayer: [], boardEvidence: [],
+        hasBeenAccused: false, hasBeenCaughtLying: false
+      });
+      const t = out && out.segments[0] && out.segments[0].text;
+      // A near-verbatim repeat is worse than the scripted line it displaced.
+      if (t && said.indexOf(t) < 0) line = t;
+    }
+    said.push(line);
+    if (said.length > 8) said.shift();
+    return line;
+  }
+
+  objectionFor(low, sc, intent) {
+    const D = this.D, ns = this.ns();
+    if (!this.mayObject()) return null;
+    // Counsel does not object to rapport, empathy, small talk, or personal
+    // questions. Ever, on any ground. A lawyer does not object to "how are you
+    // holding up."
+    if (["rapport", "empathy", "small", "personal"].indexOf(intent) >= 0) return null;
+    const g = D.counsel.tiers[ns.counsel.tier].grounds;
+    const immune = sc.evb;
+    const mk = (k) => ({ key: k, ground: D.counsel.names[k], line: D.counsel.lines[k] });
+    if (g.indexOf("relevance") >= 0 && !immune && sc.rel < 0.25) {
+      // Some real (if thin) relevance signal vs. none at all get different flavour:
+      // "show me paper" for a question that at least touches the case, the original
+      // "taste in public houses" line for one that touches nothing at all.
+      return { key: "relevance", ground: D.counsel.names.relevance, line: sc.rel > 0 ? D.counsel.lines.relevancePaper : D.counsel.lines.relevance };
+    }
+    if (g.indexOf("badgering") >= 0 && sc.agg > 0.65) return mk("badgering");
+    if (g.indexOf("leading") >= 0 && D.leadingPhrases.some((p) => low.indexOf(p) >= 0)) return mk("leading");
+    if (g.indexOf("speculation") >= 0 && D.speculationPhrases.some((p) => low.indexOf(p) >= 0)) return mk("speculation");
+    if (g.indexOf("assumes") >= 0 && !immune && this.refsUnknown(low)) return mk("assumes");
+    if (g.indexOf("asked") >= 0 && sc.rep) return mk("asked");
+    return null;
+  }
+
+  // ---------- question flow ----------
+  onInput = (e) => { this.G.input = e.target.value; this.touchIdle(); this.up(); };
+  onKeyDown = (e) => { if (e.key === "Enter") { e.preventDefault(); this.submit(); } };
+  // Drops the assist panel's suggestion into the box. The only path that ever
+  // writes the player's input for them.
+  useSuggestion = (text) => {
+    this.G.input = text;
+    this.G.help = false;
+    this.touchIdle();
+    this.up();
+    this.after(30, () => { const el = this.nodes.input; if (el) { el.focus(); el.setSelectionRange(text.length, text.length); } });
+  };
+
+  submit = async () => {
+    const G = this.G, D = this.D;
+    if (!D || G.typing || G.thinking || G.objection) return;
+    const raw = (G.input || "").trim();
+    if (!raw) return;
+    const npc = this.npc(), ns = this.ns();
+    this.touchIdle();
+    this.pushLine("you", raw, "", null);
+    G.input = "";
+    const low = this.clean(raw);
+
+    if (ns.calib < 2) return this.calibrate(raw, low, npc, ns);
+
+    G.turn++; ns.q++;
+    if (G.epStats[G.ep]) G.epStats[G.ep].q++;
+    G.clock += 1 + (Math.random() < 0.4 ? 1 : 0);
+    const sc = this.score(low, raw);
+    ns.relSum += sc.rel; ns.relN++; ns.aggSum += sc.agg;
+    ns.qtexts.push(low.trim());
+    // Signals build() will set for the pressure score — cleared before every question.
+    this._brokeClaim = false; this._deflected = false; this._laddered = false; this._nudgeStep = -1; this._servedContent = false; this._llmFailed = false;
+    this._presented = !!G.presenting;
+    let intent = this.classify(low, raw);
+    if (intent === "bluff" && !this.isBluff(low)) intent = "pressure";
+    this._intent = intent;
+    G.tierTime[this.tierOf()]++;
+    if (intent === "bluff") {
+      this.adjust(-5, "Bluff called — you claimed material you do not hold");
+      this.trustBump(npc.id, -0.20);
+    }
+    if (intent === "accuse" && npc.suspect) {
+      ns.accusedOnce = true;
+      this.trustBump(npc.id, -0.25);
+      // An accusation calls counsel on its own — but not before the floor. Below
+      // it, the accusation just piles on pressure like anything else.
+      if (!ns.counsel && ns.q >= this.pmodel().floor) this.arriveCounsel();
+      else if (!ns.counsel) ns.pressure += this.pmodel().weights.claimBreak;
+    }
+    let m = this.match(low);
+    /* The near-miss rescue used to be gated on the question containing one of the
+       233 protected keywords — a condition that is false precisely when the
+       player has phrased something entirely in their own words, which is the
+       case it exists for. "Who were the three of them" contains no protected
+       word, so the rescue never ran, the question fell to the deflection ladder
+       and Nadia never named anybody. It now runs on every unmatched question;
+       the threshold is 1 rather than 0.5 because the scorer no longer inflates
+       itself on function words. */
+    if (!m) {
+      const fuz = this.fuzzyMatch(low, 2);
+      // A gated topic must never be reached by a guess. Serving "that is outside
+      // what I can state" for `prints` to a question about badge logs — which she
+      // can answer in full — is the worst thing the rescue ever did.
+      if (fuz && fuz.topic && !fuz.refused && ((fuz.topic.rev && fuz.topic.rev.length) || fuz.topic.claim)) {
+        m = fuz;
+      }
+    }
+    // Real engagement, for the episode-3 gate: a turn only counts once it actually
+    // landed on an authored, unlocked topic — not a fallback, a deflect, or a
+    // refusal the player has no grounds for yet.
+    if (m && !m.refused) ns.topicHits++;
+    // A bluff only draws an "assumes facts not in evidence" objection when that
+    // ground is actually available to the counsel currently seated — a duty
+    // solicitor (tier 0) doesn't get it, and shouldn't object as if they did.
+    const bluffGrounds = ns.counsel ? D.counsel.tiers[ns.counsel.tier].grounds : [];
+    let obj = this.mayObject()
+      ? ((intent === "bluff" && bluffGrounds.indexOf("assumes") >= 0)
+        ? { key: "assumes", ground: D.counsel.names.assumes, line: D.counsel.lines.assumes }
+        : this.objectionFor(low, sc, intent))
+      : null;
+    // Two sustained objections with no challenges left: counsel had grounds and
+    // waves the question through anyway. This is the guarantee that the player
+    // can always advance.
+    let allowed = false;
+    if (obj && this.forcedThrough()) { obj = null; allowed = true; ns.sustainStreak = 0; }
+
+    // Grounds fired, but whether counsel takes them is a roll against how well
+    // the interview is going. See objectionOdds().
+    let aside = false;
+    if (obj && !allowed) {
+      const odds = this.objectionOdds();
+      if (Math.random() >= odds) {
+        obj = null;
+        // One time in three he makes the point without stopping the answer.
+        aside = Math.random() < 1 / 3;
+      }
+    }
+    if (obj) ns.objQ = ns.q;
+
+    // Routing decided here so the interjection and the answer can be fetched at
+    // the same time, and so the dots only appear when something is really pending.
+    const ent = this.entityMatch(low);
+    this._llmOk = this.llmEligible(intent, m, ent, npc, ns, obj);
+    const asideP = aside ? this.counselAside(ns.counsel.tier, raw, intent) : null;
+    if (this._llmOk || asideP) { G.thinking = npc.name; this.up(); }
+
+    const [built, asideLine] = await Promise.all([
+      this.build(raw, low, sc, m, npc, ns),
+      asideP || Promise.resolve(null)
+    ]);
+    G.thinking = null;
+
+    this.pressureTick(sc, built, intent);
+    this.logDirector(raw, sc, m, built, obj);
+    if (obj) { ns.wasted++; built.obj = obj; }
+    if (G.presenting) { ns.ev++; built.presented = G.presenting; G.presenting = null; }
+    if (allowed) this.pushLine("counsel", (D.counsel.allow || "I'll allow it, briefly."), "OBJECTION WAIVED");
+    if (asideLine) this.pushLine("counsel", asideLine, "INTERJECTION");
+    // Counsel is called by the pressure in the room, and only ever at the end of
+    // the question that summoned them — never in time to object to it.
+    if (this.counselDue()) this.arriveCounsel();
+    this.type(built);
+    
+    const postT = this.tierOf();
+    if (G.lastTier !== postT) {
+      const V = this.V();
+      const eff = V ? V.tierEffects[postT].join(" ") : "";
+      G.tierLog.unshift({ text: "Turn " + G.turn + " — you crossed into " + (V ? V.tiers[postT].name : "Tier " + postT) + ". " + eff });
+      G.lastTier = postT;
+    }
+    G.ratingCurve.push(Math.round(G.rating));
+    // Facts land during build(); the files that depend on them catch up here.
+    this.dossierTick();
+    this.up();
+  };
+
+  calibrate(raw, low, npc, ns) {
+    const idx = ns.calib;
+    const ok = idx === 0 ? /(name|who are you|identify|state your|call you)/.test(low) : /(tuesday|today|date|what day|day is it|thursday)/.test(low);
+    if (!ok) {
+      this.type({ segs: [[idx === 0 ? "The card in front of you says ask me my name, Inspector. We do it in order or the machine sulks." : "The second control question. Ask me what day it is.", 0.2]], tag: "CALIBRATION", cause: "calibration" });
+      this.up();
+      return;
+    }
+    ns.calib++;
+    this.type({ segs: npc.calib[idx], tag: "CALIBRATION " + (idx + 1) + " OF 2", cause: "calibration" });
+    if (ns.calib === 2) {
+      this.resetTraces(npc.baseline);
+      this.toast("BASELINE ESTABLISHED", npc.name + " · RESTING AROUSAL " + npc.baseline.toFixed(2) + " · TRACES NOW READ DEVIATION, NOT ABSOLUTE");
+    }
+    this.up();
+  }
+
+  async build(raw, low, sc, m, npc, ns) {
+    const G = this.G;
+    let segs = null, tag = "", cause = null, reveals = [], notes = [];
+
+    if (G.presenting) {
+      this._servedContent = true;
+      const pid = G.presenting;
+      const ck = Object.keys(npc.claims || {}).find((k) => (npc.claims[k].breaks || []).indexOf(pid) >= 0);
+      if (ck) {
+        const c = npc.claims[ck];
+        const cs = ns.claims[ck] = ns.claims[ck] || { hits: 0, conceded: false, docs: {} };
+        cs.docs = cs.docs || {};
+        if (!cs.conceded) {
+          // Distinct documents only. Waving the same page at them twice is the
+          // same page twice, and the subject knows it.
+          const fresh = !cs.docs[pid];
+          cs.docs[pid] = true;
+          if (fresh) cs.hits++;
+          this._brokeClaim = true;
+          const needHits = this.concedeThreshold(c);
+          this.adjust(6, "Break condition presented to " + npc.name.split(" ").slice(-1)[0]);
+          this.noteProgress();
+          if (!fresh) notes.push("same document re-presented — it does not count twice");
+          if (cs.hits < needHits) {
+            segs = c.strain; tag = "HOLDING THE LINE";
+            notes.push("break condition " + cs.hits + " of " + needHits + " distinct (rating tier " + this.tierLabel() + ") — subject strains");
+          } else {
+            segs = c.concede; cs.conceded = true; tag = "CONCEDED";
+            this.live.anx = 0.95;
+            notes.push(cs.hits + " distinct break conditions — concession, anxiety 0.95");
+            if (ck === "location_2140") { ns.broken = true; notes.push("subject broken — deflection ends"); }
+            this.after(200, () => { this.syncObjectives(); this.up(); });
+          }
+          const person = npc.suspect ? npc.id.replace("hale", "marcus_hale").replace("priya", "priya_raman").replace("danny", "danny_okonkwo") : null;
+          if (person) this.after(600, () => this.contraPairRated(pid, person, npc.name + " cannot be where he says he was."));
+          cause = (npc.topics.find((t) => t.claim === ck) || {}).cause || null;
+        }
+      }
+      if (!segs && npc.presents && npc.presents[pid]) { segs = npc.presents[pid].r; cause = npc.presents[pid].cause; tag = "ON THE RECORD"; }
+    }
+
+    const intent = this._intent || "fact";
+    const bnk = this.bank(npc.id);
+    const ent = this.entityMatch(low);
+    this._instHit = this.institutionalHit(npc.id, low);
+    const socialFirst = ["rapport", "empathy", "small", "personal", "personal_intrusive", "meta", "opinion", "accuse", "bluff", "nonsense"].indexOf(intent) >= 0;
+    const weakTopic = !m || m.refused || (m.score || 0) < 3;
+    let composed = false;
+
+    /* Live dialogue. The routing gate has already run in submit(); by the time we
+       are here the turn is known to be conversation and nothing else. If the
+       model answers, the authored banks below are skipped for this turn. If it
+       does not — timeout, bad JSON, out-of-character phrasing, no network, demo
+       mode — nothing above has been touched, segs is still null, and every rung
+       of the ladder runs exactly as it did before this existed. The player never
+       sees a difference except in the words. */
+    if (!segs && this._llmOk) {
+      const out = await window.FP_LLM.speak(this.llmPayload(raw, intent, npc, ns));
+      if (out) {
+        G.llmTurns++;
+        composed = true;
+        segs = out.segments.map((s, i) => [(i ? " " : "") + s.text, s.tension]);
+        tag = this.llmTag(intent);
+        // An unmatched fact question is still an unmatched fact question. It
+        // carries the ladder's bookkeeping so counsel pressure, the wasted-turn
+        // count and the redirect hints behave identically with the network up or
+        // down — only the words change.
+        // `case` is deliberately absent: reasoning about the evidence is an answer,
+        // not a miss, so it does not carry the ladder's wasted-turn bookkeeping.
+        if (intent === "fact" || intent === "nonsense") {
+          const step = Math.min(3, ns.unmatched);
+          ns.unmatched++; ns.wasted++;
+          this._deflected = true;
+          cause = "a question the subject would rather answer sideways";
+          this._nudgeStep = step;                 // the single emitter decides, at the end
+          this._laddered = true;
+          if (ns.unmatched >= 4) { this.adjust(-4, "Four unmatched questions in a row"); ns.unmatched = 0; }
+        }
+        // The one number the model is allowed to move, and it is capped server-side
+        // at ±0.05. Trust changes what a witness volunteers. It never changes what
+        // is true.
+        if (out.cooperationDelta) this.trustBump(npc.id, out.cooperationDelta);
+        if (out.volunteered) tag = tag + " · UNPROMPTED";
+        notes.push("live dialogue: " + intent.toUpperCase() + " → " + out.segments.length + " segment(s), trust "
+          + (out.cooperationDelta >= 0 ? "+" : "") + out.cooperationDelta.toFixed(3)
+          + ", peak tension " + out.segments.reduce((a, s) => Math.max(a, s.tension), 0).toFixed(2));
+      } else {
+        this._llmFailed = true;
+        notes.push("live dialogue unavailable — served from script");
+      }
+    }
+
+    if (!segs && socialFirst && weakTopic) {
+      const r = this.intentCore(intent, ent, npc, ns, bnk, low, this.ladderSubject(low, m, ent, intent));
+      segs = this.compose(intent, r.core, { noTail: r.noTail });
+      tag = r.tag; cause = r.cause; composed = true;
+      if (r.rev) reveals = reveals.concat([r.rev]);
+      notes.push("intent " + intent.toUpperCase() + " → composed response (mood " + this.moodOf(ns.trust) + ", trust " + ns.trust.toFixed(2) + ")");
+    }
+
+    if (!segs && m && m.refused) { this._deflected = true; segs = [[npc.refusal, npc.baseline + 0.18]]; tag = "REFUSED — NO GROUNDS"; notes.push("topic gated: requires " + m.topic.req.join(", ")); cause = "a locked topic"; }
+    if (!segs && m && !m.refused) {
+      this._servedContent = true;
+      const t = m.topic;
+      ns.asked[t.id] = (ns.asked[t.id] || 0) + 1;
+      ns.unmatched = 0;
+      cause = t.cause || cause;
+      reveals = (t.rev || []).slice();
+      if (t.claim) {
+        const c = npc.claims[t.claim];
+        const cs = ns.claims[t.claim] = ns.claims[t.claim] || { hits: 0, conceded: false };
+        if (cs.conceded) { segs = npc.broken || [["Yes.", 0.5]]; tag = "BROKEN"; }
+        else { segs = c.base; tag = "CLAIM"; }
+      } else if (t.twice && !ns.twice[t.id]) {
+        ns.twice[t.id] = 1; segs = t.stub; tag = "WITHHOLDING"; reveals = [];
+        notes.push("ask-twice topic: stub served");
+      } else if (ns.broken) {
+        segs = (t.r && t.r.length ? [[t.r[0][0], Math.min(0.55, t.r[0][1])]] : npc.broken);
+        tag = "BROKEN";
+      } else {
+        segs = t.r;
+      }
+    }
+
+    if (!segs && ent) {
+      const L = this.latticeLine(ent);
+      if (L) {
+        this._servedContent = true;
+        const fresh = !ns.latticeSaid[ent];
+        ns.latticeSaid[ent] = true;
+        ns.unmatched = 0;
+        segs = this.compose(intent, [[L.text, L.tension]]);
+        composed = true;
+        tag = "ON " + this.V().entities[ent].label.toUpperCase() + (fresh ? "" : " · AGAIN");
+        if (L.rev) reveals = reveals.concat([L.rev]);
+        notes.push("knowledge lattice " + npc.id + " × " + ent + (L.rev ? " (reveals " + L.rev + ")" : ""));
+      }
+    }
+
+    /* A model failure must not skip straight to the brush-off. Six of the ten
+       laddered answers in the 280-question audit were questions the model had
+       simply failed to return in time, and the ladder is the last resort after
+       the lattice and the banks — not the immediate fallback. The lattice is
+       given one more chance here with a relaxed entity match, because "who
+       badged in" does not contain the token `badge`. A relaxed match may SPEAK;
+       it may never register a fact, so anything carrying a reveal the player has
+       not had stays with the exact matcher above. */
+    if (!segs && this._llmFailed && (intent === "fact" || intent === "case")) {
+      const nearEnt = this.entityNear(low);
+      const L = nearEnt ? this.latticeLine(nearEnt) : null;
+      if (L && (!L.rev || G.facts[L.rev])) {
+        this._servedContent = true;
+        ns.latticeSaid[nearEnt] = true;
+        ns.unmatched = 0;
+        segs = this.compose(intent, [[L.text, L.tension]]);
+        composed = true;
+        tag = "ON " + this.V().entities[nearEnt].label.toUpperCase();
+        notes.push("model failed — relaxed knowledge lattice " + npc.id + " × " + nearEnt);
+      }
+    }
+
+    if (!segs && intent !== "fact" && intent !== "case") {
+      const r = this.intentCore(intent, ent, npc, ns, bnk, low, this.ladderSubject(low, m, ent, intent));
+      segs = this.compose(intent, r.core, { noTail: r.noTail });
+      tag = r.tag; cause = r.cause; composed = true;
+      if (r.rev) reveals = reveals.concat([r.rev]);
+      notes.push("intent-only composition: " + intent.toUpperCase());
+    }
+
+    // Deflection ladder. Every rung carries real content — nobody says "I don't know".
+    if (!segs) {
+      const step = Math.min(3, ns.unmatched);
+      ns.unmatched++; ns.wasted++;
+      this._deflected = true;
+      // A question that has just criticised the building gets answered by the
+      // man defending it, not by the general-purpose brush-off.
+      const instBank = this._instHit ? this.behaviour(npc.id).institutional_deflect : null;
+      /* The subject comes first. A refusal that names what it is refusing is a
+         person answering sideways; one that does not is a non sequitur wearing
+         the same clothes. The generic bank is what happens when no subject can
+         be got out of the question at all — a bare "hmm", a "right" — and there
+         it is the correct answer rather than the fallback. */
+      const subj = instBank && instBank.length ? null : this.ladderSubject(low, m, ent, intent);
+      const subjTpl = subj ? this.pick(bnk.subjectDeflect, step + 1) : "";
+      const opener = instBank && instBank.length
+        ? this.pick(instBank, step + 1)
+        : (subjTpl ? this.fillSubject(subjTpl, subj)
+                   : (this.pick(bnk.deflect, step + 1) || npc.deflect[0][0][0]));
+      if (instBank && instBank.length) notes.push("institutional deflect bank served");
+      else if (subjTpl) notes.push("subject-aware deflect on `" + subj + "`");
+      else notes.push("no subject in the question — generic deflect");
+      const core = [[opener, npc.baseline + 0.05]];
+      this._nudgeStep = step;                     // the single emitter decides, at the end
+      segs = this.compose(intent, core, { noTail: step >= 2 });
+      composed = true;
+      tag = this.REDIRECT_TAGS[step];
+      cause = "a question the subject would rather answer sideways";
+      notes.push("deflection ladder, rung " + (step + 1));
+      this._laddered = true;
+      if (ns.unmatched >= 4) { this.adjust(-4, "Four unmatched questions in a row"); ns.unmatched = 0; }
+    }
+
+    /* Anti-softlock bookkeeping. Bluff, accusation and pressure all route through
+       intentCore, which used to leave ns.unmatched untouched — so the escalating
+       redirects never engaged for an aggressive player, who is exactly the player
+       most likely to be stuck. A turn that landed on no topic and turned up no
+       fact counts as a miss whatever the tone of it. */
+    if (!this._laddered && !(m && !m.refused) && !reveals.length && !G.presenting) {
+      const step = Math.min(3, ns.unmatched);      // rung, from the count before this miss
+      ns.unmatched++; ns.wasted++;
+      this._nudgeStep = Math.max(this._nudgeStep == null ? -1 : this._nudgeStep, step);
+      if (ns.unmatched >= 4) { this.adjust(-4, "Four unmatched questions in a row"); ns.unmatched = 0; }
+    } else if (!this._laddered) {
+      ns.unmatched = 0;
+    }
+
+    // trust movement — volunteering only, never the ledger
+    const preTrust = ns.trust;
+    if (intent === "rapport" || intent === "empathy") this.trustBump(npc.id, 0.08);
+    else if (intent === "pressure" && !sc.evb) this.trustBump(npc.id, -0.12);
+    if (G.presenting) this.trustBump(npc.id, -0.05);
+    if (!sc.rep && m && !m.refused) this.trustBump(npc.id, 0.03);
+    // Criticise the building in front of the man who maintains it and he stops
+    // being funny. This is on top of whatever the question did on its own.
+    if (this._instHit) {
+      this.trustBump(npc.id, -0.08);
+      notes.push("institutional trigger [" + this._instHit + "] → trust -0.08 before sensitivity");
+    }
+
+    const rt = this.tierOf();
+    /* The one thing the rating gives a struggling player was gated at trust 0.7,
+       which tier-0 play cannot reach — so the reward for doing badly was
+       unreachable by anyone doing badly. The worse they are doing, the lower the
+       bar to somebody deciding to help them out. */
+    const volGate = rt === 0 ? 0.5 : 0.65;
+
+    /* ---- the only place an appended line is emitted ----
+       Four separate blocks used to append here, none of them aware of the other
+       three: the volunteered lattice line, the tier-0 leg-up, the ladder
+       redirect, and the impatient hint two low-relevance turns later. They
+       stacked, so a single answer could end with three prods naming the same
+       topic three different ways. nudge() returns at most one segment, and the
+       prods among them only fire on an answer that carried nothing. */
+    /* "Real content" means the turn actually answered with something: an authored
+       topic, a knowledge-lattice line, or a document put in front of them. It is
+       NOT the same as `composed`, which is true for every bank reply including
+       "say that again in a way I can write down". */
+    const contentFree = !this._servedContent && !reveals.length;
+    if (sc.rel < 0.3) ns.lowRel++; else ns.lowRel = 0;
+    const impatient = ns.lowRel >= 2 && rt < 2 && intent !== "meta";
+    const n = this.nudge(npc, ns, {
+      volunteer: true, volGate: volGate,
+      contentFree: contentFree,
+      tier0: rt === 0 && G.turn - ns.leakTurn >= 3,
+      impatient: impatient,
+      step: this._nudgeStep == null ? -1 : this._nudgeStep
+    });
+    if (n) {
+      segs = segs.concat([n.seg]);
+      if (n.rev) reveals = reveals.concat([n.rev]);
+      if (n.tag) tag = tag ? tag + " · " + n.tag : n.tag;
+      notes.push(n.note);
+      if (!n.tag) { ns.leakTurn = G.turn; ns.lowRel = 0; }
+    }
+    if (rt === 3 && bnk.counter && tag.indexOf("CONCEDED") < 0 && tag.indexOf("BROKEN") < 0) {
+      /* DANGEROUS is the one tier where a subject is allowed to say out loud that
+         they can see what the detective is doing. Half the time they take the
+         line that names it; the rest of the time they just push back. */
+      const tc = (this.V().techniqueCounter || {})[npc.id];
+      const line = tc && tc.length && Math.random() < 0.5
+        ? this.pick(tc, 6)
+        : this.pick(bnk.counter, 6);
+      segs = segs.concat([[" " + line, Math.max(0.05, npc.baseline - 0.02)]]);
+      tag = tag ? tag + " · COUNTER" : "COUNTER";
+      notes.push("rating tier DANGEROUS → subject counter-interrogates");
+    }
+    /* Conversation is play too. Forty turns of small talk used to leave the
+       rating at exactly fifty — nothing a conversational player did registered
+       as anything at all. These are small enough that chatting does not sink
+       you and large enough that only chatting eventually shows. */
+    if ((intent === "rapport" || intent === "empathy") && ns.trust > preTrust) this.adjust(0.5, "Rapport warmed the subject");
+    if (!(m && !m.refused) && !reveals.length) this.adjust(-0.3, "A question that landed on nothing");
+    if (reveals.length && sc.nov > 0.5) this.adjust(4, "Relevant question turned up new material");
+    if (m && !m.refused && ns.lastTopic && ns.lastTopic !== m.topic.id && sc.nov > 0.35) this.adjust(3, "Follow-up built on the last answer");
+    ns.lastTopic = m && m.topic ? m.topic.id : ns.lastTopic;
+
+    segs = segs.map((s) => [s[0], s[1]]);
+
+    if (npc.secret) {
+      const hit = npc.secret.triggers.filter((w) => low.indexOf(w) >= 0);
+      if (hit.length) {
+        const mag = Math.min(1, npc.secret.mag + (hit.length > 1 ? 0.02 : 0));
+        segs = segs.map((s, i) => [s[0], i === segs.length - 1 || segs.length === 1 ? Math.max(s[1], mag) : Math.max(s[1], mag - 0.08)]);
+        cause = npc.secret.cause;
+        notes.push("concealment trigger [" + hit.slice(0, 3).join(", ") + "] → arousal " + mag.toFixed(2));
+        if (!tag) tag = "TRIGGERED";
+      }
+    }
+
+    /* Two questions running that touched nothing. The old guard also demanded
+       `!composed`, which only holds for a strong topic match — and a strong
+       topic match scores well above 0.3 relevance by construction, so the two
+       halves were near-mutually exclusive and this fired zero times in 135
+       turns. It is a nudge for a player who is lost, so it is gated on the two
+       tiers where somebody lost actually is. */
+    if (sc.agg > 0.6 && !sc.evb) {
+      this.adjust(-3, "Aggression with nothing in your hand");
+      this.live.anx = Math.max(0.05, this.live.base * 0.8);
+      this.live.decay = false;
+      const herrings = ["Shout at me if it helps. It will not change where I was.", "You are angry, which means you have nothing. I have sat in rooms like this before.", "If you want somebody to shout at, the security desk was empty all night. Start there."];
+      segs = segs.concat([[" " + herrings[Math.floor(Math.random() * herrings.length)], Math.max(0.06, npc.baseline - 0.06)]]);
+      tag = tag ? tag + " · SUBJECT RELAXED" : "SUBJECT RELAXED";
+      notes.push("aggression " + sc.agg.toFixed(2) + " unbacked → arousal DROPPED, red herring offered");
+    } else if (sc.evb && sc.rel >= 0.3) {
+      segs = segs.map((s, i) => i === 0 ? [this.stutter(s[0]), Math.min(1, s[1] * 1.15)] : s);
+      notes.push("evidence-backed + relevant → arousal ×1.4, stutter injected");
+      this._evBoost = true;
+    }
+    if (sc.rep) {
+      this.adjust(-2, "Re-asked something already answered");
+      const again = segs.map((s, i) => [(i === 0 ? " " : "") + String(s[0]).replace(/^\s+/, i === 0 ? "" : " "), s[1]]);
+      segs = [["I have answered that.", Math.min(1, npc.baseline + 0.2)]].concat(again).concat([[" Word for word, if you like. Shall I do it again?", npc.baseline + 0.22]]);
+      tag = tag ? tag + " · REPEATED" : "REPEATED";
+      notes.push("repeated question → flat repetition + irritation");
+    }
+
+    const maxT = segs.reduce((a, s) => Math.max(a, s[1]), 0);
+    let anx = this.live.base + (maxT - this.live.base) * 0.92;
+    if (this._evBoost) { anx = Math.min(1, anx * 1.4); this._evBoost = false; }
+    if (!(sc.agg > 0.6 && !sc.evb)) { this.live.anx = Math.max(this.live.anx * 0.5, anx); this.live.decay = true; }
+    this.live.deflect = tag.indexOf("NO MATCH") >= 0 || tag.indexOf("HOLDING") >= 0 || tag.indexOf("WITHHOLDING") >= 0;
+
+    return { segs, tag, cause, reveals, notes, src: this.srcLabel(npc) };
+  }
+
+  stutter(s) {
+    const t = s.replace(/^\s+/, "");
+    const w = t.split(" ")[0];
+    if (!w) return s;
+    return (s.match(/^\s+/) ? " " : "") + w.replace(/[,.]$/, "") + "— " + t;
+  }
+
+  srcLabel(npc) { return "MENTIONED BY: " + npc.name.split(" ").slice(-1)[0].toUpperCase() + ", EP" + this.G.ep; }
+
+  logDirector(raw, sc, m, built, obj) {
+    const G = this.G;
+    G.dirLog.push({
+      n: G.turn, at: this.clockStr(), npc: this.npc().name,
+      q: raw, rel: sc.rel, agg: sc.agg, evb: sc.evb, rep: sc.rep,
+      topic: m && m.topic ? m.topic.id : "—",
+      notes: built.notes.slice(),
+      obj: obj ? obj.ground : null
+    });
+  }
+
+  // ---------- typewriter ----------
+  type(meta) {
+    const G = this.G;
+    G.typing = true;
+    const npc = this.npc();
+    const li = this.pushLine(npc.name, "", meta.tag, npc.hue);
+    this.pend = { segs: meta.segs, si: 0, ci: 0, chars: 0, li, npcId: G.npcId, meta };
+    this.killAt = meta.obj ? 11 + Math.floor(Math.random() * 16) : -1;
+    if (this.reduced) {
+      const l = G.lines[G.npcId][li];
+      l.text = meta.segs.map((s) => s[0]).join("");
+      meta.segs.forEach((s) => this.peak(s, meta));
+      this.tgt.tremor = meta.segs.reduce((a, s) => Math.max(a, s[1]), 0);
+      if (meta.obj) return this.fireObjection();
+      return this.finish();
+    }
+    this.step();
+  }
+
+  step = () => {
+    const p = this.pend;
+    if (!p) return;
+    const G = this.G;
+    if (p.si >= p.segs.length) return this.finish();
+    const seg = p.segs[p.si];
+    if (p.ci === 0) { this.tgt.tremor = seg[1]; this.peak(seg, p.meta); }
+    p.ci++; p.chars++;
+    const line = G.lines[p.npcId][p.li];
+    line.text = p.segs.slice(0, p.si).map((s) => s[0]).join("") + seg[0].slice(0, p.ci);
+    if (this.killAt > 0 && p.chars >= this.killAt) { this.up(); return this.fireObjection(); }
+    if (p.ci >= seg[0].length) { p.si++; p.ci = 0; }
+    this.up();
+    this.tw = this.after(25, this.step);
+  };
+
+  peak(seg, meta) {
+    const n = this.norm(seg[1]);
+    if (n < 0.68) return;
+    const words = seg[0].trim().split(" ").slice(0, 7).join(" ");
+    const G = this.G;
+    G.peaks.push({
+      npc: this.npc().name, short: this.npc().name.split(" ").slice(-1)[0].toUpperCase(),
+      at: this.clockStr(), val: Math.min(0.99, n), raw: seg[1],
+      on: words, cause: meta.cause || "concealment unrelated to the homicide", id: G.npcId
+    });
+    if (this.uiFor().poly) {
+      G.spike = { head: "TREMOR SPIKE — " + n.toFixed(2) + " OVER BASELINE", quote: "“" + words + "…”" };
+      if (this.spikeT) clearTimeout(this.spikeT);
+      this.spikeT = this.after(4200, () => { G.spike = null; this.up(); });
+    }
+  }
+
+  finish() {
+    const G = this.G, p = this.pend;
+    this.pend = null;
+    G.typing = false;
+    this.live.deflect = false;
+    this.live.decay = true;
+    this.tgt.tremor = this.live.base * 0.95;
+    this.touchIdle();
+    /* Whatever route produced this answer, anything it actually said is recorded.
+       The authored reveal runs FIRST so a fact the script declares keeps the
+       script's provenance on its card; the content net runs behind it, so only
+       what the script did not declare is credited to having been said aloud.
+       Both land on the same beat, so the board behaves as it always did. */
+    if (p) {
+      const said = this.saidText(p.npcId, p.li);
+      this.after(this.reduced ? 0 : 800, () => {
+        (p.meta.reveals || []).forEach((id) => { this.spawn(id, p.meta.src); if (!this.G.facts[id]) console.error("BUG: Fact " + id + " failed to register in G.facts!"); });
+        this.registerFromText(p.npcId, said);
+        this.checkEpisode();
+        // A document reaching the board can complete somebody else's file, and
+        // it reaches it here rather than at the end of submit().
+        this.dossierTick();
+        this.up();
+      });
+    } else this.checkEpisode();
+    this.up();
+  }
+
+  fireObjection() {
+    const G = this.G, D = this.D, p = this.pend, ns = this.ns();
+    if (this.tw) clearTimeout(this.tw);
+    G.typing = false;
+    // Nothing to object with, or nobody seated to object: never raise a modal the
+    // player cannot dismiss — let the answer run to the end instead.
+    if (!p || !p.meta || !p.meta.obj || !ns || !ns.counsel) {
+      this.killAt = -1;
+      if (p) { G.typing = true; return this.step(); }
+      return this.up();
+    }
+    const obj = p.meta.obj;
+    const T = D.counsel.tiers[ns.counsel.tier];
+    const teach = !G.taught ? D.counsel.teach : null;
+    G.taught = true;
+    this.live.sup = 0.22;
+    G.objection = {
+      counsel: T.name, ground: obj.ground, line: obj.line, teach,
+      // With no challenges left, withdrawing is not a trap — the question is spent
+      // and the floor comes straight back to you. Say so, so nobody sits there
+      // hunting for a button that isn't there.
+      status: ns.overrules > 0
+        ? "THE TYPEWRITER STOPPED MID-WORD. THE QUESTION IS WASTED UNLESS YOU SPEND A CHALLENGE."
+        : "NO CHALLENGES LEFT. WITHDRAW AND THE QUESTION IS SIMPLY WASTED — YOU KEEP THE FLOOR AND ASK ANOTHER.",
+      overrulesLeft: ns.overrules, canOverrule: ns.overrules > 0,
+      overrule: this.overrule, sustain: this.sustain
+    };
+    this.up();
+  }
+
+  // Both resolutions hand control back. sup is restored from the seated tier, the
+  // modal closes, typing stops, and the input is live again — no path through
+  // either of these leaves the player without a legal move.
+  supOf(ns) { return ns && ns.counsel ? this.D.counsel.tiers[ns.counsel.tier].sup : 1; }
+
+  overrule = () => {
+    const G = this.G, ns = this.ns();
+    if (ns.overrules <= 0) return;
+    ns.overrules--; ns.wasted = Math.max(0, ns.wasted - 1);
+    ns.sustainStreak = 0;
+    this.adjust(2, "Survived an objection");
+    G.objection = null;
+    this.live.sup = this.supOf(ns);
+    this.pushLine("the chair", "Overruled. The witness will answer.", "CHALLENGE SPENT · " + ns.overrules + " REMAINING");
+    this.killAt = -1;
+    if (this.pend) { G.typing = true; this.step(); }
+    this.toast("OVERRULED", "COUNSEL SITS DOWN. " + ns.overrules + " CHALLENGE(S) REMAINING THIS INTERROGATION.");
+    this.up();
+  };
+
+  sustain = () => {
+    const G = this.G, ns = this.ns();
+    this.adjust(-3, "Objection sustained against you");
+    ns.lastObjectionTurn = G.turn;
+    ns.objQ = ns.q;
+    ns.sustained = (ns.sustained || 0) + 1;
+    ns.sustainStreak = (ns.sustainStreak || 0) + 1;
+    G.objection = null;
+    this.live.sup = this.supOf(ns);
+    // The question is wasted, nothing more. Kill the typewriter dead so no stray
+    // timer can re-enter and re-lock the input behind us.
+    if (this.tw) clearTimeout(this.tw);
+    this.killAt = -1;
+    if (this.pend) {
+      const l = G.lines[this.pend.npcId][this.pend.li];
+      l.text = l.text + "—";
+      l.tag = "CUT OFF · SUSTAINED";
+      // Counsel cut the answer off, but the player heard whatever got out. If a
+      // fact was already spoken before the interruption, it counts.
+      this.registerFromText(this.pend.npcId, l.text);
+    }
+    this.pend = null;
+    G.typing = false;
+    // Objection budget spent for this interrogation. Counsel says so and sits.
+    if (ns.sustained >= this.MAX_SUSTAINED && !ns.objMuted) {
+      ns.objMuted = true;
+      this.pushLine("counsel", (this.D.counsel.capped || "I have made my objections and they are on the record."), "NO FURTHER OBJECTIONS");
+      this.toast("COUNSEL HAS FINISHED OBJECTING", "FIVE SUSTAINED THIS INTERROGATION. THE REST OF IT IS YOURS.");
+    }
+    this.touchIdle();
+    this.up();
+  };
+
+  // ---------- evidence ----------
+  present = (id) => {
+    const G = this.G;
+    if (!this.uiFor().board) return;
+    G.presenting = G.presenting === id ? null : id;
+    if (G.presenting && G.boardOpen) G.boardOpen = false;
+    if (G.presenting) this.after(30, () => { const el = this.nodes.input; if (el) el.focus(); });
+    this.up();
+  };
+  clearPresent = () => { this.G.presenting = null; this.up(); };
+  toggleBoard = () => { if (!this.uiFor().board) return; this.G.boardOpen = !this.G.boardOpen; this.up(); };
+
+  // ---------- character dossier ----------
+  /* Player-facing, curated, and built only from window.FP_DOSSIER — the
+     generated file that carries the `dossier` block of each bible and nothing
+     else. The bibles are never served. See scripts/build-dossier.mjs. */
+  dossierOf(id) { return (window.FP_DOSSIER || {})[id] || null; }
+
+  // Everyone with a file at all — the left-hand list, greyed until first contact.
+  allPeople() { return Object.keys(this.D.npcs).filter((id) => this.dossierOf(id)); }
+
+  // Everyone the detective has actually been in a room with, in the order met.
+  // A file does not start writing itself before you have met its subject.
+  metList() {
+    const G = this.G;
+    return this.allPeople().filter((id) => G.met[id]).sort((a, b) => G.met[a] - G.met[b]);
+  }
+
+  /* "topic:x" is that subject's own topic, asked at least once. "fact:y" is a
+     document on the board, wherever it came from — which is how a file can be
+     completed by somebody other than its subject. */
+  unlockMet(id, requires) {
+    const G = this.G;
+    const r = String(requires || "");
+    if (r.indexOf("fact:") === 0) return !!G.facts[r.slice(5)];
+    if (r.indexOf("topic:") === 0) { const ns = G.ns[id]; return !!(ns && ns.asked[r.slice(6)]); }
+    return false;
+  }
+
+  /* Runs after every answer, across everybody met — not only the person in the
+     room. Returns the display names of files that gained an entry. */
+  dossierScan() {
+    const G = this.G, D = this.D, gained = [];
+    this.metList().forEach((id) => {
+      const d = this.dossierOf(id);
+      const have = G.dos[id] = G.dos[id] || [];
+      let n = 0;
+      (d.unlocks || []).forEach((u) => {
+        if (have.indexOf(u.id) >= 0) return;
+        if (!this.unlockMet(id, u.requires)) return;
+        have.push(u.id);
+        n++;
+      });
+      if (n) gained.push(id);
+    });
+    return gained;
+  }
+
+  // A file gaining an entry mid-interrogation is worth a beat, and the toast is
+  // the way into the screen that shows it.
+  dossierTick() {
+    const G = this.G, D = this.D;
+    const gained = this.dossierScan();
+    if (!gained.length) return;
+    // Establishing a line in somebody's file is getting somewhere, and the stall
+    // floor should not treat the detective who did it as having stalled.
+    this.noteProgress();
+    const id = gained[gained.length - 1];
+    const nm = D.npcs[id].name;
+    const initial = nm.split(" ");
+    this.toast("FILE UPDATED — " + (initial.length > 1
+      ? initial[initial.length - 2].charAt(0).toUpperCase() + ". " + initial[initial.length - 1].toUpperCase()
+      : nm.toUpperCase()), "OPEN THE DOSSIER", () => this.openDossier(id));
+  }
+
+  meet(id) { if (id && !this.G.met[id]) { this.G.met[id] = ++this.metSeq; this.dossierScan(); } }
+  metSeq = 0;
+
+  openDossier = (id) => {
+    const G = this.G;
+    G.dosOpen = true;
+    G.toast = null;
+    G.dosSel = id || G.dosSel || G.npcId || this.metList()[0] || null;
+    this.up();
+  };
+  closeDossier = () => { this.G.dosOpen = false; this.up(); };
+  toggleDossier = () => { const G = this.G; if (G.dosOpen) this.closeDossier(); else this.openDossier(null); };
+  selectDossier = (id) => { this.G.dosSel = id; this.up(); };
+  dismissCoach = () => { this.G.coach = null; this.up(); };
+  toggleHelp = () => { this.G.help = !this.G.help; this.up(); };
+  dismissHint = () => { const G = this.G; G.hintSeen[G.ep] = true; G.hintFor = 0; this.up(); };
+  // Responsive drawers (F11) — layout state only.
+  toggleRail = () => { this.G.railOpen = !this.G.railOpen; this.up(); };
+  closeRail = () => { this.G.railOpen = false; this.up(); };
+  toggleVeritas = () => { this.G.veritasOpen = !this.G.veritasOpen; this.up(); };
+
+  dragStart = (id, e) => {
+    const G = this.G, host = this.nodes.board;
+    if (!host) return;
+    const r = host.getBoundingClientRect(), it = G.board.find((b) => b.id === id);
+    if (!it) return;
+    this.drag = { id, ox: e.clientX - r.left - it.x, oy: e.clientY - r.top - it.y, r };
+    this.onMove = (ev) => {
+      const d = this.drag; if (!d) return;
+      const b = G.board.find((x) => x.id === d.id);
+      if (!b) return;
+      b.x = Math.max(0, Math.min(d.r.width - 150, ev.clientX - d.r.left - d.ox));
+      b.y = Math.max(0, Math.min(d.r.height - 150, ev.clientY - d.r.top - d.oy));
+      this.up();
+    };
+    this.onUp = () => {
+      this.drag = null;
+      window.removeEventListener("pointermove", this.onMove);
+      window.removeEventListener("pointerup", this.onUp);
+    };
+    window.addEventListener("pointermove", this.onMove);
+    window.addEventListener("pointerup", this.onUp);
+  };
+
+  // ---------- flow ----------
+  go(scr) {
+    const G = this.G;
+    G.scr = scr;
+    if (scr === "epilogue" && G.season === "s1" && G.verdict) {
+      if (G.verdict.type === "ending_miscarriage") {
+        G.seasonProgress.s1.miscarriageCount = (G.seasonProgress.s1.miscarriageCount || 0) + 1;
+        G.seasonProgress.s1.status = "closed_unsafe";
+        G.seasonProgress.s1.endingId = G.verdict.type;
+      } else {
+        G.seasonProgress.s1.status = "complete";
+        G.seasonProgress.s1.correct = G.verdict.win;
+        G.seasonProgress.s1.suspectAccused = G.verdict.accused;
+        G.seasonProgress.s1.contradictions = G.contras.length;
+        G.seasonProgress.s1.endingId = G.verdict.type;
+      }
+    }
+    this.up();
+  }
+  replayEp3 = () => {
+    const G = this.G;
+    G.seasonProgress.s1.miscarriageCount = (G.seasonProgress.s1.miscarriageCount || 0) + 1;
+    
+    // Wipe Ep3 state but retain Ep1/Ep2 facts
+    Object.keys(this.D.npcs).forEach(k => {
+      const npc = this.D.npcs[k];
+      if (npc.suspect && typeof npc.baseline === "number") {
+        npc.baseline = Math.max(0, npc.baseline - 0.15); // Colder
+      }
+      const ns = G.ns[k];
+      if (ns) {
+        ns.q = 0;
+        ns.calibrated = false;
+        ns.calibStats = { f: 0, c: 0, s: 0, cBase: 0 };
+        ns.trust = 0.5;
+        ns.topics = {};
+        ns.broken = false;
+        ns.counsel = null;
+      }
+    });
+
+    // Wipe contradictions found in Ep3
+    G.contras = G.contras.filter(c => c.ep !== 3);
+    G.strings = G.strings.filter(s => G.contras.some(c => (c.a === s.a && c.b === s.b) || (c.a === s.b && c.b === s.a)));
+
+    // Wipe accusation state
+    G.acc.made = {};
+    G.acc.attempts = 0;
+    G.acc.msg = null;
+    
+    G.verdict = null;
+    G.boardOpen = false;
+    G.epStats[3] = { f: 0, c: 0, q: 0 };
+    
+    G.ep = 3;
+    G.briefFor = 3;
+    G.scr = "brief";
+    
+    this.up();
+  };
+
+
+  playAgentIntro = () => {
+    const G = this.G;
+    G.agentSeen = true;
+    G.agentI = 0;
+    G.scr = 'agent';
+    this.revealAgentLines();
+  };
+  revealAgentLines = () => {
+    this.G.agentReady = false;
+    const b = agentIntro[this.G.agentI];
+    let acc = this.reduced ? 0 : 640;
+    const words = b.lines.map((line, li) => {
+      if (li === b.lines.length - 1 && b.lines.length > 1) acc += 400;
+      const ws = line.split(" ").map((w, wi) => ({ t: w, d: Math.round(acc + wi * 55) }));
+      acc += ws.length * 55 + 240;
+      return ws;
+    });
+    this.agentWords = words;
+    this.agentStart = (typeof performance !== "undefined" ? performance.now() : Date.now());
+    if (this.reduced) { this.G.agentReady = true; this.up(); return; }
+    this.after(acc + 600, () => { this.G.agentReady = true; this.up(); });
+    this.up();
+  };
+  nextAgentBeat = () => {
+    const G = this.G;
+    G.agentI++;
+    if (G.agentI >= agentIntro.length) {
+      G.scr = 'hub';
+    } else {
+      this.revealAgentLines();
+    }
+    this.up();
+  };
+
+  playInterstitialS2 = () => {
+    const G = this.G;
+    G.interstitialSeenS2 = true;
+    G.interstitialI = 0;
+    
+    // Dynamic logic for Beat 1
+    const beat1 = interstitialS2[0];
+    if (G.seasonProgress && G.seasonProgress.s1 && G.seasonProgress.s1.endingId === 'ending_thin') {
+      if (beat1.lines.length === 2) {
+        beat1.lines.push("His counsel has lodged an appeal. They are arguing that the case was built on a machine. They are not entirely wrong.");
+      }
+    } else {
+      if (beat1.lines.length > 2) {
+        beat1.lines.pop(); // remove if it was added previously and state changed
+      }
+    }
+
+    G.scr = 'interstitial';
+    this.revealInterstitialLines();
+  };
+  revealInterstitialLines = () => {
+    this.G.interstitialReady = false;
+    const b = interstitialS2[this.G.interstitialI];
+    let acc = this.reduced ? 0 : 640;
+    const words = b.lines.map((line, li) => {
+      if (li === b.lines.length - 1 && b.lines.length > 1) acc += 400;
+      const ws = line.split(" ").map((w, wi) => ({ t: w, d: Math.round(acc + wi * 55) }));
+      acc += ws.length * 55 + 240;
+      return ws;
+    });
+    this.interstitialWords = words;
+    this.interstitialStart = (typeof performance !== "undefined" ? performance.now() : Date.now());
+    if (this.reduced) { this.G.interstitialReady = true; this.up(); return; }
+    this.after(acc + 600, () => { this.G.interstitialReady = true; this.up(); });
+    this.up();
+  };
+  nextInterstitialBeat = () => {
+    const G = this.G;
+    G.interstitialI++;
+    if (G.interstitialI >= interstitialS2.length) {
+      this.playSeason2Real();
+    } else {
+      this.revealInterstitialLines();
+    }
+    this.up();
+  };
+
+  triggerMbeki = (season, callNum, onComplete) => {
+    const G = this.G;
+    G.scr = 'mbeki';
+    G.mbekiOnComplete = onComplete;
+    if (season === 's1') {
+      if (callNum === 1) {
+        G.mbekiText = "I see you're making progress. Is the instrument behaving itself?";
+        G.mbekiResponses = [{ label: "It's gathering data, ma'am.", val: null }];
+      } else if (callNum === 2) {
+        G.mbekiText = "Just a quiet word. The victim's family have engaged counsel. Be extremely careful what you put on the record.";
+        G.mbekiResponses = [{ label: "Understood.", val: null }];
+      }
+    } else if (season === 's2') {
+      if (callNum === 1) {
+        G.mbekiText = "Ardwick is a Met contractor. The press have the victim's name. Tread lightly.";
+        G.mbekiResponses = [{ label: "I will.", val: null }];
+      } else if (callNum === 2) {
+        G.mbekiText = "Iddon has a solicitor and a very good story. The Home Office have asked whether VERITAS was used. I have told them yes.";
+        G.mbekiResponses = [{ label: "It was.", val: null }];
+      } else if (callNum === 3) {
+        G.mbekiText = "The procurement decision for the wider rollout of VERITAS is in eleven days. You know what this is worth.";
+        G.mbekiResponses = [
+          { label: "I'll follow the evidence.", val: 'independent' },
+          { label: "Understood, ma'am.", val: 'compliant' }
+        ];
+      }
+    }
+    this.up();
+  };
+  resolveMbeki = (val) => {
+    const G = this.G;
+    if (val) {
+      if (!G.seasonProgress.s2) G.seasonProgress.s2 = {};
+      G.seasonProgress.s2.flag = val;
+    }
+    if (G.mbekiOnComplete) G.mbekiOnComplete();
+  };
+
+
+  beginBack = () => { const G = this.G; G.backI = 0; G.backLines = 0; G.scr = "back"; this.revealLines(); this.up(); };
+  openCaseFile = () => { const G = this.G; G.fromSelect = true; G.backI = 0; G.backLines = 0; G.scr = "back"; this.revealLines(); this.up(); };
+  backTiming() {
+    const b = (this.D.backstory[this.G.backI] || { lines: [] });
+    let acc = this.reduced ? 0 : 640;
+    const words = b.lines.map((line, li) => {
+      if (li === b.lines.length - 1 && b.lines.length > 1) acc += 400;   // the last line gets weight
+      const ws = line.split(" ").map((w, wi) => ({ t: w, d: Math.round(acc + wi * 55) }));
+      acc += ws.length * 55 + 240;
+      return ws;
+    });
+    return { words: words, total: acc };
+  }
+  revealLines() {
+    const G = this.G;
+    G.backReady = false;
+    const tm = this.backTiming();
+    this.backWords = tm.words;
+    this.backStart = (typeof performance !== "undefined" ? performance.now() : Date.now());
+    this.bw = null;
+    if (this.reduced) { G.backReady = true; this.up(); return; }
+    this.after(tm.total + 600, () => { this.G.backReady = true; this.up(); });
+    if (G.backI === 3) {
+      const line = tm.words[3] || [];
+      const hit = line.filter((w) => /detector/i.test(w.t))[0];
+      this.backSpikeAt = this.backStart + ((hit ? hit.d : 1400) + 300);
+    } else this.backSpikeAt = 0;
+    this.up();
+  }
+  backGo(delta) {
+    const G = this.G, D = this.D;
+    const ni = G.backI + delta;
+    if (ni < 0) return;
+    if (ni > D.backstory.length - 1) return this.backSkip();
+    if (this.reduced) { G.backI = ni; this.revealLines(); return; }
+    if (G.backOut || G.backHold) return;
+    G.backOut = true; this.up();
+    this.after(500, () => {
+      this.G.backOut = false; this.G.backHold = true; this.up();
+      this.after(180, () => { this.G.backHold = false; this.G.backI = ni; this.revealLines(); });
+    });
+  }
+  backNext = () => this.backGo(1);
+  backPrev = () => this.backGo(-1);
+
+  backAtmosphere() {
+    const G = this.G;
+    if (G.scr !== "back" || this.reduced) return;
+    const g = this.nodes.grain;
+    if (g) g.setAttribute("seed", String(Math.floor(Math.random() * 200)));
+    const now = (typeof performance !== "undefined" ? performance.now() : Date.now());
+    const el = (now - (this.backStart || now)) / 1000;
+    const ck = this.nodes.backClock;
+    if (ck && G.backI === 0) {
+      const secs = Math.min(120, Math.floor(el * 9));
+      const m = 8 + Math.floor(secs / 60), sc2 = secs % 60;
+      ck.textContent = "23:" + (m < 10 ? "0" : "") + m + ":" + (sc2 < 10 ? "0" : "") + sc2;
+    }
+    const cd = this.nodes.backCount;
+    if (cd && G.backI === 2) {
+      let left = 259200 - Math.floor(el * 60);
+      if (left < 0) left = 0;
+      const h = Math.floor(left / 3600), mm = Math.floor((left % 3600) / 60), ss = left % 60;
+      cd.textContent = (h < 10 ? "0" : "") + h + ":" + (mm < 10 ? "0" : "") + mm + ":" + (ss < 10 ? "0" : "") + ss;
+    }
+  }
+
+  // Screen four runs the real trace renderer on a synthetic feed.
+  paintBackWave() {
+    const el = this.nodes.backWave;
+    if (!el || this.G.scr !== "back") { return; }
+    if (!this.bw) { this.bw = []; for (let i = 0; i < 140; i++) this.bw.push(0); }
+    const now = (typeof performance !== "undefined" ? performance.now() : Date.now());
+    let v = 0.16 * Math.sin(this.t * 1.9) + 0.05 * Math.sin(this.t * 5.3) + (Math.random() - 0.5) * 0.07;
+    let hot = false;
+    if (this.backSpikeAt && now > this.backSpikeAt && now < this.backSpikeAt + 520) {
+      const k = (now - this.backSpikeAt) / 520;
+      v += (1 - k) * Math.sin(k * Math.PI * 3.2) * 1.25;
+      hot = true;
+    }
+    this.bw.push(v);
+    if (this.bw.length > 140) this.bw.shift();
+    let p = "";
+    for (let i = 0; i < this.bw.length; i++) p += ((i / 139) * 600).toFixed(1) + "," + (100 - this.bw[i] * 82).toFixed(1) + " ";
+    el.setAttribute("points", p);
+    el.setAttribute("stroke", hot ? "#c1121f" : "#d9a34b");
+    el.setAttribute("stroke-width", hot ? "2.6" : "1.6");
+  }
+  backSkip = () => {
+    const G = this.G;
+    if (this.backI2) { clearInterval(this.backI2); this.backI2 = null; }
+    G.fromSelect = false;
+    this.go("select");
+  };
+
+  epUnlocked(n) {
+    if (n === 1) return true;
+    return this.D.eps[n - 2].need.every((f) => this.G.facts[f]);
+  }
+  checkEpisode() {
+    const G = this.G, e = this.ep();
+    if (e.need.length && e.need.every((f) => G.facts[f])) G.doneEps[e.n] = true;
+  }
+
+  startEp = (n) => {
+    const G = this.G;
+    G.briefFor = n;
+    if (n > 1) { G.recapOf = n - 1; this.startRecap(); }
+    else this.go("brief");
+  };
+
+  startRecap() {
+    const G = this.G;
+    G.recapBeats = this.buildRecap(G.recapOf);
+    G.recapBeat = 0;
+    this.go("recap");
+    if (this.recapI) clearInterval(this.recapI);
+    this.recapI = setInterval(() => {
+      G.recapBeat++;
+      if (G.recapBeat >= G.recapBeats.length - 1) { clearInterval(this.recapI); this.recapI = null; }
+      this.up();
+    }, this.reduced ? 1500 : 4500);
+  }
+  recapSkip = () => {
+    if (this.recapI && this.G.recapBeat < this.G.recapBeats.length - 1) {
+      clearInterval(this.recapI);
+      this.G.recapBeat++;
+      if (this.G.recapBeat >= this.G.recapBeats.length - 1) { this.recapI = null; }
+      else {
+        this.recapI = setInterval(() => {
+          this.G.recapBeat++;
+          if (this.G.recapBeat >= this.G.recapBeats.length - 1) { clearInterval(this.recapI); this.recapI = null; }
+          this.up();
+        }, this.reduced ? 1500 : 4500);
+      }
+      this.up();
+    } else {
+      if (this.recapI) { clearInterval(this.recapI); this.recapI = null; }
+      this.go("brief");
+    }
+  };
+
+  beginPlay = () => { this.enterEp(this.G.briefFor); };
+
+  enterEp(n) {
+    const G = this.G;
+    G.ep = n;
+    G.npcId = this.D.eps[n - 1].npcs[0];
+    this.meet(G.npcId);
+    this.ns();
+    const npc = this.npc();
+    this.resetTraces(npc.suspect && this.ns().calib < 2 ? 0.2 : npc.baseline);
+    G.boardOpen = false;
+    G.input = "";
+    G.presenting = null;
+    G.spike = null;
+    G.objDone = {};
+    this.live.sup = this.ns().counsel ? this.D.counsel.tiers[this.ns().counsel.tier].sup : 1;
+    if (!G.hintSeen[n]) G.hintFor = n;
+    if (n === 3 && !G.bootDone) {
+      G.bootDone = true;
+      G.booting = true;
+      this.after(this.reduced ? 0 : 1600, () => { G.booting = false; this.up(); });
+    }
+    this.syncObjectives();
+    this.touchIdle();
+    this.go("play");
+    this.after(60, () => { const el = this.nodes.input; if (el) el.focus(); });
+  }
+
+  pickNpc = (id) => {
+    const G = this.G;
+    if (G.typing) return;
+    G.npcId = id;
+    this.meet(id);
+    G.input = ""; G.presenting = null; G.spike = null;
+    const ns = this.ns(id), npc = this.npc(id);
+    this.resetTraces(npc.suspect && ns.calib < 2 ? 0.2 : npc.baseline);
+    this.live.sup = ns.counsel ? this.D.counsel.tiers[ns.counsel.tier].sup : 1;
+    this.touchIdle();
+    this.up();
+    this.after(40, () => { const el = this.nodes.input; if (el) el.focus(); });
+  };
+
+  conclude = () => {
+    const G = this.G;
+    if (G.ep === 3) { this.buildAcc(); return this.go("acc"); }
+    G.doneEps[G.ep] = true;
+    G.cliffCount = 5;
+    this.go("cliff");
+    if (this.cliffI) clearInterval(this.cliffI);
+    this.cliffI = setInterval(() => {
+      G.cliffCount--;
+      if (G.cliffCount <= 0) { clearInterval(this.cliffI); this.cliffI = null; }
+      this.up();
+    }, this.reduced ? 1000 : 2000);
+  };
+
+  cliffSkip = () => {
+    if (this.cliffI) { clearInterval(this.cliffI); this.cliffI = null; }
+    this.startEp(Math.min(3, this.G.ep + 1));
+  };
+
+  toSelect = () => { this.G.boardOpen = false; this.G.help = false; this.G.dosOpen = false; this.go("select"); };
+
+  buildRecap(epN) {
+    const G = this.G, D = this.D, e = D.eps[(epN || 1) - 1];
+    const q = (id) => G.quotes[id] ? "“" + G.quotes[id] + "”" : null;
+    const beats = [];
+    const factId = e.need.find((f) => G.quotes[f]) || Object.keys(G.quotes)[0];
+    beats.push({
+      label: "YOU ESTABLISHED",
+      text: factId
+        ? "You put it on the board yourself. " + (q(factId) || "") + " That is not a rumour any more, Inspector. That is the file."
+        : "You have written almost nothing down, Inspector, and the night is getting on."
+    });
+    let hot = null, cold = null;
+    e.npcs.forEach((id) => {
+      const ns = G.ns[id];
+      if (!ns || !ns.relN) return;
+      if (!hot || ns.aggSum > G.ns[hot].aggSum) hot = id;
+      if (!cold || ns.aggSum < G.ns[cold].aggSum) cold = id;
+    });
+    if (hot && G.ns[hot].aggSum > 0.6) beats.push({ label: "YOU LEANED ON", text: "You went at " + D.npcs[hot].name + " hard, and the needle went the wrong way, and you wrote that down as guilt." });
+    else if (cold) beats.push({ label: "YOU WERE GENTLE WITH", text: "You were courteous with " + D.npcs[cold].name + " all evening. Courtesy is a lovely quality in a detective and a terrible one in an instrument." });
+    else beats.push({ label: "THE ROOM", text: "Nobody in that room was frightened of you. Consider whether that suits you." });
+    const c = G.contras[G.contras.length - 1];
+    beats.push({
+      label: c ? "YOU CAUGHT" : "YOU LET IT PASS",
+      text: c ? "You caught it. " + c.text : "You let the inconsistencies pass without comment. They are still sitting there, in the transcript, being true."
+    });
+    let missed = null;
+    e.npcs.forEach((id) => {
+      if (missed) return;
+      const ns = G.ns[id];
+      const un = (D.npcs[id].topics || []).filter((t) => !ns || !ns.asked[t.id]);
+      if (un.length) missed = { npc: D.npcs[id].name.split(" ").slice(-1)[0], topic: un[0].recap };
+    });
+    beats.push({
+      label: "AND YET",
+      text: missed ? "You never asked " + missed.npc + " about " + missed.topic + "." : "You asked everything there was to ask. Which means the lie is not in what was said."
+    });
+    return beats;
+  }
+
+  // ---------- accusation ----------
+  // Board geometry. The old grid was 178×190; these are +60% on both axes, which
+  // is what opens enough air for the strings to be readable across the board.
+  ACC_COL = 285;
+  ACC_ROW = 304;
+  ACC_PAD = 40;
+  ACC_HEAD = 44;   // room for a section label above each cluster
+  ACC_COLS = 3;    // clusters flow three pins wide, then wrap to the next shelf
+
+  // Pins group loosely by what they are, not where they landed.
+  accGroupOf(id) {
+    const r = (this.D.ev[id] || {}).role;
+    if (r === "suspect") return "suspects";
+    if (r === "weapon") return "weapon";
+    if (r === "scene") return "scene";
+    return "records";
+  }
+
+  // Lays the board out in labelled clusters and writes accX/accY onto each pin.
+  // Clusters sit side by side on a shelf until one will not fit, then wrap. Pure
+  // geometry — safe to call on every render.
+  accLayout() {
+    const G = this.G;
+    const groups = [["suspects", "SUSPECTS"], ["weapon", "WEAPON"], ["scene", "SCENE"], ["records", "RECORDS"]];
+    const sections = [];
+    let shelfY = this.ACC_PAD, shelfCol = 0, shelfRows = 0;
+    groups.forEach(([key, label]) => {
+      const items = G.board.filter((b) => this.accGroupOf(b.id) === key);
+      if (!items.length) return;
+      const wide = Math.min(this.ACC_COLS, items.length);
+      if (shelfCol > 0 && shelfCol + wide > this.ACC_COLS) {
+        shelfY += this.ACC_HEAD + shelfRows * this.ACC_ROW;
+        shelfCol = 0; shelfRows = 0;
+      }
+      const x0 = this.ACC_PAD + shelfCol * this.ACC_COL;
+      sections.push({ key, label, x: x0, y: shelfY, wide });
+      items.forEach((b, i) => {
+        b.accX = x0 + (i % wide) * this.ACC_COL;
+        b.accY = shelfY + this.ACC_HEAD + Math.floor(i / wide) * this.ACC_ROW;
+      });
+      shelfRows = Math.max(shelfRows, Math.ceil(items.length / wide));
+      shelfCol += wide;
+    });
+    return {
+      sections,
+      width: this.ACC_PAD * 2 + this.ACC_COLS * this.ACC_COL,
+      height: shelfY + this.ACC_HEAD + shelfRows * this.ACC_ROW + this.ACC_PAD
+    };
+  }
+
+  buildAcc() {
+    const G = this.G;
+    G.acc.sel = null; G.acc.msg = null;
+    this.accLayout();
+  }
+  slotFor(a, b) {
+    const D = this.D, ra = D.ev[a].role, rb = D.ev[b].role;
+    return D.slots.find((s) => (s.from === ra && s.to === rb) || (s.from === rb && s.to === ra)) || null;
+  }
+  strengthFor(slotId, a, b) {
+    const D = this.D, G = this.G;
+    let best = 0;
+    G.board.forEach((it) => {
+      const e = D.ev[it.id];
+      if (!e.supports || e.supports.indexOf(slotId) < 0) return;
+      // Evidence must relate to BOTH pinned items, not either — a record that only
+      // corroborates one end of the string proves nothing about the string itself.
+      const touchesA = it.id === a || (e.links || []).indexOf(a) >= 0;
+      const touchesB = it.id === b || (e.links || []).indexOf(b) >= 0;
+      if (!(touchesA && touchesB)) return;
+      best = Math.max(best, D.weights[e.type] || 0.2);
+    });
+    return best || 0.2;
+  }
+  pickPin = (id) => {
+    const G = this.G, D = this.D, A = G.acc;
+    if (A.sel === id) { A.sel = null; return this.up(); }
+    if (!A.sel) { A.sel = id; A.msg = "SELECTED: " + D.ev[id].label.toUpperCase() + " — NOW PICK ITS PARTNER"; return this.up(); }
+    const slot = this.slotFor(A.sel, id);
+    if (!slot) {
+      A.msg = "THAT STRING PROVES NOTHING. THE BOARD TAKES SUSPECT→WEAPON, SUSPECT→OPPORTUNITY, WEAPON→SCENE.";
+      A.sel = null;
+      return this.up();
+    }
+    const from = D.ev[A.sel].role === slot.from ? A.sel : id;
+    const to = from === A.sel ? id : A.sel;
+    A.made[slot.id] = { a: from, b: to, strength: this.strengthFor(slot.id, from, to) };
+    A.msg = "STRING PINNED · " + slot.label;
+    A.sel = null;
+    A.lastPair = [from, to];
+    this.syncObjectives();
+    this.up();
+  };
+  // Which episode's questioning can turn a given piece of evidence up. Built once
+  // by walking every NPC's topics and the knowledge lattice, so it stays true if
+  // the case data is re-authored.
+  evEpisode(id) {
+    if (!this._evEp) {
+      const idx = {}, D = this.D, V = this.V();
+      const put = (evId, ep) => { if (evId && ep && (idx[evId] == null || ep < idx[evId])) idx[evId] = ep; };
+      Object.keys(D.npcs || {}).forEach((k) => {
+        const n = D.npcs[k];
+        (n.topics || []).forEach((t) => (t.rev || []).forEach((r) => put(r, n.ep)));
+      });
+      Object.keys((V && V.lattice) || {}).forEach((k) => {
+        const n = D.npcs[k];
+        if (!n) return;
+        const row = V.lattice[k];
+        Object.keys(row).forEach((e) => { const raw = row[e]; if (Array.isArray(raw) && raw[2]) put(raw[2], n.ep); });
+      });
+      this._evEp = idx;
+    }
+    return this._evEp[id] || null;
+  }
+
+  // A slot is fillable when some pair of collected items with the right roles has
+  // real supporting evidence behind it. strengthFor returns its 0.2 floor when
+  // nothing supports the pair, so anything above the floor is a genuine link.
+  slotFillable(slot) {
+    const G = this.G, D = this.D;
+    const ends = (role) => G.board.filter((b) => (D.ev[b.id] || {}).role === role);
+    return ends(slot.from).some((a) => ends(slot.to).some((b) => a.id !== b.id && this.strengthFor(slot.id, a.id, b.id) > 0.2));
+  }
+
+  // The earliest episode holding something that would open this slot. A missing
+  // item at either end of the string blocks it outright, so those are considered
+  // first; only when both ends are on the board does a missing supporter decide.
+  slotHintEp(slot) {
+    const D = this.D, G = this.G;
+    const has = (role) => G.board.some((b) => (D.ev[b.id] || {}).role === role);
+    const wantEnds = !has(slot.from) || !has(slot.to);
+    const earliest = (pred) => {
+      let ep = null;
+      Object.keys(D.ev).forEach((id) => {
+        if (G.facts[id] || !pred(D.ev[id])) return;
+        const n = this.evEpisode(id);
+        if (n && (ep == null || n < ep)) ep = n;
+      });
+      return ep;
+    };
+    if (wantEnds) {
+      const ep = earliest((e) => (!has(slot.from) && e.role === slot.from) || (!has(slot.to) && e.role === slot.to));
+      if (ep) return ep;
+    }
+    return earliest((e) => (e.supports || []).indexOf(slot.id) >= 0);
+  }
+
+  // Cards for the slots the player cannot fill with what they hold.
+  slotGaps() {
+    const D = this.D;
+    return D.slots.map((s) => {
+      if (this.slotFillable(s)) return null;
+      const ep = this.slotHintEp(s);
+      if (!ep) return null;   // nothing left to find — the hint would only mislead
+      const miss = (D.slotHints || {})[s.id] || "you have nothing to run this string with";
+      const where = (D.epHints || {})[ep] || "There is more to find";
+      return { id: s.id, label: s.label, text: miss + ". " + where + " in Episode " + ep + ".", ep };
+    }).filter(Boolean);
+  }
+
+  revisitEp = (n) => {
+    const G = this.G;
+    G.boardOpen = false; G.help = false; G.dosOpen = false; G.acc.sel = null; G.acc.msg = null;
+    this.enterEp(n);
+  };
+
+  caseStrength() {
+    const A = this.G.acc;
+    return this.D.slots.reduce((s, sl) => s + (A.made[sl.id] ? A.made[sl.id].strength : 0), 0) / 3;
+  }
+  lock = () => {
+    const G = this.G, D = this.D, A = G.acc;
+    if (D.slots.some((s) => !A.made[s.id])) { A.msg = "THREE STRINGS. THE DA WILL NOT LOOK AT TWO."; return this.up(); }
+    A.attempts++;
+    this.syncObjectives();
+    const accused = A.made.means ? A.made.means.a : A.made.timeline.a;
+    const strength = this.caseStrength();
+    const mult = D.counsel.tiers[G.maxTier].mult * (this.tierOf() === 3 ? 1.5 : 1);
+    
+    if (G.season === "s2") {
+      let type;
+      if (accused === "amara_cole") {
+        if (strength >= 0.7 && G.board.some(b => b.id === "door_log_2047") && G.board.some(b => b.id === "early_recovery")) {
+          type = "ending_clean_read";
+        } else {
+          type = "ending_partial";
+        }
+      } else if (accused === "tomas_iddon") {
+        type = "ending_scapegoat";
+      } else if (accused === "nils_brandt") {
+        type = "ending_procurement";
+      } else {
+        type = "ending_scapegoat"; // default fallback for S2 failure if somehow another is accused
+      }
+      G.verdict = { win: (type === "ending_clean_read"), type, accused, strength, mult, score: Math.round(strength * mult * 100), walked: (type !== "ending_clean_read") };
+      return this.go("verdict");
+    }
+
+    // Season 1 original logic
+    if (accused === D.truth.killer) {
+      const type = strength >= 0.7 ? "ending_secured" : "ending_thin";
+      G.verdict = { win: true, type, accused, strength, mult, score: Math.round(strength * mult * 100) };
+      return this.go("verdict");
+    }
+    if (A.attempts >= 2) {
+      G.verdict = { win: false, type: "ending_miscarriage", accused, strength, mult, score: 0, walked: true };
+      return this.go("verdict");
+    }
+    A.msg = "THE CROWN DECLINES TO CHARGE " + D.ev[accused].label.toUpperCase() + ". ONE ATTEMPT REMAINS. RUN THE STRINGS AGAIN.";
+    this.up();
+  };
+
+  playSeason1 = () => { this.G.season = 's1'; this.D = window.FP_SEASONS.s1; this.VO = window.FP_SEASONS.s1.voice; this.G.scr = 'select'; this.up(); };
+  playSeason2 = () => {
+    if (!this.G.interstitialSeenS2) {
+      this.playInterstitialS2();
+    } else {
+      this.playSeason2Real();
+    }
+  };
+  playSeason2Real = () => {
+    this.G.season = 's2'; this.D = window.FP_SEASONS.s2; this.VO = window.FP_SEASONS.s2.voice; this.G.scr = 'select'; this.up();
+  };
+  
+  resetAll = () => {
+    if (window.confirm("Reset all seasons and progress? This cannot be undone.")) {
+      this.G = this.fresh();
+      this.G.scr = "hub";
+      this.up();
+    }
+  };
+
+  restart = () => {
+    [this.cliffI, this.recapI, this.backI2].forEach((i) => { if (i) clearInterval(i); });
+    this.cliffI = this.recapI = this.backI2 = null;
+    this.tms.forEach(clearTimeout); this.tms = [];
+    this.pend = null;
+    this.G = this.fresh(this.G || {});
+    this.G.scr = "select";
+    this.live.sup = 1;
+    this.resetTraces(0.2);
+    this.up();
+  };
+
+  // ---------- the assist ----------
+  /* There is no suggested-question strip above the input. This is the single
+     concrete question the WHAT DO I DO NOW? panel offers when the player asks
+     for it — opt-in, one at a time, and never sitting in the corner of the eye
+     telling them which answers the case has. */
+  assistSuggestion() {
+    const G = this.G, D = this.D, npc = this.npc(), ns = this.ns();
+    if (!npc) return "Ask them something. Anything you would ask a person.";
+    if (npc.suspect && ns.calib < 2) return D.calibSuggest[ns.calib];
+    const objFacts = [];
+    this.objList().forEach((o) => (o.facts || []).forEach((f) => { if (!G.facts[f]) objFacts.push(f); }));
+    const open = (npc.topics || []).filter((t) => t.suggest && !ns.asked[t.id]);
+    const scored = open.map((t) => ({ t, pri: (t.rev || []).some((r) => objFacts.indexOf(r) >= 0) ? 0 : 1 }));
+    scored.sort((a, b) => a.pri - b.pri);
+    if (scored.length) return scored[0].t.suggest;
+    const asked = (npc.topics || []).filter((t) => t.suggest && ns.asked[t.id]);
+    if (asked.length) return asked[0].suggest;
+    return D.spareSuggest[0];
+  }
+
+  // ---------- render helpers ----------
+  pinCss(b) {
+    const fresh = b.fresh && !this.reduced;
+    return "position:absolute;left:" + Math.round(b.x) + "px;top:" + Math.round(b.y) + "px;width:148px;transform:rotate(" + b.rot.toFixed(2) + "deg);cursor:grab;z-index:" + (this.G.flash[b.id] ? 20 : 5) + (fresh ? ";animation:drop .42s cubic-bezier(.2,.9,.3,1)" : "");
+  }
+  pinInner(b, selected) {
+    const flash = this.G.flash[b.id];
+    // `selected` covers the pin waiting for a partner and both ends of the string
+    // just run — the glow is what tells you which two the board is holding.
+    return "background:#efe9dd;padding:9px 9px 12px;box-shadow:0 10px 22px rgba(0,0,0,.55)" +
+      (selected
+        ? ";outline:2px solid #e0424a;outline-offset:3px;box-shadow:0 0 0 4px rgba(193,18,31,.22),0 0 28px 8px rgba(224,66,74,.5),0 10px 22px rgba(0,0,0,.55)"
+        : "") +
+      (flash ? ";animation:flash .6s ease-in-out 3" : "");
+  }
+  photoCss(b) {
+    const map = {
+      person: "linear-gradient(160deg,#3b3730,#22201c)", scene: "linear-gradient(150deg,#2a2f33,#14181b)",
+      weapon: "linear-gradient(150deg,#33262a,#191113)", record: "linear-gradient(150deg,#2e2c25,#191814)",
+      forensic: "linear-gradient(150deg,#26302c,#141a17)", document: "linear-gradient(150deg,#312d24,#1a1813)",
+      statement: "linear-gradient(150deg,#2c2a30,#17161a)", fact: "linear-gradient(150deg,#2f2a22,#181510)"
+    };
+    return "background:" + (map[b.kind] || map.fact) + ";background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px);border:1px solid #cfc7b8";
+  }
+
+  renderVals() {
+    const D = this.D, G = this.G;
+    const ui = this.uiFor();
+    // F11 — responsive breakpoints. Layout only: these never feed scoring, rating,
+    // objections, or any other game rule, only which markup/CSS renders.
+    const narrowLeft = G.vw < 1100;
+    const narrowRight = G.vw < 1280;
+    const V = {
+      hubBg: G.season === "s2" ? "./seasons/s2/img/hub_s2.jpg" : "./alibi_intro_bg.jpg",
+      agentBg: G.season === "s2" ? "./seasons/s2/img/hub_s1.jpg" : "./alibi_intro_bg.jpg",
+      scr: { agent: G.scr === "agent", interstitial: G.scr === "interstitial", mbeki: G.scr === "mbeki", cold: G.scr === "cold", back: G.scr === "back", select: G.scr === "select", brief: G.scr === "brief", play: G.scr === "play", cliff: G.scr === "cliff", recap: G.scr === "recap", acc: G.scr === "acc", verdict: G.scr === "verdict" && !!G.verdict, season2: G.scr === "season2", debrief: G.scr === "debrief", epilogue: G.scr === "epilogue" },
+      ui, toggleBoard: this.toggleBoard, toSelect: this.toSelect, restart: this.restart, beginBack: this.beginBack, openCaseFile: this.openCaseFile,
+      toggleHelp: this.toggleHelp, dismissHint: this.dismissHint, dismissCoach: this.dismissCoach, coach: G.coach,
+      narrowLeft, narrowRight, railOpen: G.railOpen, veritasOpen: G.veritasOpen,
+      toggleRail: this.toggleRail, closeRail: this.closeRail, toggleVeritas: this.toggleVeritas,
+      railMenuLabel: G.railOpen ? "CLOSE · ESC" : "☰ ROOM",
+      railScrimShow: narrowLeft && G.railOpen,
+      railStyle: narrowLeft
+        ? "position:fixed;left:0;top:54px;bottom:0;width:280px;z-index:36;padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;background:#0f0c0e;border-right:1px solid #27272a;box-shadow:12px 0 30px rgba(0,0,0,.55);transition:transform .2s ease-out;transform:" + (G.railOpen ? "translateX(0)" : "translateX(-100%)")
+        : "width:280px;flex:none;min-height:0;border-right:1px solid #27272a;padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;background:rgba(12,12,15,0.65)",
+      contentAreaStyle: narrowRight
+        ? "flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto"
+        : "flex:1;display:flex;min-height:0",
+      veritasStyle: narrowRight
+        ? "width:100%;flex:none;border-left:none;border-top:1px solid #27272a;display:flex;flex-direction:column;background:rgba(12,12,15,0.65);max-height:" + (G.veritasOpen ? "460px" : "0") + ";overflow-y:" + (G.veritasOpen ? "auto" : "hidden") + ";overflow-x:hidden;transition:max-height .2s ease-out"
+        : "width:320px;flex:none;border-left:1px solid #27272a;display:flex;flex-direction:column;background:rgba(12,12,15,0.65);min-height:0;animation:slidein .5s ease-out",
+      veritasToggleShow: narrowRight && ui.poly,
+      veritasToggleLabel: G.veritasOpen ? "HIDE VERITAS ▴" : "SHOW VERITAS ▾",
+      boardOpen: G.boardOpen, boardCount: G.board.length, boardMax: D ? Object.keys(D.ev).length : 0, contraCount: G.contras.length,
+      boardEmpty: G.board.length === 0, thesis: D ? D.thesis : "", review: D ? D.review : "",
+      caseNo: D ? D.caseMeta.no : "", force: D ? D.caseMeta.force : "", victim: D ? D.caseMeta.victim : "",
+      clockStr: this.clockStr(), toast: G.toast,
+      toastCss: "position:absolute;left:50%;bottom:38px;transform:translateX(-50%);z-index:70;background:#140a0c;border:1px solid #a4161a;padding:14px 22px;min-width:380px;animation:slam .12s linear"
+        + (G.toast && G.toast.click ? ";cursor:pointer;border-color:#d9a34b;box-shadow:0 0 0 3px rgba(217,163,75,.12)" : ""), counselCard: G.counselCard, objection: G.objection, spike: G.spike,
+      strings: [], pins: [], inputVal: G.input, onInput: this.onInput, onKeyDown: this.onKeyDown, submit: this.submit,
+      setBoard: this.ref("board"), setAccBoard: this.ref("accBoard"), setInput: this.ref("input"),
+      setScroll: this.ref("scroll"), setPressure: this.ref("pressure"), setPressureNum: this.ref("pressureNum"), setState1: this.ref("polyState"),
+      booting: G.booting, polyOn: !G.booting, help: null, hintStrip: null,
+      dosOpen: false, dosCount: 0, dos: { empty: true, people: [], sel: null },
+      openDossier: this.toggleDossier, closeDossier: this.closeDossier,
+      demoMode: G.demo, thinking: null
+    };
+    if (!D) return V;
+
+    // ---------- character dossier ----------
+    // Everything below reads window.FP_DOSSIER and G.dos and nothing else. No
+    // bible field outside the `dossier` block exists on this side of the wire.
+    V.dosOpen = G.dosOpen;
+    V.openDossier = () => this.openDossier(null);
+    V.closeDossier = this.closeDossier;
+    V.dosCount = this.metList().reduce((a, id) => a + ((G.dos[id] || []).length), 0);
+    if (G.dosOpen) {
+      const met = this.metList();
+      const selId = (met.indexOf(G.dosSel) >= 0 ? G.dosSel : met[0]) || null;
+      V.dos = {
+        empty: !met.length,
+        people: this.allPeople().map((id) => {
+          const seen = !!G.met[id], on = id === selId, n = D.npcs[id];
+          const have = (G.dos[id] || []).length, total = (this.dossierOf(id).unlocks || []).length;
+          return {
+            id, name: seen ? n.name : "— NOT YET MET —",
+            tag: seen ? this.dossierOf(id).title : "NO CONTACT",
+            count: seen ? have + " / " + total : "",
+            pick: seen ? () => this.selectDossier(id) : () => {},
+            css: "display:flex;gap:11px;align-items:center;text-align:left;width:100%;padding:11px 12px;border:1px solid "
+              + (on ? n.hue : "#27272a") + ";background:" + (on ? "#17171c" : "#111114")
+              + (seen ? "" : ";opacity:.34;filter:grayscale(1)"),
+            bar: "width:2px;align-self:stretch;flex:none;background:" + (seen ? n.hue : "#3f3f46")
+          };
+        }),
+        sel: selId ? (() => {
+          const d = this.dossierOf(selId), n = D.npcs[selId];
+          const have = G.dos[selId] || [];
+          const all = d.unlocks || [];
+          const isMotive = (u) => /_motive$/.test(u.id);
+          const shown = have.map((uid) => all.find((u) => u.id === uid)).filter(Boolean);
+          const motive = shown.find(isMotive) || null;
+          const entries = shown.filter((u) => !isMotive(u));
+          const locked = all.length - shown.length;
+          return {
+            name: n.name,
+            initials: d.photo_initials,
+            title: d.title,
+            age: "AGE " + d.age,
+            known: d.known_from_start,
+            avatar: "width:70px;height:70px;flex:none;border:1px solid " + n.hue + ";background:linear-gradient(160deg,#22222a,#14141a);display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-size:22px;letter-spacing:.08em;color:" + n.hue,
+            entries: entries.map((u, i) => ({ text: u.text, num: String(i + 1).padStart(2, "0") })),
+            hasEntries: entries.length > 0,
+            noEntries: entries.length === 0,
+            locked: locked > 0,
+            lockedLine: "▬▬▬▬▬▬  " + locked + " further " + (locked === 1 ? "entry" : "entries") + " not yet established",
+            lockedBars: Array.from({ length: Math.min(locked, 6) }).map(() => ({})),
+            motive: motive ? { text: motive.text } : null,
+            progress: shown.length + " OF " + all.length + " ENTRIES ESTABLISHED"
+          };
+        })() : null
+      };
+    }
+
+    const doneCount = [1, 2, 3].filter((n) => G.doneEps[n]).length;
+    V.hoursLeft = 72 - 24 * doneCount;
+    V.allDone = doneCount === 3;
+    V.toAcc = () => { this.buildAcc(); this.go("acc"); };
+
+    // backstory
+    if (G.scr === "agent") {
+      const b = agentIntro[G.agentI];
+      V.agent = {
+        bg: b.bg,
+        ready: G.agentReady,
+        btn: G.agentI >= agentIntro.length - 1 ? "[ OPEN CASE FILE ]" : "CONTINUE",
+        lines: this.agentWords ? this.agentWords.map((line, li) => {
+          return {
+            text: line.map(w => w.t).join(" "),
+            css: `font-family:'Bodoni Moda',Didot,serif;font-size:24px;line-height:1.7;color:#d4d4d8;margin-bottom:12px;opacity:${t - this.agentStart > line[0].d ? 1 : 0};transition:opacity 0.6s ease-out`
+          };
+        }) : []
+      };
+    }
+    if (G.scr === "interstitial") {
+      const b = interstitialS2[G.interstitialI];
+      V.interstitial = {
+        bg: b.bg,
+        ready: G.interstitialReady,
+        btn: G.interstitialI >= interstitialS2.length - 1 ? "[ TAKE THE CALL ]" : "CONTINUE",
+        lines: this.interstitialWords ? this.interstitialWords.map((line, li) => {
+          return {
+            text: line.map(w => w.t).join(" "),
+            css: `font-family:'Bodoni Moda',Didot,serif;font-size:24px;line-height:1.7;color:#d4d4d8;margin-bottom:12px;opacity:${t - this.interstitialStart > line[0].d ? 1 : 0};transition:opacity 0.6s ease-out`
+          };
+        }) : []
+      };
+    }
+    if (G.scr === "mbeki") {
+      V.mbeki = {
+        text: G.mbekiText,
+        responses: (G.mbekiResponses || []).map(r => ({
+          label: r.label,
+          click: () => this.resolveMbeki(r.val)
+        }))
+      };
+    }
+    if (G.scr === "back") {
+      const b = D.backstory[G.backI] || { lines: [] };
+      const red = this.reduced;
+      const tm = this.backWords || this.backTiming().words;
+      V.back = {
+        kicker: b.kicker, stamp: b.stamp || "", showStamp: !!b.stamp, cta: b.cta || "",
+        showCta: !!b.cta && (G.backReady || red), showNext: !b.cta,
+        pressShow: G.backReady && !red,
+        isScene: G.backI === 0, isVictim: G.backI === 1, isYou: G.backI === 2, isWave: G.backI === 3, isJob: G.backI === 4,
+        bg: ["./alibi_intro_scene.jpg", "./alibi_intro_victim.jpg", "./alibi_intro_you.jpg", "./alibi_intro_instrument.jpg", "./evidenceboard.png"][G.backI] || "./alibi_intro_bg.jpg",
+        grain: !red,
+        stage: "position:absolute;inset:0;" + (G.backHold ? "opacity:0" : G.backOut ? "animation:backout .5s ease-in forwards" : (red ? "" : "animation:fadein .3s ease-out both")),
+        kb: "position:absolute;inset:0;overflow:hidden" + (red ? "" : ";animation:kb 20s ease-in-out infinite alternate"),
+        labelCss: "font-family:'Outfit',sans-serif;font-size:11px;color:#c1121f;text-transform:uppercase;letter-spacing:.25em" + (red ? "" : ";animation:labelin .9s cubic-bezier(.16,1,.3,1) both"),
+        ruleCss: "height:1px;background:linear-gradient(to right,#a4161a,rgba(164,22,26,0));margin:15px 0 28px;transform-origin:left" + (red ? "" : ";animation:rulein .8s cubic-bezier(.16,1,.3,1) .3s both"),
+        stampCss: "font-family:'Outfit',sans-serif;font-size:13px;letter-spacing:.2em;color:#d9a34b;text-transform:uppercase;margin-bottom:24px" + (red ? "" : ";animation:fadein .7s ease-out .5s both"),
+        lines: b.lines.map((line, li) => ({
+          words: (tm[li] || line.split(" ").map((w) => ({ t: w, d: 0 }))).map((w) => ({
+            t: w.t,
+            css: "display:inline-block" + (red ? "" : ";animation:wordin .7s cubic-bezier(.16,1,.3,1) both;animation-delay:" + w.d + "ms")
+          }))
+        })),
+        jobBars: [0, 1, 2].map((i) => ({
+          title: (D.eps[i] || {}).title || "",
+          fill: "position:absolute;left:0;right:0;bottom:0;height:100%;background:linear-gradient(to top," + ["#c1121f", "#d9a34b", "#a58ac6"][i] + ",rgba(255,255,255,.05));transform-origin:bottom" + (red ? "" : ";animation:fill 1s ease-out " + (0.3 + i * 0.75) + "s both"),
+          label: "font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#8b8378;text-transform:uppercase" + (red ? "" : ";animation:fadein .6s ease-out " + (1.1 + i * 0.75) + "s both")
+        })),
+        setGrain: this.ref("grain"), setClock: this.ref("backClock"), setCount: this.ref("backCount"), setWave: this.ref("backWave"),
+        next: this.backNext, skip: this.backSkip,
+        dots: D.backstory.map((x, i) => ({
+          css: "height:2px;width:" + (i === G.backI ? "34px" : "16px") + ";background:" + (i === G.backI ? "#c1121f" : i < G.backI ? "#6b1a1f" : "#33333a")
+        }))
+      };
+    }
+
+    // dashboard
+    V.eps = D.eps.map((e, idx) => {
+      const unlocked = this.epUnlocked(e.n);
+      const st = G.epStats[e.n] || { f: 0, c: 0, q: 0 };
+      const done = !!G.doneEps[e.n];
+      return {
+        n: e.n, title: e.title, brief: e.brief, unlocked,
+        anim: "animation:fadeup .5s ease-out " + (idx * 0.15) + "s both",
+        status: done ? "✓ COMPLETE" : unlocked ? "AVAILABLE" : e.lock,
+        statusColour: done ? "#5c8e63" : unlocked ? "#d9a34b" : "#71717a",
+        stats: done ? st.f + " facts · " + st.c + " contradiction" + (st.c === 1 ? "" : "s") + " · " + st.q + " questions" : null,
+        btn: done ? "REPLAY" : "PLAY", open: () => this.startEp(e.n)
+      };
+    });
+
+    const ep = this.ep();
+    V.epNo = ep ? ep.n : 1;
+    V.epTitle = ep ? ep.title : "";
+    const activeNs = G.npcId ? this.ns() : null;
+    const hasCounsel = activeNs && activeNs.counsel;
+    V.epBg = hasCounsel ? "./suitcase.png" : "./alibi_bg_ep" + (ep ? ep.n : 1) + ".jpg";
+    V.recapBgImage = ep && ep.n === 2 ? "./evidence2.png" : "./confidential.png";
+    V.blurFor = (img) => {
+      const src = (img || "").replace('./', '');
+      return window.FP_BLUR && window.FP_BLUR[src] ? window.FP_BLUR[src] : img;
+    };
+    V.isLoaded = (img) => {
+      const src = (img || "").replace('./', '');
+      if (window.FP_BLUR && !window.FP_BLUR[src]) return true;
+      return !!this.G.loadedImg[src];
+    };
+    V.blurFor = (img) => {
+      const src = (img || "").replace('./', '');
+      return window.FP_BLUR && window.FP_BLUR[src] ? window.FP_BLUR[src] : img;
+    };
+    V.isLoaded = (img) => {
+      const src = (img || "").replace('./', '');
+      if (window.FP_BLUR && !window.FP_BLUR[src]) return true; // not a blurred image
+      return !!this.G.loadedImg[src];
+    };
+    V.cliffLine = (ep && ep.cliff) || "";
+    V.cliffCountLabel = "NEXT EPISODE IN " + Math.max(1, G.cliffCount) + "...";
+    V.cliffSkip = this.cliffSkip;
+
+    // briefing
+    if (G.scr === "brief") {
+      const n = G.briefFor, b = D.briefs[n], e = D.eps[n - 1];
+      V.brief = {
+        n, title: e ? e.title : "", objective: b ? b.objective : "",
+        meet: b ? b.meet.map((m) => ({ name: m[0], role: "— " + m[1], dot: "width:6px;height:6px;background:#c1121f;flex:none;display:inline-block" })) : [],
+        mechTitle: b ? b.mech[0] : "", mechBody: b ? b.mech[1] : "",
+        leave: b ? b.leave.map((x) => ({ text: x })) : [],
+        begin: this.beginPlay
+      };
+    }
+
+    // board pins
+    const mk = (b, forAcc) => ({
+      id: b.id, label: b.label, src: b.src, role: (D.ev[b.id] && D.ev[b.id].role ? D.ev[b.id].role : "support").toUpperCase(),
+      css: forAcc
+        ? "position:absolute;left:" + Math.round(b.accX) + "px;top:" + Math.round(b.accY) + "px;width:148px;transform:rotate(" + b.rot.toFixed(2) + "deg);cursor:pointer;z-index:5"
+        : this.pinCss(b),
+      inner: this.pinInner(b, forAcc && (G.acc.sel === b.id || (G.acc.lastPair || []).indexOf(b.id) >= 0)), photo: this.photoCss(b),
+      down: (e) => this.dragStart(b.id, e),
+      pick: () => this.pickPin(b.id),
+      present: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.present(b.id); },
+      btnLabel: G.presenting === b.id ? "PRESENTING" : "PRESENT",
+      btnCss: "background:" + (G.presenting === b.id ? "#a4161a" : "#26241f") + ";border:none;padding:4px 7px;font-family:'Outfit',sans-serif;font-size:7px;letter-spacing:.12em;color:#efe9dd;text-transform:uppercase;flex:none"
+    });
+    V.pins = G.board.map((b) => mk(b, false));
+    const c1 = {};
+    G.board.forEach((b) => { c1[b.id] = { x: b.x + 74, y: b.y + 62 }; });
+    V.strings = G.strings.filter((s) => c1[s.a] && c1[s.b]).map((s) => ({ x1: c1[s.a].x, y1: c1[s.a].y, x2: c1[s.b].x, y2: c1[s.b].y }));
+
+    // play
+    if (G.npcId && ep && this.npc() && this.ns()) {
+      const npc = this.npc(), ns = this.ns();
+        V.roster = ep.npcs.map((id) => {
+          const n = D.npcs[id], s = G.ns[id];
+          const on = id === G.npcId;
+          return {
+            id, name: n ? n.name : id, tag: (n ? n.role : "") + (s && s.q ? " · " + s.q + "Q" : ""), pick: () => this.pickNpc(id),
+            bar: "width:3px;align-self:stretch;background:" + (n ? n.hue : "#a4161a") + ";flex:none;display:inline-block;min-height:30px",
+            css: "display:flex;gap:10px;align-items:stretch;text-align:left;background:" + (on ? "#1a1216" : "#131316") + ";border:1px solid " + (on ? "#a4161a" : "#27272a") + ";padding:10px 12px;color:" + (on ? "#f4efe5" : "#a1a1aa") + ";width:100%;text-transform:uppercase"
+          };
+        });
+        const cal = npc.suspect && ns.calib < 2;
+        const tier = ns.counsel && D.counsel && D.counsel.tiers ? D.counsel.tiers[ns.counsel.tier] : null;
+        const P = this.pmodel();
+        V.cur = {
+          name: npc.name, role: npc.role, initials: npc.initials, asked: ns.q,
+          avatar: "width:52px;height:52px;flex:none;border:1px solid " + npc.hue + ";background:linear-gradient(160deg,#22222a,#14141a);display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-size:16px;letter-spacing:.06em;color:" + npc.hue,
+          baseLabel: cal ? "UNCALIBRATED" : (npc.baseline != null ? npc.baseline.toFixed(2) : "0.20"),
+          plainCount: !ui.poly,
+          // Three states, no number: silence, then the subject starting to think
+          // about a solicitor, then one in the room. The middle state opens on
+          // pressure, or on nearing the ceiling for a player who has built none.
+          counselBlock: !!(ui.counsel && npc.suspect && (ns.counsel || ns.pressure >= P.notice || ns.q >= P.ceiling - 4)),
+          counselCss: "border:1px solid " + (ns.counsel ? "#a4161a" : "#8a6a2f") + ";background:" + (ns.counsel ? "#170a0c" : "#171208") + ";padding:12px;color:" + (ns.counsel ? "#e0424a" : "#d9a34b"),
+          counselLine: ns.counsel
+            ? "COUNSEL HAS BEEN CALLED · " + (tier ? tier.name : "") + " · ×" + (tier ? tier.mult.toFixed(1) : "1.0")
+            : "THE SUSPECT HAS ASKED ABOUT COUNSEL",
+          overruleLine: ns.counsel
+            ? (ns.objMuted || (ns.sustained || 0) >= this.MAX_SUSTAINED
+              ? "COUNSEL HAS FINISHED OBJECTING"
+              : "OVERRULE CHALLENGES: " + "●".repeat(ns.overrules || 0) + "○".repeat(Math.max(0, 2 - (ns.overrules || 0))))
+            : "SUPPRESSION PENDING"
+        };
+      V.lines = (G.lines[G.npcId] || []).map((l, i, arr) => {
+        const you = l.who === "you";
+        const sys = l.who === "the chair" || l.who === "clerk" || l.who === "counsel";
+        return {
+          name: you ? "YOU · INSPECTOR" : (sys ? l.who.toUpperCase() : l.who),
+          tag: l.tag ? " " + l.tag : "",
+          text: l.text, caret: G.typing && i === arr.length - 1,
+          wrap: you ? "margin:0 0 20px auto;max-width:60%;display:flex;flex-direction:column;align-items:flex-end" : "margin-bottom:22px",
+          head: "display:flex;align-items:center;gap:8px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.22em;color:#a1a1aa;margin-bottom:7px;text-transform:uppercase",
+          bar: you || sys ? "display:none" : "width:2px;height:12px;background:" + (l.hue || "#a4161a") + ";display:inline-block",
+          css: you
+            ? "background:#18181b;border:1px solid #27272a;padding:11px 14px;font-size:16px;line-height:1.65;color:#d4d4d8;text-align:right"
+            : sys
+              ? "font-size:15px;line-height:1.7;color:#a1a1aa;font-style:italic"
+              : "font-size:17px;line-height:1.7;color:#e4e4e7;max-width:68ch;text-wrap:pretty"
+        };
+      });
+      // Three dots where the answer will appear, while the model is thinking.
+      // Latency reads as a person taking a breath rather than as a network.
+      V.thinking = G.thinking
+        ? { name: G.thinking, bar: "width:2px;height:12px;background:" + ((this.npc() || {}).hue || "#a4161a") + ";display:inline-block" }
+        : null;
+      V.placeholder = cal
+        ? (ns.calib === 0 ? "CONTROL QUESTION 1 — ask the subject to state their name" : "CONTROL QUESTION 2 — ask whether today is Tuesday")
+        : (G.presenting ? "Put the question with the document in your hand…" : "Ask anything.");
+      V.inputDisabled = G.typing || !!G.thinking || !!G.objection;
+      V.askCss = "background:" + (V.inputDisabled ? "#26262c" : "#a4161a") + ";border:none;padding:14px 24px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:" + (V.inputDisabled ? "#71717a" : "#f6f1e7") + ";text-transform:uppercase;flex:none";
+      V.calibBanner = cal ? "CALIBRATION PHASE " + (ns.calib + 1) + " OF 2 — the machine must learn this person's resting arousal before it can accuse them of anything" : null;
+      V.presenting = G.presenting ? { label: D.ev[G.presenting].label } : null;
+      V.clearPresent = this.clearPresent;
+      V.hintStrip = (G.hintFor === G.ep && G.scr === "play") ? D.keysHint : null;
+      const VO = this.V(), rt = this.tierOf(), rTier = VO.tiers[rt], rNum = Math.round(G.rating);
+      const floored = G.turn - G.lastProgress >= 8 && this.rawTier() !== rt;
+      V.rate = {
+        num: rNum, name: rTier.name, note: floored ? "You have stalled — they are easing off." : rTier.note,
+        wrap: "position:relative;padding:5px 11px;border:1px solid #27272a;background:#0f0f13;text-align:right" +
+          (G.ratePulse === "up" ? ";animation:ratepulse .9s ease-out" : G.ratePulse === "down" ? ";animation:ratedrop .9s ease-out" : ""),
+        numCss: "font-family:'Outfit',sans-serif;font-size:12px;letter-spacing:.1em;color:" + rTier.colour,
+        nameCss: "font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:" + rTier.colour + ";text-transform:uppercase",
+        cells: Array.from({ length: 10 }).map((x, i) => ({
+          css: "width:7px;height:9px;display:inline-block;background:" + (i < Math.round(G.rating / 10) ? rTier.colour : "#26262c")
+        })),
+        panel: G.ratePanel,
+        open: () => { this.G.ratePanel = true; this.up(); },
+        close: () => { this.G.ratePanel = false; this.up(); },
+        effect: VO.tierEffects[rt].join(" · "),
+        hist: (G.ratingHist.length ? G.ratingHist.slice(0, 5) : [{ d: 0, reason: "Nothing has moved it yet. It starts at fifty.", at: "" }]).map((h) => ({
+          d: (h.d > 0 ? "+" : "") + h.d,
+          reason: h.reason,
+          dCss: "width:34px;flex:none;color:" + (h.d > 0 ? "#5c8e63" : h.d < 0 ? "#d9a34b" : "#52525b")
+        }))
+      };
+      V.polyNote = ns.counsel ? "AMPLITUDE SUPPRESSED BY COUNSEL" : "READINGS ARE DEVIATION FROM THIS PERSON, NOT ABSOLUTE";
+      V.chans = [
+        { key: "eda", label: "EDA", desc: "accumulated stress" },
+        { key: "cardio", label: "CARDIO", desc: "reaction to this question" },
+        { key: "resp", label: "RESP", desc: "breathing pattern" },
+        { key: "tremor", label: "TREMOR", desc: "word-level strain" }
+      ].map((c) => ({ label: c.label, desc: c.desc, setLine: this.ref(c.key + "Line"), setBase: this.ref(c.key + "Base"), setDev: this.ref(c.key + "Dev") }));
+
+      V.objectives = this.objList().map((o) => {
+        const done = this.objIsDone(o);
+        // The three-questions-each objective carries a live per-suspect counter so
+        // the requirement is legible without counting turns in your head.
+        const sub = o.kind === "contact" ? this.contactLine() : this.objProgress(o);
+        return {
+          label: o.label, mark: done ? "☑" : "☐", sub,
+          css: "display:flex;gap:10px;align-items:flex-start;padding:4px 6px;margin:-4px -6px" + (G.objFlash[o.label] ? ";animation:tick 1.4s ease-out" : ""),
+          markCss: "font-family:'Outfit',sans-serif;font-size:13px;color:" + (done ? "#5c8e63" : "#71717a") + ";flex:none;line-height:1.4",
+          textCss: "font-size:14px;line-height:1.45;color:" + (done ? "#5c8e63" : "#d4d4d8") + (done ? ";text-decoration:line-through" : ""),
+          subCss: sub
+            ? "display:block;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.14em;line-height:1.7;margin-top:4px;text-transform:uppercase;color:" + (done ? "#5c8e63" : "#d9a34b")
+            : "display:none"
+        };
+      });
+
+      V.collectedLabel = (ui.board ? "EVIDENCE · " : "ESTABLISHED · ") + G.board.length;
+      V.collectedEmpty = G.board.length === 0;
+      V.collected = G.board.map((b) => ({
+        label: b.label,
+        css: "display:flex;gap:8px;align-items:center;border:1px solid " + (G.presenting === b.id ? "#a4161a" : "#27272a") + ";background:" + (G.presenting === b.id ? "#170a0c" : "#111114") + ";padding:8px 9px",
+        canPresent: ui.board,
+        present: () => this.present(b.id),
+        btnLabel: G.presenting === b.id ? "HELD" : "PRESENT",
+        btnCss: "background:" + (G.presenting === b.id ? "#a4161a" : "transparent") + ";border:1px solid " + (G.presenting === b.id ? "#a4161a" : "#3f3f46") + ";padding:6px 8px;font-family:'Outfit',sans-serif;font-size:8px;letter-spacing:.14em;color:#d4d4d8;text-transform:uppercase;flex:none"
+      }));
+
+      // Every suspect must have been put to three questions, the two calibration
+      // controls included — so calibration plus one real question is enough.
+      // Deliberately does not require a broken claim: that would force Hale's
+      // confession before the player can accuse, which would hand them the answer
+      // and erase the false-positive lesson.
+      const ready3 = this.accReady();
+      const need = ep.need.filter((f) => !G.facts[f]);
+      V.concludeShow = ep.n === 3 ? true : need.length === 0;
+      V.concludeLabel = ep.n === 3 ? (ready3 ? "MAKE THE ACCUSATION" : "THREE QUESTIONS EACH FIRST · " + this.contactLine()) : "CONCLUDE EPISODE " + ep.n;
+      V.concludeCss = "background:" + (ep.n === 3 && !ready3 ? "#26262c" : "#a4161a") + ";border:none;padding:12px 20px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:" + (ep.n === 3 && !ready3 ? "#71717a" : "#f6f1e7") + ";text-transform:uppercase;flex:none";
+      V.conclude = () => { if (ep.n === 3 && !ready3) return; this.conclude(); };
+      V.footNote = ep.n === 3
+        ? "EVIDENCE BREAKS CLAIMS · TWO OVERRULES PER INTERROGATION · COUNSEL ARRIVES WHEN YOU START GETTING SOMEWHERE"
+        : (need.length ? "STILL WANTED: " + need.map((f) => D.ev[f].label).join(" · ") : "EVERYTHING THIS EPISODE OWED YOU IS ON THE BOARD");
+
+      if (G.help) {
+        const open = this.objList().filter((o) => !this.objIsDone(o));
+        const sug = this.assistSuggestion() || "Ask them where they were at twenty to ten.";
+        V.help = {
+          objective: open.length ? open[0].label : "Everything this episode asked of you is done. Conclude the episode.",
+          collected: G.board.length ? G.board.map((b) => b.label).join(" · ") : "Nothing yet.",
+          suggestion: sug,
+          use: () => this.useSuggestion(sug)
+        };
+      }
+    }
+
+    // recap
+    if (G.scr === "recap") {
+      const b = G.recapBeats[Math.min(G.recapBeat, G.recapBeats.length - 1)] || { label: "", text: "" };
+      const i = Math.max(0, G.recapBeat);
+      const bgs = [
+        "background:linear-gradient(140deg,rgba(20,19,25,0.5),rgba(9,9,11,0.85) 70%)",
+        "background:linear-gradient(200deg,rgba(25,18,22,0.5),rgba(9,9,11,0.85) 65%)",
+        "background:linear-gradient(60deg,rgba(18,22,26,0.5),rgba(9,9,11,0.85) 70%)",
+        "background:linear-gradient(320deg,rgba(26,21,18,0.5),rgba(9,9,11,0.85) 68%)"
+      ];
+      V.recap = {
+        label: b.label, text: b.text, bg: bgs[i % 4], skip: this.recapSkip,
+        cx: 24 + i * 18, rx: 60 - i * 12, ly: 20 + i * 15, ly2: 80 - i * 12,
+        dots: G.recapBeats.map((x, j) => ({ css: "width:26px;height:2px;background:" + (j <= i ? "#c1121f" : "#3f3f46") }))
+      };
+    }
+
+    // accusation
+    if (G.scr === "acc") {
+      const A = G.acc, cs = this.caseStrength();
+      const L = this.accLayout();
+      // F11 — scale the board down to fit via CSS transform rather than reflowing
+      // pin x/y, so string endpoints (drawn in the same untouched coordinate
+      // space) stay attached to their pins at any width. 340 is the accusation
+      // screen's own fixed right sidebar; 24 is a scrollbar/edge margin. The floor
+      // is higher than it was: below it the pane scrolls instead of shrinking, so
+      // the extra spacing between pins survives on narrow screens.
+      const accScale = Math.min(1, Math.max(0.78, (G.vw - 340 - 24) / L.width));
+      V.acc = {
+        attempts: A.attempts, msg: A.msg, pins: G.board.map((b) => mk(b, true)), lock: this.lock,
+        back: () => { if (G.doneEps[3] || !G.npcId) this.go("select"); else this.go("play"); },
+        backLabel: "BACK",
+        sections: L.sections.map((s) => ({
+          label: s.label,
+          css: "position:absolute;left:" + s.x + "px;top:" + (s.y + 12) + "px;width:" + (s.wide * this.ACC_COL - 24) + "px;" +
+            "font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.34em;color:#6b6459;text-transform:uppercase;" +
+            "border-bottom:1px solid rgba(217,163,75,.14);padding-bottom:7px;pointer-events:none"
+        })),
+        wrapStyle: "position:relative;width:" + Math.round(L.width * accScale) + "px;height:" + Math.round(L.height * accScale) + "px",
+        surface: "position:absolute;top:0;left:0;width:" + L.width + "px;height:" + L.height + "px;transform:scale(" + accScale + ");transform-origin:top left",
+        slots: D.slots.map((s) => {
+          const m = A.made[s.id];
+          return {
+            label: s.label, desc: s.desc,
+            strengthLabel: m ? (m.strength >= 1 ? "HARD 1.00" : m.strength >= 0.5 ? "CIRCUMSTANTIAL " + m.strength.toFixed(2) : "HEARSAY " + m.strength.toFixed(2)) : "NO STRING",
+            detail: m ? D.ev[m.a].label + " → " + D.ev[m.b].label : "Not yet run.",
+            css: "border:1px solid " + (m ? "#8a6a2f" : "#27272a") + ";background:" + (m ? "#12100c" : "#111114") + ";padding:13px"
+          };
+        }),
+        // The three strings are the loudest thing on the board: 3px, bright, with a
+        // glow under them, drawn on over 300ms. The dash length is the line's own
+        // length, so one shared keyframe (offset → 0) animates any length.
+        strings: (() => {
+          const o = {}; G.board.forEach((b) => { o[b.id] = { x: b.accX + 74, y: b.accY + 62 }; });
+          return D.slots.filter((s) => A.made[s.id]).map((s) => {
+            const m = A.made[s.id];
+            if (!o[m.a] || !o[m.b]) return null;
+            const p = { x1: o[m.a].x, y1: o[m.a].y, x2: o[m.b].x, y2: o[m.b].y };
+            const len = Math.round(Math.hypot(p.x2 - p.x1, p.y2 - p.y1)) + 2;
+            return Object.assign(p, {
+              id: s.id,
+              glowCss: "stroke:#ff4d57;stroke-width:9;stroke-linecap:round;opacity:.3;filter:blur(5px);" +
+                "stroke-dasharray:" + len + ";stroke-dashoffset:" + len + ";animation:runstring .3s ease-out forwards",
+              css: "stroke:#ff2f3c;stroke-width:3;stroke-linecap:round;" +
+                "filter:drop-shadow(0 0 5px rgba(255,60,72,.85));" +
+                "stroke-dasharray:" + len + ";stroke-dashoffset:" + len + ";animation:runstring .3s ease-out forwards"
+            });
+          }).filter(Boolean);
+        })(),
+        // Slots the player has no material for. Shown on the board itself, above
+        // the corkboard, so they cannot be scrolled past or missed.
+        gaps: this.slotGaps().map((g) => ({
+          label: g.label, text: g.text,
+          revisitLabel: "REVISIT EPISODE " + g.ep,
+          revisit: () => this.revisitEp(g.ep)
+        })),
+        strengthPct: Math.round(cs * 100) + "%",
+        meter: Array.from({ length: 10 }).map((_, i) => ({ css: "flex:1;height:12px;background:" + (i < Math.round(cs * 10) ? (cs < 0.5 ? "#a4161a" : "#d9a34b") : "#1c1c21") })),
+        warn: cs < 0.5 ? "THE DA WILL NOT FILE ON THIS." : null,
+        lockLabel: "LOCK THE ACCUSATION · ATTEMPT " + Math.min(2, A.attempts + 1) + " OF 2",
+        lockCss: "background:" + (D.slots.every((s) => A.made[s.id]) ? "#a4161a" : "#26262c") + ";border:none;padding:15px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.2em;color:" + (D.slots.every((s) => A.made[s.id]) ? "#f6f1e7" : "#71717a") + ";text-transform:uppercase"
+      };
+    }
+
+    // verdict rendering
+    if (G.verdict) {
+      const v = G.verdict, name = D.ev[v.accused].label.split(",")[0];
+      if (G.season === "s2") {
+        let h = "", sub = "", b = "", col = "#c1121f", k = v.win ? "CROWN COURT · " + D.caseMeta.no : "THE CROWN DECLINES · " + D.caseMeta.no;
+        if (v.type === "ending_clean_read") {
+          col = "#e6dcc6"; h = "CONVICTED"; sub = "DR AMARA COLE · MURDER · LIFE";
+          b = "You closed the loop. The logs matched the audit and the audit matched the motive. She did not panic, she did not scream, and she did not get away with it.";
+        } else if (v.type === "ending_partial") {
+          h = "CHARGED"; sub = "DR AMARA COLE · PERVERTING THE COURSE OF JUSTICE";
+          b = "The CPS declined the murder charge. Without the door logs, the Iddon file only proves she had a motive, not an opportunity. She keeps her registration.";
+        } else if (v.type === "ending_scapegoat") {
+          h = "CHARGED"; sub = "TOMAS IDDON · MURDER";
+          b = "He goes back inside. A second wrongful conviction, by the same instrument, on the same man. You measured his trauma and called it a lie.";
+        } else if (v.type === "ending_procurement") {
+          h = "WALKED"; sub = "NILS BRANDT LEAVES BY THE FRONT DOORS";
+          b = "Fraud charges stick, murder does not. The case stays open. He sweated through his shirt about a severance clause and you read it as blood.";
+        }
+        
+        let mbekiFlag = "";
+        if (!v.win && G.compliant) {
+          mbekiFlag = " The procurement decision went through on schedule.";
+        }
+        
+        V.verdict = {
+          kicker: k, head: h, colour: col, sub: sub,
+          body: b + mbekiFlag + "\n\nDr Cole gave forensic evidence in one hundred and forty cases.\nR v Hale was one of them.\nHis appeal is listed for March.",
+          stats: [
+            { k: "CASE STRENGTH", v: Math.round(v.strength * 100) + "%" },
+            { k: "COUNSEL FACED", v: "×" + v.mult.toFixed(1) },
+            { k: "CONTRADICTIONS", v: G.contras.length },
+            { k: "FINAL SCORE", v: v.score }
+          ],
+          btn: "OPEN THE CASE REVIEW",
+          next: () => this.go("debrief")
+        };
+      } else {
+        // Season 1 original
+        V.verdict = {
+          kicker: v.win ? "CROWN COURT · " + D.caseMeta.no : "THE CROWN DECLINES · " + D.caseMeta.no,
+          head: v.win ? "CONVICTED" : "WALKED",
+          colour: v.win ? "#e6dcc6" : "#c1121f",
+          sub: v.win ? name.toUpperCase() + " · MURDER · LIFE" : name.toUpperCase() + " LEAVES BY THE FRONT DOORS",
+          body: v.win
+            ? "He held it twice and gave it up on the third. The string held because the paper held: a badge swipe at twenty-one thirty-eight and a cable with his employer's throat printed on it."
+            : "You had the right instrument and the wrong person. Somewhere in the transcript a man told you where he was and the needle barely moved, because he was not frightened of you. He was frightened of the paperwork.",
+          stats: [
+            { k: "CASE STRENGTH", v: Math.round(v.strength * 100) + "%" },
+            { k: "COUNSEL FACED", v: "×" + v.mult.toFixed(1) },
+            { k: "CONTRADICTIONS", v: G.contras.length },
+            { k: "FINAL SCORE", v: v.score }
+          ],
+          btn: v.walked && !G.seenSeason2 ? "SIX WEEKS LATER" : "OPEN THE CASE REVIEW",
+          next: () => this.go(v.walked && !G.seenSeason2 ? "season2" : "debrief")
+        };
+        V.season = {
+          kicker: "SIX WEEKS LATER · MERIDIAN DATA GROUP",
+          body: "The badge that opened the garage at twenty-one thirty-eight opens it again on a Tuesday in March, and this time there is nobody at the desk at all.",
+          next: () => { G.seenSeason2 = true; this.go("debrief"); }
+        };
+      }
+    }
+
+    // debrief
+    if (G.scr === "debrief") {
+      const accusedId = G.verdict ? G.verdict.accused : null;
+      const wrongOne = accusedId && accusedId !== D.truth.killer ? accusedId : null;
+      const peaks = G.peaks.slice().sort((a, b) => b.val - a.val).filter((p, i, arr) => arr.findIndex((x) => x.short === p.short && x.on === p.on) === i).slice(0, 8);
+      const key = wrongOne ? D.ev[wrongOne].label.split(",")[0].split(" ").slice(-1)[0].toUpperCase() : null;
+      peaks.sort((a, b) => (key && b.short === key ? 1 : 0) - (key && a.short === key ? 1 : 0));
+      // PANEL THREE — every motive in the building, which one was real, and how
+      // the player's attention was actually distributed across them. Reads only
+      // from what was already recorded: who was charged, how many questions each
+      // person was put, and the highest reading the instrument took on each.
+      const peakOf = (npcId) => G.peaks.reduce((a, p) => (p.id === npcId ? Math.max(a, p.val) : a), 0);
+      const mot = (D.motives || []).map((m) => ({
+        m, charged: !!(accusedId && m.ev === accusedId),
+        asked: (G.ns[m.npc] && G.ns[m.npc].q) || 0,
+        peak: peakOf(m.npc)
+      }));
+      const topPeak = mot.reduce((a, r) => Math.max(a, r.peak), 0);
+      const motives = mot.map((r) => {
+        const m = r.m;
+        let weight, bad = false;
+        if (m.real && r.charged) weight = "YOU CHARGED THIS ONE. THE MOTIVE WAS REAL AND SO WAS THE MAN.";
+        else if (m.real) weight = "UNDER-WEIGHTED. THIS WAS THE ONE THAT LED TO A CABLE, AND YOU PUT IT TO HIM " + r.asked + " TIME(S) AND CHARGED SOMEBODY ELSE.";
+        else if (r.charged) weight = "OVER-WEIGHTED. YOU CHARGED THIS ONE. THE MOTIVE WAS TRUE AND THE CONCLUSION WAS NOT.";
+        else if (m.strength === "none") weight = r.asked ? "NOTHING TO WEIGH. " + r.asked + " QUESTION(S) PUT." : "NOTHING TO WEIGH.";
+        else if (r.peak > 0 && r.peak >= topPeak) weight = "OVER-WEIGHTED BY THE INSTRUMENT. THE HIGHEST READING OF THE NIGHT, ON SOMEBODY WHO KILLED NOBODY.";
+        else if (!r.asked) weight = "NEVER PUT A SINGLE QUESTION TO THEM. YOU RULED THEM OUT WITHOUT ASKING.";
+        else weight = "WEIGHED AND SET ASIDE. " + r.asked + " QUESTION(S), PEAK " + r.peak.toFixed(2) + ".";
+        bad = (m.real && !r.charged) || (!m.real && r.charged) || (!m.real && m.strength !== "none" && r.peak > 0 && r.peak >= topPeak);
+        const hue = m.real ? "#c1121f" : bad ? "#d9a34b" : "#3f3f46";
+        return {
+          name: m.name, role: m.role, line: m.line,
+          strength: m.strength.toUpperCase(),
+          realLabel: m.real ? "LED TO THE KILLING" : "DID NOT",
+          css: "border-left:2px solid " + hue + ";background:#0b0b0e;padding:" + (m.real ? "18px 20px" : "13px 16px") + ";margin-bottom:10px",
+          strengthCss: "font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:" +
+            (m.strength === "strong" ? "#e0424a" : m.strength === "plausible" ? "#d9a34b" : "#71717a"),
+          realCss: "font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;color:" +
+            (m.real ? "#f6f1e7" : "#71717a") + ";border:1px solid " + (m.real ? "#a4161a" : "#27272a") + (m.real ? ";background:#2a0d10" : ""),
+          weight: weight,
+          weightCss: "font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.16em;line-height:1.8;margin-top:9px;text-transform:uppercase;color:" +
+            (bad ? "#e0424a" : "#71717a")
+        };
+      });
+      const unasked = mot.filter((r) => r.m.strength !== "none" && !r.asked).length;
+      const loudInnocent = mot.find((r) => !r.m.real && r.peak > 0 && r.peak >= topPeak);
+      V.deb = {
+        isSeason2: G.season === "s2",
+        motives,
+        motiveLead: D.motiveLead || "",
+        motiveClose: (wrongOne
+          ? "You did not charge a man because he had no reason. You charged him because he had a reason and a needle agreed with you. So did four other people."
+          : "You got there. Note what it took, and note that five other people in this building had a true reason to want Elias Varga gone.")
+          + (loudInnocent ? " The loudest thing the instrument recorded all night belonged to " + loudInnocent.m.name + ", who killed nobody." : "")
+          + (unasked ? " " + unasked + " of them you never questioned at all." : ""),
+        wrongOne: !!wrongOne,
+        p1css: "border:1px solid " + (wrongOne ? "#a4161a" : "#27272a") + ";background:" + (wrongOne ? "#120a0c" : "#0e0e11") + ";padding:24px;margin-bottom:26px",
+        p1lead: (G.verdict && G.verdict.type === 'ending_miscarriage' && G.season !== 's2')
+          ? "An innocent person was charged with murder. These are the readings you acted on."
+          : (G.verdict && G.verdict.type === 'ending_scapegoat')
+            ? "An innocent man was charged with murder. These are the readings you acted on."
+          : wrongOne
+            ? "You charged the person the machine shouted loudest about. Here is what the machine was shouting about."
+            : "Every reading above 0.70 that you acted on, with the cause the instrument could not print.",
+        isMiscarriage: G.verdict && G.verdict.type === 'ending_miscarriage',
+        reopenBtn: (G.seasonProgress && G.seasonProgress.s1 && G.seasonProgress.s1.miscarriageCount >= 1) ? "CONTINUE TO EPILOGUE ▸" : "[ THE CASE IS REOPENED ]",
+        doReopen: (G.seasonProgress && G.seasonProgress.s1 && G.seasonProgress.s1.miscarriageCount >= 1) ? () => this.go("epilogue") : this.replayEp3,
+        peaks: peaks.map((p, i) => ({
+          head: p.at + " — " + p.short + " SPIKED TO " + p.val.toFixed(2) + (i === 0 && wrongOne ? "  ← YOU CHARGED THIS ONE" : ""),
+          quote: "“" + p.on + "…”",
+          cause: p.cause,
+          css: "border-left:2px solid " + (i === 0 && wrongOne ? "#c1121f" : "#8a6a2f") + ";padding:" + (i === 0 && wrongOne ? "20px 22px" : "12px 16px") + ";margin-bottom:12px;background:#0b0b0e"
+        })),
+        log: G.dirLog.map((r) => ({
+          n: "T" + r.n + " " + r.at,
+          scores: "REL " + r.rel.toFixed(2) + " AGG " + r.agg.toFixed(2) + " EVB " + (r.evb ? "1" : "0") + (r.rep ? " REP" : ""),
+          q: "“" + r.q + "” → " + r.topic,
+          inject: (r.obj ? "OBJECTION: " + r.obj + " · " : "") + (r.notes.length ? r.notes.join(" · ") : "authored response served unmodified")
+        })),
+        restart: this.restart,
+        toEpilogue: () => this.go("epilogue"),
+        rateLead: "You were being measured the entire time. So was the machine you were watching.",
+        chartPoints: G.ratingCurve.map((v, i) => {
+          const w = G.ratingCurve.length > 1 ? (i / (G.ratingCurve.length - 1)) * 100 : 50;
+          return w.toFixed(1) + "%," + (100 - v) + "%";
+        }).join(" "),
+        tierLog: G.tierLog.map(t => ({ text: t.text })),
+        rateLog: (G.ratingHist.length ? G.ratingHist.slice().reverse() : [{ d: 0, reason: "The rating never moved.", at: "—", tier: "COMPETENT", turn: 0 }]).map((h) => ({
+          at: h.at || "—",
+          turn: h.turn,
+          d: (h.d > 0 ? "+" : "") + h.d,
+          dCss: "width:34px;flex:none;color:" + (h.d > 0 ? "#5c8e63" : h.d < 0 ? "#d9a34b" : "#52525b"),
+          reason: h.reason,
+          tier: h.tier || ""
+        }))
+      };
+      if (!V.deb.peaks.length) V.deb.peaks = [{ head: "NO READING ABOVE 0.70 WAS RECORDED", quote: "“You never pushed anybody hard enough to make the needle lie to you.”", cause: "an instrument nobody consulted", css: "border-left:2px solid #8a6a2f;padding:12px 16px;margin-bottom:12px;background:#0b0b0e" }];
+      if (!V.deb.log.length) V.deb.log = [{ n: "—", scores: "NO TURNS LOGGED", q: "—", inject: "—" }];
+    }
+
+    return V;
+  }
+}
+
+</script>
+<script>
+(async () => {
+  let isS2 = false;
+  try {
+    const st = JSON.parse(localStorage.getItem("alibi_state"));
+    if (st && st.season === "s2") isS2 = true;
+  } catch (e) {}
+
+  let imgs = isS2 
+    ? ["seasons/s2/img/s2_intro_scene.jpg", "seasons/s2/img/s2_intro_victim.jpg", "seasons/s2/img/s2_intro_instrument.jpg",
+       "seasons/s2/img/s2_bg_ep1.jpg", "seasons/s2/img/s2_bg_ep2.jpg", "seasons/s2/img/s2_bg_ep3.jpg", "seasons/s2/img/s2_bg_ep3_lawyer.jpg",
+       "seasons/s2/img/hub_s1.jpg", "seasons/s2/img/hub_s2.jpg"]
+    : ["alibi_intro_victim.jpg", "alibi_intro_you.jpg", "alibi_intro_instrument.jpg",
+       "alibi_bg_ep1.jpg", "alibi_bg_ep2.jpg", "alibi_bg_ep3.jpg", "alibi_intro_bg.jpg"];
+       
+  for (const s of imgs) {
+    const i = new Image();
+    i.src = s;
+    try { await i.decode(); window.dispatchEvent(new CustomEvent('img-loaded', {detail: s})); } catch (e) {}
+  }
+})();
+</script>
+
+
+</body></html>

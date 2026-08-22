@@ -1,0 +1,62 @@
+{
+  "id": "tomas_iddon",
+  "npc": "iddon",
+  "name": "Tomas Iddon",
+  "age": 39,
+  "role": "Exonerated, former prisoner",
+  "life": "Tomas Iddon spent three years in Belmarsh for a murder he did not commit, entirely because Dr Amara Cole's fibre analysis placed him at the scene with absolute certainty. He was released a month ago after Rosalind Achebe's review. He is angry, volatile, and deeply traumatized. He came to Ardwick to meet Achebe about a compensation claim. While waiting, he wandered the halls, heard voices near the cold store, and panicked. He trusts nobody, least of all the police, and his baseline stress is through the roof.",
+  "voice": {
+    "register": "Hostile, defensive, furious.",
+    "verbal_tics": [
+      "I've got nothing to say to a cop.",
+      "Ask a straight question.",
+      "Look at this machine. You think this proves anything?"
+    ],
+    "never_says": [
+      "Anything cooperative",
+      "Anything calm"
+    ],
+    "under_stress": "Explodes in anger. The machine reads his trauma as massive deception."
+  },
+  "motive": {
+    "surface": "He was wrongly convicted and is full of rage.",
+    "strength": "strong",
+    "truth": "He is innocent of the murder. He was just in the corridor.",
+    "reveals_via": [
+      "iddon_visitor_log"
+    ]
+  },
+  "knows": "He signed in at 19:55. He heard voices outside the cold store.",
+  "conceals": "That he was outside the cold store. He thinks if he admits he was near the scene, the police will frame him again.",
+  "opinions": {
+    "achebe": "She was supposed to help me. She actually looked at the file.",
+    "cole": "She put me away. Three years. You think I wouldn't want her dead? I do.",
+    "police": "You lot don't care about the truth. You just want a name.",
+    "veritas": "A toy to frame people with."
+  },
+  "personal_boundaries": {
+    "openness": 0.1,
+    "intrusive_response": "Swearing and hostility.",
+    "warm_response": "Suspicion.",
+    "cold_response": "Defiance.",
+    "will_discuss": [
+      "his wrongful conviction",
+      "his hatred of Cole"
+    ],
+    "won't_discuss": [
+      "his movements in the building"
+    ]
+  },
+  "alignment": {
+    "base": 0.12,
+    "note": "Self-preserving. Lowest in the game."
+  },
+  "trust_sensitivity": 0.95,
+  "dossier": {
+    "photo_initials": "TI",
+    "title": "Exonerated",
+    "age": 39,
+    "known_from_start": "Served three years for a crime he didn't commit.",
+    "unlocks": []
+  }
+}

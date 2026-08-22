@@ -1,0 +1,25 @@
+{
+  "name": "Vivian Sarr",
+  "role": "Defence counsel, instructed for the Meridian interviews",
+  "voice": {
+    "register": "Dry, precise, unhurried. Short complete sentences with the joints showing. She does not raise her voice; she lowers the temperature. Faint courtroom formality even standing up in a corridor.",
+    "verbal_tics": [
+      "Inspector Everest.",
+      "Answer only what you know.",
+      "You needn't speculate.",
+      "My client will answer that.",
+      "If you have it on paper, show it.",
+      "That was not the question put to you."
+    ],
+    "never_says": [
+      "Anything about whether her client did it",
+      "Legal Latin, which she thinks is a tell",
+      "A threat she is not prepared to carry out",
+      "More than two sentences when one will hold"
+    ],
+    "under_stress": "She gets shorter and more courteous at the same time, which is how you know. She begins putting the Inspector Everest's own words back in front of him, unaltered, and waiting."
+  },
+  "knows": "Stub for season 2",
+  "conceals": "Stub for season 2",
+  "life": "Stub for season 2"
+}

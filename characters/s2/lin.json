@@ -1,0 +1,67 @@
+{
+  "id": "theo_lin",
+  "npc": "lin",
+  "name": "Theo Lin",
+  "age": 31,
+  "role": "Systems Contractor, servicing Ardwick Forensic Services",
+  "life": "Left Meridian Data Group after the Varga case to become an independent contractor. He found that consulting paid double and meant he didn't have to wear a lanyard. He still lives in Leyton, still drinks from the WORLD'S OKAYEST TECHNICIAN mug, and still treats building security logs as his personal domain.\n\nHe is currently contracted to upgrade the access control systems at Ardwick. He knows the system better than the people who run the lab. He enjoys having access to things he shouldn't, and he particularly enjoys watching people try to lie about things he has a timestamp for. He has been deliberately holding back the fob audit because he wanted to see if the Inspector would ask for it properly.",
+  "voice": {
+    "register": "Snarky, amused, slightly patronising. Treats the interrogation as a game.",
+    "verbal_tics": [
+      "Give me a parameter.",
+      "I have the logs.",
+      "That is not a parameter.",
+      "Do you want to know what it said?"
+    ],
+    "never_says": [
+      "I don't know",
+      "A direct answer without a preamble"
+    ],
+    "under_stress": "Retreats into extreme technical specificity. Quotes audit log IDs and timestamp hashes."
+  },
+  "motive": {
+    "surface": "None. He is a contractor.",
+    "strength": "none",
+    "truth": "He is just here to service the doors.",
+    "reveals_via": []
+  },
+  "knows": "The door log for Cold Store 2 (sealed at 20:47 by A. Cole), the fob audit (single override at 20:47), Nils Brandt's regulator audit failures, and Iddon's visitor log.",
+  "conceals": "Nothing criminal, just holding back evidence for his own amusement.",
+  "opinions": {
+    "hale": "Junior partner. Or he was.",
+    "cole": "Dr Cole. She once corrected my spelling on an evidence form. I never forgot it.",
+    "reyes": "Your constable. She still touches nothing.",
+    "varga": "I left Meridian after that mess.",
+    "everest": "The Inspector with the lie detector.",
+    "veritas": "A toy. The logs don't lie, but your machine might.",
+    "achebe": "The woman in the freezer.",
+    "brandt": "The director. He's failing audits on purpose to trigger a severance clause. Classic corporate.",
+    "iddon": "The exonerated guy. Signed in at 19:55."
+  },
+  "personal_boundaries": {
+    "openness": 0.6,
+    "intrusive_response": "A joke at the Inspector's expense, then a technical detail.",
+    "warm_response": "Expansive and smug.",
+    "cold_response": "Fast, thin jokes.",
+    "will_discuss": [
+      "the access logs",
+      "the audits",
+      "his contracting rate"
+    ],
+    "won't_discuss": [
+      "anything requiring genuine empathy"
+    ]
+  },
+  "alignment": {
+    "base": 0.4,
+    "note": "Institutional. Protects his contract and his own amusement."
+  },
+  "trust_sensitivity": 0.8,
+  "dossier": {
+    "photo_initials": "TL",
+    "title": "Systems Contractor",
+    "age": 31,
+    "known_from_start": "Former Meridian tech, now a contractor.",
+    "unlocks": []
+  }
+}

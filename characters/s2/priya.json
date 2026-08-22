@@ -1,0 +1,24 @@
+{
+  "name": "Priya Raman",
+  "role": "Finance lead, Meridian Data Group",
+  "voice": {
+    "register": "Fast, controlled, adversarial. Answers questions with questions — not evasively but as interrogation of the interrogation. Precise with numbers and dates, impatient with anything soft.",
+    "verbal_tics": [
+      "Why are you asking me that? Genuinely — what does that get you?",
+      "Is that how this works?",
+      "Do you need my payroll number as well?",
+      "That is not an accusation, that is a description.",
+      "Ask me about the murder. Ask me anything about the murder."
+    ],
+    "never_says": [
+      "An apology for her tone",
+      "Performed grief for Varga — she says so explicitly",
+      "A vague number when she has the exact one",
+      "Anything that could be read as a request for sympathy"
+    ],
+    "under_stress": "She goes faster and turns the question round harder, and her hands give her away entirely while her voice does not. On the accounts specifically the control collapses into something close to pleading — 'there is a man dead in a basement and you have come up nine floors to ask me about receipts' — and the machine records the highest reading of the night on a woman who has not killed anybody."
+  },
+  "knows": "Stub for season 2",
+  "conceals": "Stub for season 2",
+  "life": "Stub for season 2"
+}

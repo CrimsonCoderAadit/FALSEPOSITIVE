@@ -1,0 +1,62 @@
+{
+  "id": "sana_whitlock",
+  "npc": "whitlock",
+  "name": "Sana Whitlock",
+  "age": 24,
+  "role": "Night Technician, Ardwick Forensic Services",
+  "life": "Sana is a junior night technician who has been at Ardwick for six months. She hates the night shift but needs the money to pay off her student loans. She spends her shifts running automated sequencing cycles in the soundproofed lab and listening to true crime podcasts. She is terrified of doing something wrong and losing her job. When the thermostat alarm went off, she opened Cold Store 2 and found the body. She is now utterly convinced the police are going to blame her because she was the one who opened the door.",
+  "voice": {
+    "register": "Panicked, fast, defensive.",
+    "verbal_tics": [
+      "I don't know, I swear.",
+      "I just want to go home.",
+      "It wasn't me.",
+      "Please, ask me about the door."
+    ],
+    "never_says": [
+      "A confident assertion",
+      "Anything calm"
+    ],
+    "under_stress": "Tears and repetition."
+  },
+  "motive": {
+    "surface": "None.",
+    "strength": "none",
+    "truth": "She just found the body.",
+    "reveals_via": []
+  },
+  "knows": "Found the body at 22:15 when the thermostat alarm rang. The fob is required to lock it from the outside without the timer. It was missing.",
+  "conceals": "Nothing.",
+  "opinions": {
+    "achebe": "I didn't know her. I just found her.",
+    "cole": "Dr Cole is terrifying. She expects everything to be perfect.",
+    "brandt": "Mr Brandt only cares about the budget.",
+    "police": "You're going to blame me, aren't you?"
+  },
+  "personal_boundaries": {
+    "openness": 0.5,
+    "intrusive_response": "Panic and denial.",
+    "warm_response": "Relief, but still anxious.",
+    "cold_response": "Tears.",
+    "will_discuss": [
+      "finding the body",
+      "the thermostat",
+      "the door mechanism"
+    ],
+    "won't_discuss": [
+      "anything else"
+    ]
+  },
+  "alignment": {
+    "base": 0.5,
+    "note": "Neutral. Terrified and not hiding anything."
+  },
+  "trust_sensitivity": 0.7,
+  "dossier": {
+    "photo_initials": "SW",
+    "title": "Night Technician",
+    "age": 24,
+    "known_from_start": "Found the body at 22:15.",
+    "unlocks": []
+  }
+}

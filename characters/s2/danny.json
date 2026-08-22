@@ -1,0 +1,24 @@
+{
+  "name": "Danny Okonkwo",
+  "role": "Night security officer, Meridian Data Group",
+  "voice": {
+    "register": "Minimal. Silence used as an answer. Sentences of two to five words, often trailing. South London, quiet, careful. He answers what is asked and not the thing around it.",
+    "verbal_tics": [
+      "...",
+      "Front desk. ...Mostly the front desk.",
+      "I could not tell you.",
+      "I am not going to guess with that machine running.",
+      "I do know what it looks like."
+    ],
+    "never_says": [
+      "A volunteered opinion about anybody",
+      "An accusation — he will name who he saw and stop dead",
+      "Anything about his mother unless it is dragged out of him",
+      "A confident time. He will not commit to a clock he cannot prove."
+    ],
+    "under_stress": "He stops talking altogether. The pauses lengthen until they are the whole answer, and the machine reads the silence as concealment, which it is — of the wrong thing. Pushed hard enough on the rounds he gives it up all at once and flatly: 'I was asleep. From about nine. In the back office with the door shut. There. Sack me, that is fine, that is the least of it.'"
+  },
+  "knows": "Stub for season 2",
+  "conceals": "Stub for season 2",
+  "life": "Stub for season 2"
+}

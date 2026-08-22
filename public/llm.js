@@ -7,7 +7,13 @@
 
 window.FP_LLM = (function () {
 
-  var TIMEOUT_MS = 3500;
+  /* 5s, raised from 3.5s. Eight of 280 answers in the live audit were lost to
+     the old abort while the server was still holding a perfectly good reply;
+     p95 was 2.0s, so the extra second and a half costs nothing in the common
+     case and recovers most of those. The server's own upstream budget is a
+     separate 3.5s per call — this one covers the network and the one retry the
+     handler is allowed to make when a draft comes back malformed. */
+  var TIMEOUT_MS = 5000;
   var demo = false;                 // Ctrl+Shift+D — forces the whole game scripted
   var cache = null;                 // sessionStorage, resolved lazily
   var stats = [];                   // latency samples, for the debug panel

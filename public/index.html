@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
 <script src="./blur.js"></script>
+<script src="./audio.js"></script>
 <link rel="preload" as="image" href="img/series_bg.jpg" fetchpriority="high">
 </head>
 <body>
@@ -48,6 +49,22 @@ button{cursor:pointer}
 @keyframes ratepulse{0%{box-shadow:0 0 0 0 rgba(92,142,99,0)}30%{box-shadow:0 0 0 3px rgba(92,142,99,.5)}100%{box-shadow:0 0 0 0 rgba(92,142,99,0)}}
 @keyframes ratedrop{0%{box-shadow:0 0 0 0 rgba(217,163,75,0)}30%{box-shadow:0 0 0 3px rgba(217,163,75,.5)}100%{box-shadow:0 0 0 0 rgba(217,163,75,0)}}
 @keyframes thinkdot{0%,60%,100%{opacity:.18;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+/* --- §2 motion layer --- */
+/* word entrance with a 1px red/cyan split that settles to zero inside 200ms */
+@keyframes wordinca{from{opacity:0;transform:translateY(14px);filter:blur(6px);text-shadow:1px 0 0 rgba(255,32,72,.85),-1px 0 0 rgba(0,214,255,.85)}28%{text-shadow:0 0 0 rgba(255,32,72,0),0 0 0 rgba(0,214,255,0)}to{opacity:1;transform:none;filter:blur(0);text-shadow:none}}
+/* the existing vignette, breathing by 3% on an 8s cycle */
+@keyframes vigpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.97;transform:scale(1.03)}}
+/* second scanline: different speed, lower opacity, for depth */
+@keyframes scanb{0%{transform:translateY(-140%)}100%{transform:translateY(140%)}}
+@keyframes bloomin{from{opacity:0}to{opacity:1}}
+/* hub season cards: slow horizontal drift on the card image, bloom on focus */
+.fp-card{position:relative;overflow:hidden;transition:border-color .3s ease-out,box-shadow .45s ease-out,transform .45s ease-out}
+.fp-card .fp-card-img{position:absolute;inset:-6% -12%;background-position:center;background-size:cover;opacity:.16;transform:translateX(0) scale(1.06);transition:transform 9s linear,opacity .6s ease-out;pointer-events:none}
+.fp-card:hover .fp-card-img,.fp-card:focus-within .fp-card-img{transform:translateX(5%) scale(1.1);opacity:.26}
+.fp-card:hover,.fp-card:focus-within{border-color:#5a4a34;box-shadow:0 0 44px rgba(217,163,75,.13),0 0 0 1px rgba(217,163,75,.16) inset;transform:translateY(-2px)}
+.fp-card>*{position:relative}
+.fp-dot{transition:width .35s cubic-bezier(.16,1,.3,1),background .35s ease-out}
+@media (prefers-reduced-motion: reduce){.fp-card .fp-card-img{transition:none}}
 @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-thumb{background:#33333a}
@@ -62,6 +79,18 @@ button{cursor:pointer}
 </helmet>
 
 <div style="height:100vh;width:100%;overflow:hidden;background:#09090b;color:#e4e4e7;font-family:'Cormorant Garamond',serif;position:relative">
+
+
+<sc-if value="{{ G.pauseOpen }}">
+<div style="position:absolute;inset:0;background:rgba(0,0,0,0.85);z-index:100;display:flex;align-items:center;justify-content:center;animation:fadein .2s ease-out">
+  <div style="background:#111114;border:1px solid #27272a;padding:40px;display:flex;flex-direction:column;gap:16px;min-width:300px;text-align:center">
+    <div style="font-family:'Outfit',sans-serif;font-size:12px;letter-spacing:.24em;color:#a1a1aa;text-transform:uppercase;margin-bottom:20px">PAUSED</div>
+    <button onClick="{{ () => { G.pauseOpen = false; up(); } }}" style="background:#a4161a;border:none;padding:14px 20px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#f6f1e7;text-transform:uppercase">RESUME</button>
+    <button onClick="{{ () => { G.pauseOpen = false; go('select'); } }}" style="background:transparent;border:1px solid #3f3f46;padding:14px 20px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#d4d4d8;text-transform:uppercase">SEASON DASHBOARD</button>
+    <button onClick="{{ () => { G.pauseOpen = false; go('hub'); } }}" style="background:transparent;border:1px solid #3f3f46;padding:14px 20px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#d4d4d8;text-transform:uppercase">ALL CASES</button>
+  </div>
+</div>
+</sc-if>
 
 <sc-if value="{{ scr.cold }}" hint-placeholder-val="{{ true }}">
 <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(23,23,28,0.85) 0%,rgba(9,9,11,0.95) 70%), url('{{ blurFor(seriesBg) }}') center/cover no-repeat; filter:blur(10px); transform:scale(1.05)"></div>
@@ -81,16 +110,21 @@ button{cursor:pointer}
 <sc-if value="{{ scr.agent }}">
 <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.4),rgba(5,5,6,0.85)), url('{{ blurFor(agent.bg) }}') center/cover no-repeat; filter:blur(10px); transform:scale(1.05)"></div>
 <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.4),rgba(5,5,6,0.85)), url('{{ agent.bg }}') center/cover no-repeat; opacity:{{ isLoaded(agent.bg) ? 1 : 0 }}; transition: opacity 0.4s ease-out, background 0.3s ease-in"></div>
-<div style="position:absolute;inset:0;overflow:hidden">
+<div onClick="{{ agent.advance }}" style="position:absolute;inset:0;overflow:hidden;cursor:pointer">
   <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
     <div style="max-width:860px;width:100%;padding:40px;text-align:center">
       <sc-for list="{{ agent.lines }}" as="line" hint-placeholder-count="4">
-        <div style="{{ line.css }}">{{ line.text }}</div>
+        <div style="{{ line.css }}"><sc-for list="{{ line.words }}" as="w" hint-placeholder-count="7"><span style="{{ w.css }}">{{ w.t }}</span><span> </span></sc-for></div>
       </sc-for>
       <sc-if value="{{ agent.ready }}">
         <button onClick="{{ nextAgentBeat }}" style="margin-top:50px;background:transparent;border:1px solid #71717a;padding:12px 24px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase;animation:fadein 1s ease-out">{{ agent.btn }} ▸</button>
       </sc-if>
     </div>
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:38px;display:flex;justify-content:center;gap:8px;align-items:center;pointer-events:none">
+    <sc-for list="{{ agent.dots }}" as="d" hint-placeholder-count="3">
+      <div class="fp-dot" style="{{ d.css }}"></div>
+    </sc-for>
   </div>
 </div>
 </sc-if>
@@ -99,16 +133,21 @@ button{cursor:pointer}
 <sc-if value="{{ scr.interstitial }}">
 <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.4),rgba(5,5,6,0.85)), url('{{ blurFor(interstitial.bg) }}') center/cover no-repeat; filter:blur(10px); transform:scale(1.05)"></div>
 <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.4),rgba(5,5,6,0.85)), url('{{ interstitial.bg }}') center/cover no-repeat; opacity:{{ isLoaded(interstitial.bg) ? 1 : 0 }}; transition: opacity 0.4s ease-out, background 0.3s ease-in"></div>
-<div style="position:absolute;inset:0;overflow:hidden">
+<div onClick="{{ interstitial.advance }}" style="position:absolute;inset:0;overflow:hidden;cursor:pointer">
   <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
     <div style="max-width:860px;width:100%;padding:40px;text-align:center">
       <sc-for list="{{ interstitial.lines }}" as="line" hint-placeholder-count="4">
-        <div style="{{ line.css }}">{{ line.text }}</div>
+        <div style="{{ line.css }}"><sc-for list="{{ line.words }}" as="w" hint-placeholder-count="7"><span style="{{ w.css }}">{{ w.t }}</span><span> </span></sc-for></div>
       </sc-for>
       <sc-if value="{{ interstitial.ready }}">
         <button onClick="{{ nextInterstitialBeat }}" style="margin-top:50px;background:transparent;border:1px solid #71717a;padding:12px 24px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase;animation:fadein 1s ease-out">{{ interstitial.btn }} ▸</button>
       </sc-if>
     </div>
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:38px;display:flex;justify-content:center;gap:8px;align-items:center;pointer-events:none">
+    <sc-for list="{{ interstitial.dots }}" as="d" hint-placeholder-count="3">
+      <div class="fp-dot" style="{{ d.css }}"></div>
+    </sc-for>
   </div>
 </div>
 </sc-if>
@@ -135,7 +174,7 @@ button{cursor:pointer}
 <sc-if value="{{ scr.back }}">
 <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.4),rgba(5,5,6,0.85)), url('{{ blurFor(back.bg) }}') center/cover no-repeat; filter:blur(10px); transform:scale(1.05)"></div>
 <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.4),rgba(5,5,6,0.85)), url('{{ back.bg }}') center/cover no-repeat; opacity:{{ isLoaded(back.bg) ? 1 : 0 }}; transition: opacity 0.4s ease-out, background 0.3s ease-in"></div>
-<div style="position:absolute;inset:0;overflow:hidden">
+<div onClick="{{ back.advance }}" style="position:absolute;inset:0;overflow:hidden;cursor:pointer">
   <div style="{{ back.stage }}">
 
     <div style="{{ back.kb }}">
@@ -218,17 +257,7 @@ button{cursor:pointer}
       </sc-if>
     </div>
 
-    <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 26%,rgba(0,0,0,.60) 74%,rgba(0,0,0,.92) 100%);pointer-events:none"></div>
 
-    <sc-if value="{{ back.grain }}">
-      <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.045;pointer-events:none;mix-blend-mode:screen">
-        <filter id="alibigrain">
-          <feTurbulence ref="{{ back.setGrain }}" type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3"></feTurbulence>
-        </filter>
-        <rect width="100%" height="100%" filter="url(#alibigrain)"></rect>
-      </svg>
-      <div style="position:absolute;left:0;right:0;top:0;height:2px;background:rgba(255,255,255,.16);animation:scan 8s linear infinite;pointer-events:none"></div>
-    </sc-if>
 
     <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px">
       <div style="width:680px;max-width:100%">
@@ -251,7 +280,7 @@ button{cursor:pointer}
 
   <div style="position:absolute;left:0;right:0;bottom:38px;display:flex;justify-content:center;gap:8px;align-items:center;pointer-events:none">
     <sc-for list="{{ back.dots }}" as="d" hint-placeholder-count="5">
-      <div style="{{ d.css }}"></div>
+      <div class="fp-dot" style="{{ d.css }}"></div>
     </sc-for>
   </div>
   <sc-if value="{{ back.pressShow }}">
@@ -270,6 +299,7 @@ button{cursor:pointer}
 <div style="position:absolute;inset:0;padding:46px 56px;overflow-y:auto;overflow-x:hidden">
   <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;border-bottom:1px solid #27272a;padding-bottom:22px">
     <div>
+      <button onClick="{{ () => go('hub') }}" style="background:transparent;border:none;padding:0;margin-bottom:12px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.22em;color:#a1a1aa;text-transform:uppercase;display:flex;align-items:center;gap:6px">◂ ALL CASES</button>
       <div style="font-family:'Bodoni Moda',Didot,serif;font-size:32px;color:#f4efe5">FALSE P<span style="color:#c1121f">O</span>SITIVE</div>
       <div style="font-family:'Outfit',sans-serif;text-transform:uppercase;letter-spacing:.26em;font-size:10px;color:#71717a;margin-top:2px">{{ seasonTitle }}</div>
       <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.24em;color:#a1a1aa;text-transform:uppercase;margin-top:10px">{{ caseMetaLine }}</div>
@@ -281,6 +311,7 @@ button{cursor:pointer}
       </div>
       <button onClick="{{ openDossier }}" style="background:transparent;border:1px solid #3f3f46;padding:11px 18px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">DOSSIER</button>
       <button onClick="{{ openCaseFile }}" style="background:transparent;border:1px solid #3f3f46;padding:11px 18px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">CASE FILE</button>
+      <button onClick="{{ openPerson }}" style="background:transparent;border:1px solid #3f3f46;padding:11px 18px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">PERSONNEL</button>
     </div>
   </div>
 
@@ -572,28 +603,33 @@ button{cursor:pointer}
 </sc-if>
 
 <sc-if value="{{ scr.cliff }}">
-<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 50%,#16161b,#09090b 72%);padding:60px;animation:fadeup .3s ease-out">
+<div onClick="{{ cliffSkip }}" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 50%,#16161b,#09090b 72%);padding:60px;animation:fadeup .3s ease-out;cursor:pointer">
   <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.32em;color:#a1a1aa;text-transform:uppercase;margin-bottom:34px">END OF EPISODE {{ epNo }} — {{ epTitle }}</div>
   <div style="font-family:'Bodoni Moda',Didot,serif;font-size:44px;line-height:1.28;color:#f4efe5;max-width:860px;text-align:center;text-wrap:pretty">“{{ cliffLine }}”</div>
   <div style="width:200px;height:1px;background:#a4161a;margin:44px 0 30px"></div>
   <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.28em;color:#a1a1aa;text-transform:uppercase">{{ cliffCountLabel }}</div>
   <button onClick="{{ cliffSkip }}" style="margin-top:34px;background:#a4161a;border:none;padding:13px 26px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#f6f1e7;text-transform:uppercase">CONTINUE ▸</button>
+  <div style="position:absolute;left:0;right:0;bottom:38px;display:flex;justify-content:center;gap:8px;align-items:center;pointer-events:none">
+    <sc-for list="{{ cliffDots }}" as="d" hint-placeholder-count="3">
+      <div class="fp-dot" style="{{ d.css }}"></div>
+    </sc-for>
+  </div>
 </div>
 </sc-if>
 
 <sc-if value="{{ scr.recap }}">
 <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.4),rgba(5,5,6,0.85)), url('{{ blurFor(recapBgImage) }}') center/cover no-repeat; filter:blur(10px); transform:scale(1.05)"></div>
 <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.4),rgba(5,5,6,0.85)), url('{{ recapBgImage }}') center/cover no-repeat; opacity:{{ isLoaded(recapBgImage) ? 1 : 0 }}; transition: opacity 0.4s ease-out; animation:fadein .3s ease-out"></div>
-<div style="position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;animation:fadein .3s ease-out">
+<div onClick="{{ recap.skip }}" style="position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;animation:fadein .3s ease-out;cursor:pointer">
   <div style="position:absolute;inset:0;{{ recap.bg }}"></div>
 
   <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 90px">
     <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.34em;color:#c1121f;text-transform:uppercase;margin-bottom:22px">PREVIOUSLY ON FALSE POSITIVE · {{ recap.label }}</div>
     <div style="font-family:'Bodoni Moda',Didot,serif;font-size:38px;line-height:1.34;color:#f4efe5;max-width:900px;text-wrap:pretty">{{ recap.text }}</div>
   </div>
-  <div style="position:absolute;left:90px;bottom:44px;display:flex;gap:6px">
+  <div style="position:absolute;left:0;right:0;bottom:38px;display:flex;justify-content:center;gap:8px;align-items:center;pointer-events:none">
     <sc-for list="{{ recap.dots }}" as="d" hint-placeholder-count="4">
-      <div style="{{ d.css }}"></div>
+      <div class="fp-dot" style="{{ d.css }}"></div>
     </sc-for>
   </div>
   <button onClick="{{ recap.skip }}" style="position:absolute;right:44px;bottom:38px;background:transparent;border:1px solid #3f3f46;padding:11px 20px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.22em;color:#d4d4d8;text-transform:uppercase">SKIP RECAP ▸</button>
@@ -683,11 +719,14 @@ button{cursor:pointer}
 
 <sc-if value="{{ scr.verdict }}">
 <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px;text-align:center;background:radial-gradient(ellipse at 50% 40%,#16161b,#09090b 72%);animation:fadeup .3s ease-out">
-  <sc-if value="{{ verdict.type === 'ending_miscarriage' }}">
-    <div style="font-family:'Bodoni Moda',Didot,serif;font-size:74px;line-height:1;color:#c1121f;margin:26px 0 8px">{{ verdict.accusedName.toUpperCase() }} WAS CHARGED WITH MURDER.</div>
+  <sc-if value="{{ verdict.noScore }}">
+    <div style="font-family:'Bodoni Moda',Didot,serif;font-size:74px;line-height:1;color:#c1121f;margin:26px 0 8px">{{ verdict.bigLine }}</div>
+    <sc-if value="{{ verdict.bigSub }}">
+      <div style="max-width:660px;font-family:'Cormorant Garamond',Garamond,serif;font-size:26px;line-height:1.5;color:#d4d4d8;margin-top:18px;text-wrap:pretty">{{ verdict.bigSub }}</div>
+    </sc-if>
     <button onClick="{{ verdict.next }}" style="margin-top:38px;background:transparent;border:1px solid #c1121f;padding:14px 28px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#e0424a;text-transform:uppercase">READ THE CASE REVIEW ▸</button>
   </sc-if>
-  <sc-else>
+  <sc-if value="{{ verdict.showScorePanel }}">
     <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.34em;color:#a1a1aa;text-transform:uppercase">{{ verdict.kicker }}</div>
     <div style="font-family:'Bodoni Moda',Didot,serif;font-size:74px;line-height:1;color:{{ verdict.colour }};margin:26px 0 8px">{{ verdict.head }}</div>
     <div style="font-family:'Outfit',sans-serif;font-size:12px;letter-spacing:.26em;color:#d4d4d8;text-transform:uppercase">{{ verdict.sub }}</div>
@@ -701,7 +740,7 @@ button{cursor:pointer}
       </sc-for>
     </div>
     <button onClick="{{ verdict.next }}" style="margin-top:38px;background:#a4161a;border:none;padding:14px 28px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#f6f1e7;text-transform:uppercase">{{ verdict.btn }} ▸</button>
-  </sc-else>
+  </sc-if>
 </div>
 </sc-if>
 
@@ -717,6 +756,7 @@ button{cursor:pointer}
 
 <sc-if value="{{ scr.debrief }}">
 <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.6),rgba(5,5,6,0.90)), url('./london.png') center/cover no-repeat;overflow-y:auto;padding:50px 60px 90px;animation:fadein .3s ease-out">
+  <button onClick="{{ () => go('hub') }}" style="background:transparent;border:none;padding:0;margin-bottom:20px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.22em;color:#a1a1aa;text-transform:uppercase;display:flex;align-items:center;gap:6px">◂ ALL CASES</button>
   <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.34em;color:#c1121f;text-transform:uppercase">{{ review }}</div>
   <div style="font-family:'Bodoni Moda',Didot,serif;font-size:40px;color:#f4efe5;margin:14px 0 40px">What the machine was actually measuring</div>
 
@@ -815,12 +855,12 @@ button{cursor:pointer}
       <div style="max-width:720px;margin:0 auto;font-family:'Bodoni Moda',Didot,serif;font-size:25px;line-height:1.65;color:#f4efe5;text-wrap:pretty">The instrument did not fail. It measured exactly what it measures. The calmest person in the room had the most practice.</div>
     </div>
   </sc-if>
-  <sc-else>
+  <sc-if value="{{ deb.isSeason1 }}">
     <div style="padding:70px 20px;text-align:center;border-top:1px solid #27272a">
       <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#71717a;text-transform:uppercase;margin-bottom:30px">PANEL FIVE — WHAT THE INSTRUMENT COULD NOT KNOW</div>
       <div style="max-width:720px;margin:0 auto;font-family:'Bodoni Moda',Didot,serif;font-size:25px;line-height:1.65;color:#f4efe5;text-wrap:pretty">{{ thesis }}</div>
     </div>
-  </sc-else>
+  </sc-if>
   
   <sc-if value="{{ deb.isMiscarriage }}">
     <div style="padding:70px 20px;text-align:center;border-top:1px solid #27272a;background:#050505">
@@ -833,7 +873,7 @@ button{cursor:pointer}
       </div>
     </div>
   </sc-if>
-  <sc-else>
+  <sc-if value="{{ deb.notMiscarriage }}">
     <div style="padding:120px 20px;text-align:center;border-top:1px solid #27272a;margin-top:40px;background:#050505">
       <div style="max-width:600px;margin:0 auto;font-family:'Outfit',sans-serif;font-size:14px;line-height:1.8;letter-spacing:.1em;color:#a1a1aa;margin-bottom:40px">
         A FALSE POSITIVE IS A MACHINE SAYING YES<br>WHEN THE ANSWER WAS NO.<br><br>
@@ -845,26 +885,27 @@ button{cursor:pointer}
       </sc-if>
       <div style="font-family:'Bodoni Moda',Didot,serif;font-size:72px;line-height:1;letter-spacing:.02em;color:#f4efe5;animation:glitch 5s steps(1) infinite">FALSE P<span style="color:#c1121f">O</span>SITIVE</div>
     </div>
-  </sc-else>
+  </sc-if>
 
   <div style="display:flex;justify-content:center;gap:14px;margin-top:20px">
     <sc-if value="{{ deb.isMiscarriage }}">
       <button onClick="{{ deb.doReopen }}" style="background:transparent;border:1px solid #a4161a;padding:13px 24px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.2em;color:#e0424a;text-transform:uppercase">{{ deb.reopenBtn }}</button>
     </sc-if>
-    <sc-else>
+    <sc-if value="{{ deb.notMiscarriage }}">
       <button onClick="{{ deb.toEpilogue }}" style="background:#a4161a;border:none;padding:13px 24px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#f6f1e7;text-transform:uppercase">CONTINUE TO EPILOGUE ▸</button>
-    </sc-else>
+    </sc-if>
   </div>
 </div>
 </sc-if>
 
 <sc-if value="{{ scr.epilogue }}">
 <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.4),rgba(5,5,6,0.85)), url('./detective.png') center/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;padding:80px 60px;animation:fadein .3s ease-out">
+  <button onClick="{{ () => go('hub') }}" style="position:absolute;top:40px;left:60px;background:transparent;border:none;padding:0;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.22em;color:#a1a1aa;text-transform:uppercase;display:flex;align-items:center;gap:6px">◂ ALL CASES</button>
   <div style="font-family:'Bodoni Moda',Didot,serif;font-size:48px;color:#f4efe5;margin-bottom:16px;max-width:800px;text-wrap:pretty">"Well done, Detective. Until the next case."</div>
   <div style="font-family:'Outfit',sans-serif;font-size:16px;color:#a1a1aa;margin-bottom:60px">The instrument has what it needs. You may close the file.</div>
   
   <div style="display:flex;gap:14px">
-    <button onClick="{{ toSelect }}" style="background:transparent;border:1px solid #3f3f46;padding:13px 24px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">BACK TO EPISODES</button>
+    <button onClick="{{ () => go('hub') }}" style="background:transparent;border:1px solid #3f3f46;padding:13px 24px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">◂ ALL CASES</button>
     <button onClick="{{ restart }}" style="background:#a4161a;border:none;padding:13px 24px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#f6f1e7;text-transform:uppercase">RUN THE CASE AGAIN</button>
   </div>
 </div>
@@ -873,6 +914,7 @@ button{cursor:pointer}
 <sc-if value="{{ boardOpen }}">
 <div style="position:absolute;inset:0;background:#141013;z-index:40;display:flex;flex-direction:column">
   <div style="height:52px;flex:none;border-bottom:1px solid #2a2119;display:flex;align-items:center;gap:18px;padding:0 20px;background:#0f0c0e">
+    <button onClick="{{ () => go('select') }}" style="background:transparent;border:none;padding:0;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.22em;color:#a1a1aa;text-transform:uppercase;display:flex;align-items:center;gap:6px">◂ BACK TO EPISODES</button>
     <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.28em;color:#d9a34b;text-transform:uppercase">THE BOARD</div>
     <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.16em;color:#a1a1aa;text-transform:uppercase">{{ boardCount }} / {{ boardMax }} PINNED · DRAG TO ARRANGE · {{ contraCount }} CONTRADICTIONS</div>
     <div style="flex:1"></div>
@@ -1061,7 +1103,8 @@ button{cursor:pointer}
   <div style="font-family:'Outfit',sans-serif;font-size:12px;letter-spacing:.4em;color:#8b8378;text-transform:uppercase;margin-bottom:40px">FALSE POSITIVE SERIES</div>
   
   <div style="width:100%;max-width:800px;display:flex;flex-direction:column;gap:30px">
-    <div style="background:#0e0e11;border:1px solid #27272a;padding:30px;display:flex;flex-direction:column;gap:15px">
+    <div class="fp-card" tabindex="0" style="background:#0e0e11;border:1px solid #27272a;padding:30px;display:flex;flex-direction:column;gap:15px;outline:none">
+      <div class="fp-card-img" style="background-image:url('./seasons/s2/img/hub_s1.jpg')"></div>
       <div style="display:flex;justify-content:space-between;align-items:center">
         <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d9a34b;text-transform:uppercase">SEASON 1</div>
         <sc-if value="{{ seasonProgress.s1.status === 'closed_unsafe' }}">
@@ -1077,7 +1120,8 @@ button{cursor:pointer}
       </div>
     </div>
     
-    <div style="background:#0e0e11;border:1px solid #27272a;padding:30px;display:flex;flex-direction:column;gap:15px;opacity:{{ s2Unlocked ? 1 : 0.5 }}">
+    <div class="fp-card" tabindex="0" style="background:#0e0e11;border:1px solid #27272a;padding:30px;display:flex;flex-direction:column;gap:15px;outline:none;opacity:{{ s2Unlocked ? 1 : 0.5 }}">
+      <div class="fp-card-img" style="background-image:url('./seasons/s2/img/hub_s2.jpg')"></div>
       <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d9a34b;text-transform:uppercase">SEASON 2</div>
       <div style="font-family:'Bodoni Moda',Didot,serif;font-size:36px;color:#f4efe5">A Clean Reading</div>
       <sc-if value="{{ s2Unlocked }}">
@@ -1091,11 +1135,146 @@ button{cursor:pointer}
       </sc-if>
     </div>
     
-    <div style="margin-top: 30px; text-align: center;">
+    <div style="border-top:1px solid #27272a;padding-top:22px;margin-top:6px">
+      <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.3em;color:#71717a;text-transform:uppercase;margin-bottom:14px">CASE HISTORY</div>
+      <sc-for list="{{ caseHistory }}" as="c" hint-placeholder-count="2">
+        <div style="display:flex;align-items:baseline;gap:16px;padding:9px 0;border-bottom:1px solid #17171b">
+          <span style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.16em;color:#52525b;width:130px;flex:none">{{ c.no }}</span>
+          <span style="font-family:'Cormorant Garamond',serif;font-size:16px;color:#d4d4d8;flex:1">{{ c.title }}</span>
+          <span style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:{{ c.colour }};text-align:right">{{ c.status }}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="margin-top: 22px; text-align: center;">
       <button onClick="{{ resetAll }}" style="background:transparent;border:1px solid #3f3f46;padding:10px 20px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#71717a;text-transform:uppercase">RESET PROGRESS</button>
-      <button onClick="{{ playAgentIntro }}" style="background:transparent;border:1px solid #3f3f46;padding:10px 20px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#71717a;text-transform:uppercase;margin-left:15px">PERSONNEL FILE</button>
+      <button onClick="{{ openPerson }}" style="background:transparent;border:1px solid #3f3f46;padding:10px 20px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#71717a;text-transform:uppercase;margin-left:15px">PERSONNEL FILE</button>
+      <button onClick="{{ playAgentIntro }}" style="background:transparent;border:1px solid #3f3f46;padding:10px 20px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#71717a;text-transform:uppercase;margin-left:15px">REPLAY INTRO</button>
     </div>
   </div>
+</div>
+</sc-if>
+
+<!-- §4 personnel file. Openable from the hub and from any season dashboard; Esc closes. -->
+<sc-if value="{{ G.personOpen }}">
+<div style="position:absolute;inset:0;z-index:90;background:#08080a;animation:fadein .25s ease-out;overflow-y:auto">
+  <div style="position:absolute;inset:0;background:url('./img/dossier_bg.jpg') center/cover no-repeat;opacity:.20"></div>
+  <div style="position:absolute;inset:0;background:linear-gradient(115deg,rgba(8,8,10,.94),rgba(8,8,10,.80))"></div>
+  <div style="position:relative;max-width:1040px;margin:0 auto;padding:52px 46px 70px">
+
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #27272a;padding-bottom:18px;margin-bottom:34px">
+      <div>
+        <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.34em;color:#c1121f;text-transform:uppercase">METROPOLITAN POLICE — PERSONNEL RECORD</div>
+        <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.22em;color:#52525b;text-transform:uppercase;margin-top:7px">RESTRICTED · NOT FOR DISCLOSURE</div>
+      </div>
+      <button onClick="{{ closePerson }}" style="background:transparent;border:1px solid #3f3f46;padding:9px 16px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#a1a1aa;text-transform:uppercase">CLOSE · ESC</button>
+    </div>
+
+    <div style="display:flex;gap:48px;align-items:flex-start;flex-wrap:wrap">
+
+      <div style="width:260px;flex:none">
+        <div style="width:200px;height:238px;border:1px solid #3f3f46;background:linear-gradient(160deg,#1b1a18,#121114);display:flex;align-items:center;justify-content:center;position:relative">
+          <div style="position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.028) 0 2px,transparent 2px 8px)"></div>
+          <div style="font-family:'Bodoni Moda',Didot,serif;font-size:74px;color:#4a4741;letter-spacing:.04em;position:relative">BE</div>
+        </div>
+        <div style="font-family:'Bodoni Moda',Didot,serif;font-size:29px;color:#f4efe5;line-height:1.16;margin-top:22px">BENEDICT<br>EVEREST</div>
+        <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.22em;color:#d9a34b;text-transform:uppercase;margin-top:9px">DETECTIVE INSPECTOR</div>
+        <div style="height:1px;background:#27272a;margin:18px 0"></div>
+        <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.16em;line-height:2.1;color:#8b8378;text-transform:uppercase">
+          WARRANT No. 0447<br>SERIOUS CRIME COMMAND<br>TRANSFERRED MAY
+        </div>
+      </div>
+
+      <div style="flex:1;min-width:340px;display:flex;flex-direction:column;gap:30px">
+
+        <div>
+          <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.3em;color:#c1121f;text-transform:uppercase;margin-bottom:11px">BACKGROUND</div>
+          <div style="font-size:17px;line-height:1.78;color:#c8c4bc;text-wrap:pretty">Benedict Everest, 34. Read Jurisprudence at Oxford and did not practise. Joined the Metropolitan Police as a graduate entrant in 2016, against the advice of everyone who had paid for the degree. Uniform in Lewisham for three years. CID in Croydon for four. Transferred to Serious Crime in May.</div>
+        </div>
+
+        <div>
+          <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.3em;color:#c1121f;text-transform:uppercase;margin-bottom:11px">ASSESSMENT</div>
+          <div style="border-left:2px solid #3f3f46;padding-left:18px">
+            <div style="font-size:17px;line-height:1.78;color:#c8c4bc;font-style:italic;text-wrap:pretty">“Methodical. Slow to commit to a theory, which reads as indecision to those who have not watched him work. Writes the best notes in the unit and the worst reports.”</div>
+            <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.18em;color:#71717a;text-transform:uppercase;margin-top:12px">— DCI I. MBEKI, SUPERVISING OFFICER</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:40px;flex-wrap:wrap">
+          <div style="flex:1;min-width:200px">
+            <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.3em;color:#c1121f;text-transform:uppercase;margin-bottom:11px">COMMENDATIONS</div>
+            <div style="font-size:17px;line-height:1.78;color:#c8c4bc">One, 2021. He has never discussed it.</div>
+          </div>
+          <div style="flex:1;min-width:200px">
+            <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.3em;color:#c1121f;text-transform:uppercase;margin-bottom:11px">NOTED</div>
+            <div style="font-size:17px;line-height:1.78;color:#c8c4bc">Cleared for VERITAS operation, June.<br>Fourth officer so cleared.<br><span style="color:#8b8378">Preceding three: file restricted.</span></div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.3em;color:#c1121f;text-transform:uppercase;margin-bottom:11px">CASE HISTORY</div>
+          <sc-for list="{{ person.cases }}" as="c" hint-placeholder-count="2">
+            <div style="border-bottom:1px solid #1c1c21;padding:12px 0">
+              <div style="display:flex;align-items:baseline;gap:14px">
+                <span style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.16em;color:#52525b;width:130px;flex:none">{{ c.no }}</span>
+                <span style="font-family:'Cormorant Garamond',serif;font-size:18px;color:#e8e4dc;flex:1">{{ c.title }}</span>
+                <span style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:{{ c.colour }}">{{ c.status }}</span>
+              </div>
+              <sc-if value="{{ c.detail }}">
+                <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.14em;color:#71717a;text-transform:uppercase;margin-top:6px;padding-left:144px">{{ c.detail }}</div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<!-- §2 ambient layer — one instance, gated to cold/agent/hub/back/interstitial.
+     Sits above the screen art, below the modals, and never takes pointer events.
+     Every part of it is CSS-animated or canvas-driven; the global
+     prefers-reduced-motion rule kills the CSS, and fx.particles gates the canvas. -->
+<sc-if value="{{ fx.on }}">
+<div style="position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden">
+  <sc-if value="{{ fx.particles }}">
+    <canvas ref="{{ fx.setCanvas }}" style="position:absolute;inset:0;width:100%;height:100%;display:block"></canvas>
+  </sc-if>
+  <div style="{{ fx.vignetteCss }}"></div>
+  <div style="{{ fx.scanACss }}"></div>
+  <div style="{{ fx.scanBCss }}"></div>
+  <div style="position:absolute;inset:0;overflow:hidden;opacity:.055">
+    <svg width="480" height="300" style="position:absolute;left:0;top:0;transform:scale(4);transform-origin:0 0">
+      <filter id="fpgrain">
+        <feTurbulence ref="{{ fx.setGrain }}" type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3"></feTurbulence>
+      </filter>
+      <rect width="480" height="300" filter="url(#fpgrain)"></rect>
+    </svg>
+  </div>
+</div>
+</sc-if>
+
+<!-- §6 audio control — one button on every screen, state in G, never localStorage -->
+<sc-if value="{{ narr.show }}">
+<div style="position:absolute;right:18px;top:16px;z-index:62;display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+  <button onClick="{{ narr.togglePanel }}" title="{{ narr.title }}" style="{{ narr.css }}">{{ narr.label }}</button>
+  <sc-if value="{{ narr.panelOpen }}">
+    <div style="background:rgba(9,9,11,.94);border:1px solid #3f3f46;padding:16px 18px;display:flex;flex-direction:column;gap:14px;min-width:250px;animation:fadein .15s ease-out">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button onClick="{{ narr.toggleMusic }}" style="{{ narr.musicBtnCss }}">MUSIC</button>
+        <input type="range" min="0" max="30" value="{{ narr.musicVol }}" onInput="{{ narr.setMusicVol }}" style="flex:1;accent-color:#a4161a"></input>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <button onClick="{{ narr.toggleNarration }}" style="{{ narr.narrBtnCss }}">NARRATION</button>
+        <input type="range" min="0" max="100" value="{{ narr.narrVol }}" onInput="{{ narr.setNarrVol }}" style="flex:1;accent-color:#a4161a"></input>
+      </div>
+      <div style="height:1px;background:#27272a"></div>
+      <button onClick="{{ narr.muteAll }}" style="{{ narr.muteAllCss }}">{{ narr.muteAllLabel }}</button>
+      <div style="font-family:'Outfit',sans-serif;font-size:8px;letter-spacing:.18em;color:#52525b;text-transform:uppercase">M — MUTE ALL</div>
+    </div>
+  </sc-if>
 </div>
 </sc-if>
 
@@ -1195,6 +1374,13 @@ class Component extends DCLogic {
       rating: 50, ratingHist: [], ratingCurve: [50], lastTier: 0, tierLog: [], ratePanel: false, ratePulse: null, lastProgress: 0,
       tierTime: { 0: 0, 1: 0, 2: 0, 3: 0 }, rateLow: 50, rateHigh: 50,
       backReady: false, backOut: false, backHold: false,
+      // §3e narration mute and §4 personnel file. Session state, held in G —
+      // this codebase does not use localStorage for game state.
+      muted: preserve.muted || false, personOpen: false,
+      // §2 audio bus settings. Session state in G — this codebase does not use
+      // localStorage, which is banned here and fails in the artifact environment.
+      audio: preserve.audio || { musicOn: true, narrationOn: true, musicVol: 0.22, narrationVol: 1.0 },
+      audioPanel: false,
       // Responsive UI state only — never read by scoring, rating, or any game rule.
       vw: (typeof window !== "undefined" ? window.innerWidth : 1440),
       railOpen: false, veritasOpen: true,
@@ -1254,8 +1440,10 @@ class Component extends DCLogic {
         this.up();
         return;
       }
+      if ((e.key === "m" || e.key === "M") && !typing) { e.preventDefault(); this.gesture(); this.muteAll(); return; }
       if (e.key === "Escape") {
         if (G.objection) return;
+        if (G.personOpen) { G.personOpen = false; this.up(); return; }
         if (G.dosOpen) { this.closeDossier(); return; }
         if (G.boardOpen) { this.toggleBoard(); return; }
         if (G.help) { G.help = false; this.up(); return; }
@@ -1266,9 +1454,10 @@ class Component extends DCLogic {
       if ((e.key === "d" || e.key === "D") && (G.scr === "play" || G.scr === "select")) { e.preventDefault(); this.toggleDossier(); }
       if (e.key === "Backspace" && G.scr === "back") { e.preventDefault(); this.backPrev(); return; }
       if (e.key === " " || e.key === "Enter") {
+        this.gesture();
         if (G.scr === "cold") { e.preventDefault(); this.beginSeries(); }
-        else if (G.scr === "agent") { e.preventDefault(); if (G.agentReady) this.nextAgentBeat(); }
-        else if (G.scr === "interstitial") { e.preventDefault(); if (G.interstitialReady) this.nextInterstitialBeat(); }
+        else if (G.scr === "agent") { e.preventDefault(); this.nextAgentBeat(); }
+        else if (G.scr === "interstitial") { e.preventDefault(); this.nextInterstitialBeat(); }
         else if (G.scr === "back") { e.preventDefault(); this.backNext(); }
         else if (G.scr === "brief") { e.preventDefault(); this.beginPlay(); }
         else if (G.scr === "cliff") { e.preventDefault(); this.cliffSkip(); }
@@ -1290,12 +1479,22 @@ class Component extends DCLogic {
       });
     };
     window.addEventListener("resize", this.onResize);
-    this.grainI = setInterval(() => this.backAtmosphere(), 100);
+    // §2 animated grain at 12fps (83ms) rather than a static pattern.
+    this.grainI = setInterval(() => this.backAtmosphere(), 83);
     this.rafId = requestAnimationFrame(this.tick);
+    this.initNarration();
+    if (window.FP_AUDIO) {
+      window.FP_AUDIO.attach(this.G);
+      window.FP_AUDIO.preload("series");   // §5 — only this one at boot
+    }
   }
 
   componentWillUnmount() {
     if (this.grainI) clearInterval(this.grainI);
+    this.clearBeat();
+    this.stopNarration();
+    if (window.FP_AUDIO) window.FP_AUDIO.close();
+    this.narrPre = {};
     this.tms.forEach(clearTimeout);
     this.tms = [];
     [this.bootI, this.cliffI, this.recapI, this.backI2].forEach((i) => { if (i) clearInterval(i); });
@@ -1307,7 +1506,7 @@ class Component extends DCLogic {
     window.removeEventListener("pointerup", this.onUp);
   }
 
-  up() { this.setState((s) => ({ v: s.v + 1 })); }
+  up() { this.syncMusic(); this.setState((s) => ({ v: s.v + 1 })); }
   after(ms, fn) { const id = setTimeout(() => { this.tms = this.tms.filter((x) => x !== id); fn(); }, ms); this.tms.push(id); return id; }
   ref(k) {
     this._rc = this._rc || {};
@@ -1338,6 +1537,7 @@ class Component extends DCLogic {
 
   tick = (ts) => {
     this.rafId = requestAnimationFrame(this.tick);
+    this.paintFx(ts);                       // §2 — every frame, not the 20fps sim rate
     if (!this._last) this._last = 0;
     if (ts - this._last < 50) return;
     this._last = ts;
@@ -1365,11 +1565,26 @@ class Component extends DCLogic {
       a.push(v);
       if (a.length > this.N) a.shift();
     }
+    this.veritasWatch();
     if (this.G.typing) { const sc = this.nodes.scroll; if (sc) sc.scrollTop = sc.scrollHeight; }
     this.idleCheck();
     this.paintBackWave();
     this.paint();
   };
+
+  // §3 — duck when VERITAS crosses 0.85 on any channel. Edge-triggered with a
+  // 0.80 release, so a needle hovering at the line cannot retrigger every frame.
+  veritasWatch() {
+    if (!window.FP_AUDIO || this.G.scr !== "play") { this._vxHot = false; return; }
+    let hot = false;
+    for (const k of ["eda", "cardio", "resp", "tremor"]) if (this.cv[k] > 0.85) { hot = true; break; }
+    if (hot && !this._vxHot) window.FP_AUDIO.duckEvent("veritas-0.85");
+    if (!hot) {
+      let below = true;
+      for (const k of ["eda", "cardio", "resp", "tremor"]) if (this.cv[k] > 0.80) { below = false; break; }
+      if (below) this._vxHot = false;
+    } else this._vxHot = true;
+  }
 
   paint() {
     if (!this.uiFor().poly) return;
@@ -1555,6 +1770,7 @@ class Component extends DCLogic {
     const G = this.G;
     if (!G.facts[a] || !G.facts[b]) return;
     if (G.contras.some((c) => c.a === a && c.b === b)) return;
+    if (window.FP_AUDIO) window.FP_AUDIO.duckEvent("contradiction");
     G.contras.push({ a, b, text, at: this.clockStr(), ep: G.ep });
     G.strings.push({ a, b });
     if (G.epStats[G.ep]) G.epStats[G.ep].c++;
@@ -2424,6 +2640,7 @@ class Component extends DCLogic {
     G.maxTier = Math.max(G.maxTier, tier);
     this.live.sup = T.sup;
     G.counselCard = { name: T.name, rep: T.rep, mult: T.mult.toFixed(1), line: T.arrive, dismiss: () => { G.counselCard = null; this.up(); } };
+    this.syncMusic();   // interview -> pressure, 2000ms, timed to the card
     this.after(9000, () => { if (G.counselCard) { G.counselCard = null; this.up(); } });
     this.pushLine("clerk", "Counsel enters and sits. " + T.name + " does not look at " + npc.name.split(" ").slice(-1)[0] + ".", "COUNSEL SEATED");
   }
@@ -3168,6 +3385,7 @@ class Component extends DCLogic {
 
   sustain = () => {
     const G = this.G, ns = this.ns();
+    if (window.FP_AUDIO) window.FP_AUDIO.duckEvent("objection-sustained");
     this.adjust(-3, "Objection sustained against you");
     ns.lastObjectionTurn = G.turn;
     ns.objQ = ns.q;
@@ -3321,18 +3539,29 @@ class Component extends DCLogic {
   // ---------- flow ----------
   go(scr) {
     const G = this.G;
+    const changed = G.scr !== scr;
+    if (changed) { this.clearBeat(); this.stopNarration(); }
     G.scr = scr;
-    if (scr === "epilogue" && G.season === "s1" && G.verdict) {
-      if (G.verdict.type === "ending_miscarriage") {
-        G.seasonProgress.s1.miscarriageCount = (G.seasonProgress.s1.miscarriageCount || 0) + 1;
-        G.seasonProgress.s1.status = "closed_unsafe";
-        G.seasonProgress.s1.endingId = G.verdict.type;
+    // `status` records whether the season was seen through to an ending the story
+    // accepts; `correct` records whether the right person was convicted of the
+    // right offence. They are not the same question — ending_partial finishes the
+    // season on a wrong charge — so the next season gates on status, and the
+    // "correct verdict" copy gates on correct.
+    if (scr === "epilogue" && G.verdict && (G.season === "s1" || G.season === "s2")) {
+      const sp = G.seasonProgress[G.season] || (G.seasonProgress[G.season] = {});
+      const v = G.verdict;
+      sp.endingId = v.type;
+      sp.suspectAccused = v.accused;
+      sp.contradictions = G.contras.length;
+      sp.correct = !!v.win;
+      sp.score = v.noScore ? 0 : (v.score || 0);
+      sp.accusedLabel = (this.D && this.D.ev && this.D.ev[v.accused] && this.D.ev[v.accused].label) || v.accused || "";
+      sp.closedAt = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short" }).toUpperCase();
+      if (v.complete) {
+        sp.status = "complete";
       } else {
-        G.seasonProgress.s1.status = "complete";
-        G.seasonProgress.s1.correct = G.verdict.win;
-        G.seasonProgress.s1.suspectAccused = G.verdict.accused;
-        G.seasonProgress.s1.contradictions = G.contras.length;
-        G.seasonProgress.s1.endingId = G.verdict.type;
+        sp.miscarriageCount = (sp.miscarriageCount || 0) + 1;
+        sp.status = "closed_unsafe";
       }
     }
     this.up();
@@ -3380,6 +3609,248 @@ class Component extends DCLogic {
   };
 
 
+  // ================= §1 BEAT TIMING · §2 MOTION · §3 NARRATION =================
+  // One model for every cutscene beat. `beatMs` is the whole timing rule; the
+  // sequences below differ only in what they do when a beat runs out.
+  WPM = 200;
+
+  beatWords(lines) {
+    return (Array.isArray(lines) ? lines : [lines]).join(" ").trim().split(/\s+/).filter(Boolean).length;
+  }
+
+  // §1b. The 9000ms cap and §6's "never under 1.4x reading time" cannot both hold
+  // above ~21 words, and most beats here run 24-51. The reading floor wins — a beat
+  // that auto-advances before it can be read is precisely the defect being fixed,
+  // and click/space skips any beat early regardless.
+  beatMs(words, live) {
+    const read = (words / this.WPM) * 60000;
+    let d = Math.min(9000, Math.max(2800, read * 1.5)) + 600;
+    d = Math.max(d, read * 1.4 + 600);
+    if (live) d = Math.max(d, 5000);       // let the clock / waveform / bars finish
+    return Math.round(d);
+  }
+
+  // Word reveal paced to the beat rather than a flat 55ms: the last word lands at
+  // ~55% of the beat, which puts the stagger near reading speed and near the
+  // narration's own cadence instead of racing ahead of both.
+  staggerFor(lines, dur) {
+    const lead = this.reduced ? 0 : 640;
+    const n = this.beatWords(lines) || 1;
+    const per = this.reduced ? 0 : Math.max(55, Math.min(260, (dur * 0.55) / n));
+    let acc = lead;
+    return {
+      lead,
+      words: lines.map((line, li) => {
+        if (li === lines.length - 1 && lines.length > 1) acc += per * 1.6;  // the last line gets weight
+        const ws = line.split(" ").map((w) => { const d = acc; acc += per; return { t: w, d: Math.round(d) }; });
+        acc += per * 1.4;
+        return ws;
+      })
+    };
+  }
+
+  clearBeat() {
+    if (this._beatT) { clearTimeout(this._beatT); this.tms = this.tms.filter((x) => x !== this._beatT); this._beatT = null; }
+  }
+
+  // Arms one beat: computes its duration, starts its narration, schedules the
+  // auto-advance. A final beat is never scheduled — it waits for input (§1c).
+  armBeat(opts) {
+    this.clearBeat();
+    this.stopNarration();
+    const words = this.beatWords(opts.lines);
+    const base = this.beatMs(words, !!opts.live);
+    const lead = this.reduced ? 0 : 640;
+    const audioMs = this.narrationMs(opts.key);
+    // §3e — text must never outrun the voice.
+    const dur = Math.max(base, audioMs ? lead + audioMs + 800 : 0);
+    this.beatPlan = { key: opts.key || null, words, base, audioMs, dur, final: !!opts.final };
+    if (opts.key) this.narrate(opts.key, lead);
+    if (opts.nextKey) this.preloadNarration(opts.nextKey);
+    if (!opts.final && typeof opts.onDone === "function") {
+      this._beatT = this.after(dur, () => { this._beatT = null; opts.onDone(); });
+    }
+    return dur;
+  }
+
+  // Click anywhere advances, except on a real control, which has its own handler.
+  clickAdvance(fn) {
+    return (e) => {
+      let n = e && e.target;
+      while (n && n !== e.currentTarget) { if (n.tagName === "BUTTON" || n.tagName === "A") return; n = n.parentNode; }
+      this.gesture();
+      fn();
+    };
+  }
+
+  dotRow(count, active) {
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      out.push({ css: "height:2px;width:" + (i === active ? "34px" : "16px") + ";background:" +
+        (i === active ? "#c1121f" : i < active ? "#6b1a1f" : "#33333a") });
+    }
+    return out;
+  }
+
+  // ---------- §3 narration (pre-generated, never called at runtime) ----------
+  initNarration() {
+    this.narrMan = null;
+    this.narrAudio = null;
+    this.narrPre = {};
+    this._gestured = false;
+    fetch("./audio/narration/manifest.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((m) => { this.narrMan = (m && m.beats) || null; })
+      .catch(() => { this.narrMan = null; });   // §3f — missing manifest is silence, not an error
+  }
+  gesture() {
+    this._gestured = true;
+    // §6 — browsers block audio before a gesture. Resume here, then let the
+    // current screen claim its bed. If it fails, the game runs silently.
+    if (!window.FP_AUDIO || this._audioResumed) return;
+    this._audioResumed = true;
+    window.FP_AUDIO.resume().then((ok) => { if (ok) this.syncMusic(true); }).catch(() => {});
+  }
+
+  // §4 — one place decides which bed is playing. Called on every screen change;
+  // the bus itself ignores a request for the track already playing.
+  syncMusic(force) {
+    if (!window.FP_AUDIO) return;
+    const G = this.G;
+    let counsel = false;
+    if (G.scr === "play" && G.npcId) { const ns = this.G.ns[G.npcId]; counsel = !!(ns && ns.counsel); }
+    const want = window.FP_AUDIO.trackFor(G.scr, { counsel: counsel });
+    // §6 — do not create a context or start a source until the first gesture.
+    if (!this._audioResumed) {
+      if (want) window.FP_AUDIO.preload(want);
+      return;
+    }
+    const sig = G.scr + "|" + (counsel ? 1 : 0) + "|" + (G.personOpen ? 1 : 0);
+    if (!force && sig === this._musicSig) return;
+    this._musicSig = sig;
+    window.FP_AUDIO.setScreen(G.scr, { counsel: counsel });
+  }
+  narrationEntry(key) { return (key && this.narrMan && this.narrMan[key]) || null; }
+  // Duration is taken from the manifest so beat timing is identical whether the
+  // audio actually plays, is muted, or 404s.
+  narrationMs(key) { const e = this.narrationEntry(key); return e && e.durationMs ? e.durationMs : 0; }
+  narrUrl(e) { return "./audio/narration/" + e.file; }
+  preloadNarration(key) {
+    const e = this.narrationEntry(key);
+    if (!e || this.narrPre[key]) return;
+    try { const a = new Audio(this.narrUrl(e)); a.preload = "auto"; this.narrPre[key] = a; } catch (err) {}
+  }
+  duckOn() { if (window.FP_AUDIO) window.FP_AUDIO.narrationStart(); }
+  duckOff() { if (window.FP_AUDIO) window.FP_AUDIO.narrationEnd(); }
+  stopNarration() {
+    if (this._narrT) { clearTimeout(this._narrT); this.tms = this.tms.filter((x) => x !== this._narrT); this._narrT = null; }
+    if (this.narrAudio) {
+      const a = this.narrAudio;
+      try { a.pause(); a.onerror = null; a.onended = null; a.src = ""; a.load(); } catch (e) {}
+      if (window.FP_AUDIO) window.FP_AUDIO.unrouteNarration(a);
+      this.narrAudio = null;
+    }
+    this.duckOff();
+  }
+  narrate(key, delayMs) {
+    const e = this.narrationEntry(key);
+    if (!e || !this._gestured) return;
+    if (!this.G.audio || !this.G.audio.narrationOn) return;
+    const start = () => {
+      this._narrT = null;
+      try {
+        const a = this.narrPre[key] || new Audio(this.narrUrl(e));
+        delete this.narrPre[key];
+        a.onerror = () => { this.duckOff(); this.narrAudio = null; };   // §3f — a 404 is silence
+        a.onended = () => { this.duckOff(); };
+        a.currentTime = 0;
+        this.narrAudio = a;
+        // Route through narrationGain so music and voice share one graph. If the
+        // bus is unavailable the element just plays on its own.
+        if (window.FP_AUDIO) window.FP_AUDIO.routeNarration(a);
+        const pr = a.play();
+        if (pr && pr.then) {
+          pr.then(() => this.duckOn()).catch(() => { this.duckOff(); this.narrAudio = null; });
+        } else { this.duckOn(); }
+      } catch (err) { this.duckOff(); this.narrAudio = null; }
+    };
+    if (delayMs > 0) this._narrT = this.after(delayMs, start); else start();
+  }
+  openPerson = () => { this.G.personOpen = true; this.up(); };
+  closePerson = () => { this.G.personOpen = false; this.up(); };
+
+  applyAudio() {
+    const G = this.G;
+    G.muted = !G.audio.narrationOn;      // narration mute mirrors the bus setting
+    if (window.FP_AUDIO) window.FP_AUDIO.apply();
+    this.up();
+  }
+  // §6 — one keypress mutes everything.
+  muteAll = () => {
+    const G = this.G, A = G.audio;
+    const off = !A.musicOn && !A.narrationOn;
+    A.musicOn = off; A.narrationOn = off;
+    if (!A.narrationOn) this.stopNarration();
+    this.applyAudio();
+  };
+  toggleMute = this.muteAll;
+
+  // ---------- §2 particle layer ----------
+  // Runs off the component's single rAF (`tick`), so there is no second loop to
+  // orphan: cancelAnimationFrame in componentWillUnmount stops everything, and a
+  // screen without the layer simply has no canvas to paint into.
+  FX_SCREENS = { cold: 1, agent: 1, hub: 1, back: 1, interstitial: 1 };
+  fxOn() { return !!this.FX_SCREENS[this.G.scr]; }
+
+  seedParticles(w, h) {
+    const n = 52, ps = [];
+    for (let i = 0; i < n; i++) {
+      const depth = 0.25 + Math.random() * 0.75;          // parallax: near motes move more
+      ps.push({
+        x: Math.random() * w, y: Math.random() * h,
+        r: 0.5 + depth * 1.4,
+        a: 0.1 + Math.random() * 0.3,                     // §2 — opacity 0.1..0.4
+        vy: -(3 + depth * 9),                             // px/s, drifting up
+        vx: (Math.random() - 0.5) * 2.4 * depth,
+        ph: Math.random() * Math.PI * 2, sw: 0.3 + Math.random() * 0.7, depth
+      });
+    }
+    return ps;
+  }
+
+  paintFx(ts) {
+    const el = this.nodes.fxCanvas;
+    if (!el || this.reduced || !this.fxOn()) { this._fxLast = 0; return; }
+    const dpr = 1;   // deliberate: soft motes gain nothing from a retina backing store
+    const w = el.clientWidth, h = el.clientHeight;
+    if (!w || !h) return;
+    if (el.width !== Math.round(w * dpr) || el.height !== Math.round(h * dpr)) {
+      el.width = Math.round(w * dpr); el.height = Math.round(h * dpr);
+      this._fxCtx = el.getContext("2d");
+      if (this._fxCtx) this._fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.fxP = this.seedParticles(w, h);
+    }
+    const ctx = this._fxCtx || (this._fxCtx = el.getContext("2d"));
+    if (!ctx || !this.fxP) return;
+    let dt = this._fxLast ? (ts - this._fxLast) / 1000 : 0.016;
+    this._fxLast = ts;
+    if (dt > 0.1) dt = 0.1;                                // tab-return guard
+    ctx.clearRect(0, 0, w, h);
+    for (const p of this.fxP) {
+      p.ph += dt * p.sw;
+      p.y += p.vy * dt;
+      p.x += (p.vx + Math.sin(p.ph) * 3.2 * p.depth) * dt;
+      if (p.y < -6) { p.y = h + 6; p.x = Math.random() * w; }
+      if (p.x < -6) p.x = w + 6; else if (p.x > w + 6) p.x = -6;
+      ctx.globalAlpha = p.a;
+      ctx.fillStyle = "#e8e0cf";
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, 6.2832);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
   playAgentIntro = () => {
     const G = this.G;
     G.agentSeen = true;
@@ -3389,23 +3860,30 @@ class Component extends DCLogic {
     this.revealAgentLines();
   };
   revealAgentLines = () => {
-    this.G.agentReady = false;
-    const b = agentIntro[this.G.agentI];
-    let acc = this.reduced ? 0 : 640;
-    const words = b.lines.map((line, li) => {
-      if (li === b.lines.length - 1 && b.lines.length > 1) acc += 400;
-      const ws = line.split(" ").map((w, wi) => ({ t: w, d: Math.round(acc + wi * 55) }));
-      acc += ws.length * 55 + 240;
-      return ws;
+    const G = this.G, i = G.agentI, b = agentIntro[i], last = i >= agentIntro.length - 1;
+    G.agentReady = false;
+    const dur = this.armBeat({
+      lines: b.lines, key: "series_intro_" + i, final: last,
+      nextKey: last ? null : "series_intro_" + (i + 1),
+      onDone: () => this.nextAgentBeat()
     });
-    this.agentWords = words;
+    this.agentWords = this.staggerFor(b.lines, dur).words;
     this.agentStart = (typeof performance !== "undefined" ? performance.now() : Date.now());
-    if (this.reduced) { this.G.agentReady = true; this.up(); return; }
-    this.after(acc + 600, () => { this.G.agentReady = true; this.up(); });
+    // The affordance appears once the words have landed; the beat itself runs on.
+    const settle = this.reduced ? 0 : Math.min(dur - 200, this.staggerTail(this.agentWords) + 400);
+    if (settle <= 0) { G.agentReady = true; this.up(); return; }
+    this.after(settle, () => { this.G.agentReady = true; this.up(); });
     this.up();
   };
+  staggerTail(words) {
+    let m = 0;
+    (words || []).forEach((line) => line.forEach((w) => { if (w.d > m) m = w.d; }));
+    return m;
+  }
   nextAgentBeat = () => {
     const G = this.G;
+    this.clearBeat();
+    this.stopNarration();
     G.agentI++;
     if (G.agentI >= agentIntro.length) {
       G.agentSeen = true;
@@ -3438,23 +3916,24 @@ class Component extends DCLogic {
     this.revealInterstitialLines();
   };
   revealInterstitialLines = () => {
-    this.G.interstitialReady = false;
-    const b = interstitialS2[this.G.interstitialI];
-    let acc = this.reduced ? 0 : 640;
-    const words = b.lines.map((line, li) => {
-      if (li === b.lines.length - 1 && b.lines.length > 1) acc += 400;
-      const ws = line.split(" ").map((w, wi) => ({ t: w, d: Math.round(acc + wi * 55) }));
-      acc += ws.length * 55 + 240;
-      return ws;
+    const G = this.G, i = G.interstitialI, b = interstitialS2[i], last = i >= interstitialS2.length - 1;
+    G.interstitialReady = false;
+    const dur = this.armBeat({
+      lines: b.lines, key: "s2_interstitial_" + i, final: last,
+      nextKey: last ? null : "s2_interstitial_" + (i + 1),
+      onDone: () => this.nextInterstitialBeat()
     });
-    this.interstitialWords = words;
+    this.interstitialWords = this.staggerFor(b.lines, dur).words;
     this.interstitialStart = (typeof performance !== "undefined" ? performance.now() : Date.now());
-    if (this.reduced) { this.G.interstitialReady = true; this.up(); return; }
-    this.after(acc + 600, () => { this.G.interstitialReady = true; this.up(); });
+    const settle = this.reduced ? 0 : Math.min(dur - 200, this.staggerTail(this.interstitialWords) + 400);
+    if (settle <= 0) { G.interstitialReady = true; this.up(); return; }
+    this.after(settle, () => { this.G.interstitialReady = true; this.up(); });
     this.up();
   };
   nextInterstitialBeat = () => {
     const G = this.G;
+    this.clearBeat();
+    this.stopNarration();
     G.interstitialI++;
     if (G.interstitialI >= interstitialS2.length) {
       this.G.backI = 0;
@@ -3509,6 +3988,7 @@ class Component extends DCLogic {
 
   beginSeries = () => {
     const G = this.G;
+    this.gesture();          // §6 — this button is the first user gesture
     G.agentI = 0;
     G.agentReturnTo = null;
     G.scr = "agent";
@@ -3517,26 +3997,31 @@ class Component extends DCLogic {
   };
   beginBack = () => { const G = this.G; G.backI = 0; G.backLines = 0; G.scr = "back"; this.revealLines(); this.up(); };
   openCaseFile = () => { const G = this.G; G.fromSelect = true; G.backI = 0; G.backLines = 0; G.scr = "back"; this.revealLines(); this.up(); };
+  // Beats carrying a live animated element: 0 the 23:08 clock, 2 the 72-hour
+  // countdown, 3 the VERITAS waveform, 4 the three progress bars. Floor 5000ms.
+  BACK_LIVE = { 0: 1, 2: 1, 3: 1, 4: 1 };
   backTiming() {
-    const b = (this.D.backstory[this.G.backI] || { lines: [] });
-    let acc = this.reduced ? 0 : 640;
-    const words = b.lines.map((line, li) => {
-      if (li === b.lines.length - 1 && b.lines.length > 1) acc += 400;   // the last line gets weight
-      const ws = line.split(" ").map((w, wi) => ({ t: w, d: Math.round(acc + wi * 55) }));
-      acc += ws.length * 55 + 240;
-      return ws;
-    });
-    return { words: words, total: acc };
+    const G = this.G, b = (this.D.backstory[G.backI] || { lines: [] });
+    const dur = this.beatMs(this.beatWords(b.lines), !!this.BACK_LIVE[G.backI]);
+    return { words: this.staggerFor(b.lines, dur).words, total: dur };
   }
   revealLines() {
-    const G = this.G;
+    const G = this.G, D = this.D;
+    const i = G.backI, b = D.backstory[i] || { lines: [] };
+    const last = i >= D.backstory.length - 1;
+    const seq = (G.season || "s1") + "_backstory";
     G.backReady = false;
-    const tm = this.backTiming();
-    this.backWords = tm.words;
+    const dur = this.armBeat({
+      lines: b.lines, live: !!this.BACK_LIVE[i], key: seq + "_" + i, final: last,
+      nextKey: last ? null : seq + "_" + (i + 1),
+      onDone: () => this.backGo(1)
+    });
+    this.backWords = this.staggerFor(b.lines, dur).words;
     this.backStart = (typeof performance !== "undefined" ? performance.now() : Date.now());
     this.bw = null;
-    if (this.reduced) { G.backReady = true; this.up(); return; }
-    this.after(tm.total + 600, () => { this.G.backReady = true; this.up(); });
+    const settle = this.reduced ? 0 : Math.min(dur - 200, this.staggerTail(this.backWords) + 400);
+    if (settle <= 0) { G.backReady = true; this.up(); }
+    else this.after(settle, () => { this.G.backReady = true; this.up(); });
     if (G.backI === 3) {
       const line = tm.words[3] || [];
       const hit = line.filter((w) => /detector/i.test(w.t))[0];
@@ -3545,6 +4030,8 @@ class Component extends DCLogic {
     this.up();
   }
   backGo(delta) {
+    this.clearBeat();
+    this.stopNarration();
     const G = this.G, D = this.D;
     const ni = G.backI + delta;
     if (ni < 0) return;
@@ -3562,9 +4049,10 @@ class Component extends DCLogic {
 
   backAtmosphere() {
     const G = this.G;
-    if (G.scr !== "back" || this.reduced) return;
-    const g = this.nodes.grain;
+    if (this.reduced) return;
+    const g = this.nodes.fxGrain;
     if (g) g.setAttribute("seed", String(Math.floor(Math.random() * 200)));
+    if (G.scr !== "back") return;
     const now = (typeof performance !== "undefined" ? performance.now() : Date.now());
     const el = (now - (this.backStart || now)) / 1000;
     const ck = this.nodes.backClock;
@@ -3622,37 +4110,40 @@ class Component extends DCLogic {
   startEp = (n) => {
     const G = this.G;
     G.briefFor = n;
-    if (n > 1) { G.recapOf = n - 1; this.startRecap(); }
+    if (G.doneEps[n]) {
+      G.replayed = G.replayed || {};
+      G.replayed[n] = true;
+      if (this.D && this.D.eps && this.D.eps[n - 1]) {
+        this.D.eps[n - 1].npcs.forEach(id => { G.ns[id] = null; });
+      }
+    }
+    if (n > 1 && !G.doneEps[n]) { G.recapOf = n - 1; this.startRecap(); }
     else this.go("brief");
   };
 
+  // Recap beats are assembled from play state, so each one is measured on its own
+  // text rather than sharing one fixed interval. Not narrated (§3b).
   startRecap() {
     const G = this.G;
     G.recapBeats = this.buildRecap(G.recapOf);
     G.recapBeat = 0;
     this.go("recap");
-    if (this.recapI) clearInterval(this.recapI);
-    this.recapI = setInterval(() => {
-      G.recapBeat++;
-      if (G.recapBeat >= G.recapBeats.length - 1) { clearInterval(this.recapI); this.recapI = null; }
-      this.up();
-    }, this.reduced ? 1500 : 4500);
+    this.armRecapBeat();
+  }
+  armRecapBeat() {
+    const G = this.G;
+    const b = (G.recapBeats || [])[G.recapBeat] || { text: "" };
+    const last = G.recapBeat >= (G.recapBeats || []).length - 1;
+    this.armBeat({ lines: [b.text], final: last, onDone: () => { this.G.recapBeat++; this.armRecapBeat(); this.up(); } });
   }
   recapSkip = () => {
-    if (this.recapI && this.G.recapBeat < this.G.recapBeats.length - 1) {
-      clearInterval(this.recapI);
-      this.G.recapBeat++;
-      if (this.G.recapBeat >= this.G.recapBeats.length - 1) { this.recapI = null; }
-      else {
-        this.recapI = setInterval(() => {
-          this.G.recapBeat++;
-          if (this.G.recapBeat >= this.G.recapBeats.length - 1) { clearInterval(this.recapI); this.recapI = null; }
-          this.up();
-        }, this.reduced ? 1500 : 4500);
-      }
+    const G = this.G;
+    this.clearBeat();
+    if (G.recapBeat < (G.recapBeats || []).length - 1) {
+      G.recapBeat++;
+      this.armRecapBeat();
       this.up();
     } else {
-      if (this.recapI) { clearInterval(this.recapI); this.recapI = null; }
       this.go("brief");
     }
   };
@@ -3701,21 +4192,23 @@ class Component extends DCLogic {
 
   conclude = () => {
     const G = this.G;
-    if (G.ep === 3) { this.buildAcc(); return this.go("acc"); }
     G.doneEps[G.ep] = true;
-    G.cliffCount = 5;
+    if (G.ep === 3) { this.go("select"); return; }
     this.go("cliff");
-    if (this.cliffI) clearInterval(this.cliffI);
-    this.cliffI = setInterval(() => {
-      G.cliffCount--;
-      if (G.cliffCount <= 0) { clearInterval(this.cliffI); this.cliffI = null; }
-      this.up();
-    }, this.reduced ? 1000 : 2000);
+    // A cliffhanger is the final (only) beat of its sequence: it never
+    // auto-advances. The countdown label just paces the held frame.
+    const line = (this.ep() && this.ep().cliff) || "";
+    const dur = this.armBeat({
+      lines: [line], final: true,
+      key: (G.season || "s1") + "_cliff_ep" + G.ep + "_0"
+    });
+    G.cliffHold = dur;
   };
 
   cliffSkip = () => {
-    if (this.cliffI) { clearInterval(this.cliffI); this.cliffI = null; }
-    this.startEp(Math.min(3, this.G.ep + 1));
+    this.clearBeat();
+    this.stopNarration();
+    this.go("select");
   };
 
   toSelect = () => { this.G.boardOpen = false; this.G.help = false; this.G.dosOpen = false; this.go("select"); };
@@ -3815,9 +4308,22 @@ class Component extends DCLogic {
     G.acc.sel = null; G.acc.msg = null;
     this.accLayout();
   }
+  // True only for the case's own suspects. The accusation board's SUSPECT end is
+  // reserved for these; witnesses may sit on the board as evidence but can never
+  // be strung into a slot that asks for a suspect.
+  isSuspect(id) { return ((this.D.ev || {})[id] || {}).role === "suspect"; }
+
   slotFor(a, b) {
-    const D = this.D, ra = D.ev[a].role, rb = D.ev[b].role;
-    return D.slots.find((s) => (s.from === ra && s.to === rb) || (s.from === rb && s.to === ra)) || null;
+    const D = this.D, ea = D.ev[a], eb = D.ev[b];
+    if (!ea || !eb) return null;   // not case evidence — nothing can be strung to it
+    const ra = ea.role, rb = eb.role;
+    const slot = D.slots.find((s) => (s.from === ra && s.to === rb) || (s.from === rb && s.to === ra)) || null;
+    if (!slot) return null;
+    // A slot end declared as "suspect" only accepts a role:"suspect" entry. The
+    // role match above already guarantees this, but state that can arrive from
+    // anywhere but pickPin (a restored save, a harness) gets checked here too.
+    if (slot.from === "suspect" && !(this.isSuspect(a) || this.isSuspect(b))) return null;
+    return slot;
   }
   strengthFor(slotId, a, b) {
     const D = this.D, G = this.G;
@@ -3836,6 +4342,7 @@ class Component extends DCLogic {
   }
   pickPin = (id) => {
     const G = this.G, D = this.D, A = G.acc;
+    if (!D.ev[id]) { A.msg = "THAT IS NOT EVIDENCE IN THIS CASE."; A.sel = null; return this.up(); }
     if (A.sel === id) { A.sel = null; return this.up(); }
     if (!A.sel) { A.sel = id; A.msg = "SELECTED: " + D.ev[id].label.toUpperCase() + " — NOW PICK ITS PARTNER"; return this.up(); }
     const slot = this.slotFor(A.sel, id);
@@ -3931,13 +4438,26 @@ class Component extends DCLogic {
     return this.D.slots.reduce((s, sl) => s + (A.made[sl.id] ? A.made[sl.id].strength : 0), 0) / 3;
   }
   lock = () => {
+    if (window.FP_AUDIO) window.FP_AUDIO.duckEvent("accusation-locked");
     const G = this.G, D = this.D, A = G.acc;
     if (D.slots.some((s) => !A.made[s.id])) { A.msg = "THREE STRINGS. THE DA WILL NOT LOOK AT TWO."; return this.up(); }
     A.attempts++;
     this.syncObjectives();
     const accused = A.made.means ? A.made.means.a : A.made.timeline.a;
+    // The suspect end of a string is the only thing that can be charged. If it is
+    // not one of this case's role:"suspect" entries the board is malformed — no
+    // verdict is produced at all, rather than falling through to a wrong ending.
+    if (!this.isSuspect(accused)) {
+      A.attempts--;
+      A.msg = "THAT IS NOT A SUSPECT IN THIS CASE. THE CROWN CHARGES A SUSPECT OR IT CHARGES NOBODY.";
+      return this.up();
+    }
     const strength = this.caseStrength();
     const mult = D.counsel.tiers[G.maxTier].mult * (this.tierOf() === 3 ? 1.5 : 1);
+    // caseStrength x counsel multiplier x 100. Every ending scores a fraction of
+    // this, and the fraction is set by the outcome, not by the work: a wrongful
+    // conviction scores nothing however well it was argued.
+    const raw = strength * mult * 100;
     
     if (G.season === "s2") {
       let type;
@@ -3949,23 +4469,32 @@ class Component extends DCLogic {
         }
       } else if (accused === "tomas_iddon") {
         type = "ending_scapegoat";
-      } else if (accused === "nils_brandt") {
-        type = "ending_procurement";
       } else {
-        type = "ending_scapegoat"; // default fallback for S2 failure if somehow another is accused
+        type = "ending_procurement";   // nils_brandt; isSuspect leaves no third option
       }
-      G.verdict = { win: (type === "ending_clean_read"), type, accused, strength, mult, score: Math.round(strength * mult * 100), walked: (type !== "ending_clean_read") };
+      // ending_partial takes half: right person, wrong offence. The two wrong
+      // accusations take nothing. ending_scapegoat is not a score at all.
+      const score = type === "ending_clean_read" ? Math.round(raw)
+                  : type === "ending_partial" ? Math.round(raw * 0.5)
+                  : 0;
+      G.verdict = {
+        win: (type === "ending_clean_read"),
+        complete: (type === "ending_clean_read" || type === "ending_partial"),
+        noScore: (type === "ending_scapegoat"),
+        type, accused, strength, mult, score,
+        walked: (type !== "ending_clean_read")
+      };
       return this.go("verdict");
     }
 
     // Season 1 original logic
     if (accused === D.truth.killer) {
       const type = strength >= 0.7 ? "ending_secured" : "ending_thin";
-      G.verdict = { win: true, type, accused, strength, mult, score: Math.round(strength * mult * 100) };
+      G.verdict = { win: true, complete: true, noScore: false, type, accused, strength, mult, score: Math.round(raw) };
       return this.go("verdict");
     }
     if (A.attempts >= 2) {
-      G.verdict = { win: false, type: "ending_miscarriage", accused, strength, mult, score: 0, walked: true };
+      G.verdict = { win: false, complete: false, noScore: true, type: "ending_miscarriage", accused, strength, mult, score: 0, walked: true };
       return this.go("verdict");
     }
     A.msg = "THE CROWN DECLINES TO CHARGE " + D.ev[accused].label.toUpperCase() + ". ONE ATTEMPT REMAINS. RUN THE STRINGS AGAIN.";
@@ -4018,7 +4547,11 @@ class Component extends DCLogic {
   
   resetAll = () => {
     if (window.confirm("Reset all seasons and progress? This cannot be undone.")) {
+      this.clearBeat();
+      this.stopNarration();
+      const muted = this.G && this.G.muted;
       this.G = this.fresh();
+      this.G.muted = !!muted;
       this.G.scr = "hub";
       this.up();
     }
@@ -4027,6 +4560,8 @@ class Component extends DCLogic {
   restart = () => {
     [this.cliffI, this.recapI, this.backI2].forEach((i) => { if (i) clearInterval(i); });
     this.cliffI = this.recapI = this.backI2 = null;
+    this.clearBeat();
+    this.stopNarration();
     this.tms.forEach(clearTimeout); this.tms = [];
     this.pend = null;
     this.G = this.fresh(this.G || {});
@@ -4094,7 +4629,7 @@ class Component extends DCLogic {
       hubBg: seriesBg,
       agentBg: seriesBg,
       scr: { agent: G.scr === "agent", interstitial: G.scr === "interstitial", mbeki: G.scr === "mbeki", cold: G.scr === "cold", back: G.scr === "back", select: G.scr === "select", brief: G.scr === "brief", play: G.scr === "play", cliff: G.scr === "cliff", recap: G.scr === "recap", acc: G.scr === "acc", verdict: G.scr === "verdict" && !!G.verdict, season2: G.scr === "season2", debrief: G.scr === "debrief", epilogue: G.scr === "epilogue", hub: G.scr === "hub" },
-      ui, toggleBoard: this.toggleBoard, toSelect: this.toSelect, restart: this.restart, beginSeries: this.beginSeries, beginBack: this.beginBack, openCaseFile: this.openCaseFile,
+      ui, toggleBoard: this.toggleBoard, toSelect: this.toSelect, restart: this.restart, beginSeries: this.beginSeries, go: (s) => this.go(s), G: this.G, beginBack: this.beginBack, openCaseFile: this.openCaseFile,
       seasonProgress: G.seasonProgress,
       s2Unlocked: !!(G.seasonProgress && G.seasonProgress.s1 && G.seasonProgress.s1.status === 'complete' && G.seasonProgress.s1.correct),
       seasonTitle: D ? (D.title.toUpperCase() + " · SERIES " + (D.number || 1)) : "",
@@ -4145,35 +4680,129 @@ class Component extends DCLogic {
       return !!this.G.loadedImg[src];
     };
 
+    // ---------- §2 ambient layer ----------
+    // The global prefers-reduced-motion rule already strips every CSS animation;
+    // `particles` additionally withholds the canvas so nothing paints at all.
+    const red = this.reduced;
+    V.fx = {
+      on: this.fxOn(),
+      particles: !red,
+      setCanvas: this.ref("fxCanvas"),
+      setGrain: this.ref("fxGrain"),
+      vignetteCss: "position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 28%,rgba(0,0,0,.52) 75%,rgba(0,0,0,.88) 100%);transform-origin:50% 45%;will-change:transform,opacity;backface-visibility:hidden"
+        + (red ? "" : ";animation:vigpulse 8s ease-in-out infinite"),
+      scanACss: "position:absolute;left:0;right:0;height:120px;background:linear-gradient(to bottom,transparent,rgba(193,18,31,.07),transparent)"
+        + (red ? ";display:none" : ";animation:scan 4.5s linear infinite"),
+      scanBCss: "position:absolute;left:0;right:0;height:2px;background:rgba(255,255,255,.10)"
+        + (red ? ";display:none" : ";animation:scanb 11s linear infinite")
+    };
+    // ---------- §6 audio controls ----------
+    const A = G.audio || {};
+    const allOff = !A.musicOn && !A.narrationOn;
+    const pill = (on) => "background:rgba(9,9,11,.7);border:1px solid " + (on ? "#5a4a34" : "#3f3f46") +
+      ";padding:6px 10px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.18em;color:" +
+      (on ? "#d9a34b" : "#6b6b74") + ";text-transform:uppercase;width:96px;text-align:left";
+    V.narr = {
+      show: true,
+      panelOpen: !!G.audioPanel,
+      togglePanel: () => { this.gesture(); G.audioPanel = !G.audioPanel; this.up(); },
+      title: "Audio (M mutes all)",
+      label: allOff ? "◼ AUDIO OFF" : "◀)) AUDIO",
+      css: "background:rgba(9,9,11,.62);border:1px solid " + (allOff ? "#3f3f46" : "#5a4a34") +
+        ";padding:7px 12px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:" +
+        (allOff ? "#6b6b74" : "#d9a34b") + ";text-transform:uppercase",
+      musicBtnCss: pill(!!A.musicOn),
+      narrBtnCss: pill(!!A.narrationOn),
+      musicVol: Math.round((A.musicVol || 0) * 100),
+      narrVol: Math.round((A.narrationVol == null ? 1 : A.narrationVol) * 100),
+      toggleMusic: () => { this.gesture(); A.musicOn = !A.musicOn; this.applyAudio(); },
+      toggleNarration: () => { this.gesture(); A.narrationOn = !A.narrationOn; if (!A.narrationOn) this.stopNarration(); this.applyAudio(); },
+      setMusicVol: (e) => { A.musicVol = Math.min(0.30, (+e.target.value || 0) / 100); this.applyAudio(); },
+      setNarrVol: (e) => { A.narrationVol = Math.min(1, (+e.target.value || 0) / 100); this.applyAudio(); },
+      muteAll: this.muteAll,
+      muteAllLabel: allOff ? "UNMUTE ALL" : "MUTE ALL",
+      muteAllCss: "background:transparent;border:1px solid " + (allOff ? "#5a4a34" : "#3f3f46") +
+        ";padding:9px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:" +
+        (allOff ? "#d9a34b" : "#a1a1aa") + ";text-transform:uppercase"
+    };
+
+    // ---------- §4 personnel file ----------
+    // Case rows are read live from G.seasonProgress: the file fills in as the
+    // player plays. Nothing here is authored per-season except the case number.
+    const VERDICTS = {
+      ending_secured: "CONVICTED", ending_clean_read: "CONVICTED", ending_thin: "CONVICTED — UNSAFE",
+      ending_partial: "CONVICTED — LESSER", ending_scapegoat: "MISCARRIAGE",
+      ending_procurement: "MISCARRIAGE", ending_miscarriage: "MISCARRIAGE"
+    };
+    const SEASONS = [
+      { key: "s1", no: "CASE No. 7741-M", title: "The Black Box Murders" },
+      { key: "s2", no: "CASE No. 8123-A", title: "A Clean Reading" }
+    ];
+    const s1p = (G.seasonProgress && G.seasonProgress.s1) || {};
+    const s2Open = !!(s1p.status === "complete" && s1p.correct);
+    const caseRows = SEASONS.map((c) => {
+      const sp = (G.seasonProgress && G.seasonProgress[c.key]) || {};
+      const locked = c.key === "s2" && !s2Open;
+      let status, colour, detail = "";
+      if (locked) { status = "SEALED"; colour = "#52525b"; }
+      else if (sp.status === "complete" || sp.status === "closed_unsafe") {
+        status = VERDICTS[sp.endingId] || "CLOSED";
+        colour = sp.correct ? "#5c8e63" : "#c1121f";
+        const bits = [];
+        if (sp.accusedLabel) bits.push("CHARGED: " + String(sp.accusedLabel).toUpperCase());
+        bits.push("SCORE " + (sp.score || 0));
+        if (sp.closedAt) bits.push("CLOSED " + sp.closedAt);
+        detail = bits.join("  ·  ");
+      } else if (sp.status === "unplayed" || !sp.status) { status = "OPEN"; colour = "#d9a34b"; }
+      else { status = "OPEN"; colour = "#d9a34b"; }
+      return { no: c.no, title: c.title, status, colour, detail };
+    });
+    V.caseHistory = caseRows;
+    V.person = { cases: caseRows };
+    V.openPerson = this.openPerson;
+    V.closePerson = this.closePerson;
+
     const nowTime = (typeof performance !== "undefined" ? performance.now() : Date.now());
     const t = nowTime;
 
     if (G.scr === "agent") {
       const b = agentIntro[G.agentI] || agentIntro[0];
+      // Words are revealed by CSS animation-delay, not by an opacity computed at
+      // render time — nothing re-rendered between beats, so whole beats used to
+      // pop in at once instead of staggering.
       V.agent = {
         bg: b.bg,
         ready: G.agentReady,
+        advance: this.clickAdvance(this.nextAgentBeat),
+        dots: this.dotRow(agentIntro.length, G.agentI),
         btn: G.agentI >= agentIntro.length - 1 ? "[ OPEN CASE FILE ]" : "CONTINUE",
-        lines: this.agentWords ? this.agentWords.map((line, li) => {
-          return {
-            text: line.map(w => w.t).join(" "),
-            css: `font-family:'Bodoni Moda',Didot,serif;font-size:24px;line-height:1.7;color:#d4d4d8;margin-bottom:12px;opacity:${(this.reduced || t - (this.agentStart || 0) > line[0].d) ? 1 : 0};transition:opacity 0.6s ease-out`
-          };
-        }) : []
+        lines: (this.agentWords || []).map((line) => ({
+          css: "font-family:'Bodoni Moda',Didot,serif;font-size:24px;line-height:1.7;color:#d4d4d8;margin-bottom:12px;text-wrap:pretty",
+          words: line.map((w) => ({
+            t: w.t,
+            css: "display:inline-block" + (this.reduced ? "" : ";animation:wordinca .7s cubic-bezier(.16,1,.3,1) both;animation-delay:" + w.d + "ms")
+          }))
+        }))
       };
     }
     if (G.scr === "interstitial") {
       const b = interstitialS2[G.interstitialI] || interstitialS2[0];
+      // Words are revealed by CSS animation-delay, not by an opacity computed at
+      // render time — nothing re-rendered between beats, so whole beats used to
+      // pop in at once instead of staggering.
       V.interstitial = {
         bg: b.bg,
         ready: G.interstitialReady,
+        advance: this.clickAdvance(this.nextInterstitialBeat),
+        dots: this.dotRow(interstitialS2.length, G.interstitialI),
         btn: G.interstitialI >= interstitialS2.length - 1 ? "[ TAKE THE CALL ]" : "CONTINUE",
-        lines: this.interstitialWords ? this.interstitialWords.map((line, li) => {
-          return {
-            text: line.map(w => w.t).join(" "),
-            css: `font-family:'Bodoni Moda',Didot,serif;font-size:24px;line-height:1.7;color:#d4d4d8;margin-bottom:12px;opacity:${(this.reduced || t - (this.interstitialStart || 0) > line[0].d) ? 1 : 0};transition:opacity 0.6s ease-out`
-          };
-        }) : []
+        lines: (this.interstitialWords || []).map((line) => ({
+          css: "font-family:'Bodoni Moda',Didot,serif;font-size:24px;line-height:1.7;color:#d4d4d8;margin-bottom:12px;text-wrap:pretty",
+          words: line.map((w) => ({
+            t: w.t,
+            css: "display:inline-block" + (this.reduced ? "" : ";animation:wordinca .7s cubic-bezier(.16,1,.3,1) both;animation-delay:" + w.d + "ms")
+          }))
+        }))
       };
     }
     if (G.scr === "mbeki") {
@@ -4249,43 +4878,6 @@ class Component extends DCLogic {
     V.toAcc = () => { this.buildAcc(); this.go("acc"); };
 
     // backstory
-    if (G.scr === "agent") {
-      const b = agentIntro[G.agentI];
-      V.agent = {
-        bg: b.bg,
-        ready: G.agentReady,
-        btn: G.agentI >= agentIntro.length - 1 ? "[ OPEN CASE FILE ]" : "CONTINUE",
-        lines: this.agentWords ? this.agentWords.map((line, li) => {
-          return {
-            text: line.map(w => w.t).join(" "),
-            css: `font-family:'Bodoni Moda',Didot,serif;font-size:24px;line-height:1.7;color:#d4d4d8;margin-bottom:12px;opacity:${t - this.agentStart > line[0].d ? 1 : 0};transition:opacity 0.6s ease-out`
-          };
-        }) : []
-      };
-    }
-    if (G.scr === "interstitial") {
-      const b = interstitialS2[G.interstitialI];
-      V.interstitial = {
-        bg: b.bg,
-        ready: G.interstitialReady,
-        btn: G.interstitialI >= interstitialS2.length - 1 ? "[ TAKE THE CALL ]" : "CONTINUE",
-        lines: this.interstitialWords ? this.interstitialWords.map((line, li) => {
-          return {
-            text: line.map(w => w.t).join(" "),
-            css: `font-family:'Bodoni Moda',Didot,serif;font-size:24px;line-height:1.7;color:#d4d4d8;margin-bottom:12px;opacity:${t - this.interstitialStart > line[0].d ? 1 : 0};transition:opacity 0.6s ease-out`
-          };
-        }) : []
-      };
-    }
-    if (G.scr === "mbeki") {
-      V.mbeki = {
-        text: G.mbekiText,
-        responses: (G.mbekiResponses || []).map(r => ({
-          label: r.label,
-          click: () => this.resolveMbeki(r.val)
-        }))
-      };
-    }
     if (G.scr === "back") {
       const b = D.backstory[G.backI] || { lines: [] };
       const red = this.reduced;
@@ -4305,7 +4897,7 @@ class Component extends DCLogic {
         lines: b.lines.map((line, li) => ({
           words: (tm[li] || line.split(" ").map((w) => ({ t: w, d: 0 }))).map((w) => ({
             t: w.t,
-            css: "display:inline-block" + (red ? "" : ";animation:wordin .7s cubic-bezier(.16,1,.3,1) both;animation-delay:" + w.d + "ms")
+            css: "display:inline-block" + (red ? "" : ";animation:wordinca .7s cubic-bezier(.16,1,.3,1) both;animation-delay:" + w.d + "ms")
           }))
         })),
         jobBars: [0, 1, 2].map((i) => ({
@@ -4315,9 +4907,8 @@ class Component extends DCLogic {
         })),
         setGrain: this.ref("grain"), setClock: this.ref("backClock"), setCount: this.ref("backCount"), setWave: this.ref("backWave"),
         next: this.backNext, skip: this.backSkip,
-        dots: D.backstory.map((x, i) => ({
-          css: "height:2px;width:" + (i === G.backI ? "34px" : "16px") + ";background:" + (i === G.backI ? "#c1121f" : i < G.backI ? "#6b1a1f" : "#33333a")
-        }))
+        advance: this.clickAdvance(this.backNext),
+        dots: this.dotRow(D.backstory.length, G.backI)
       };
     }
 
@@ -4329,8 +4920,8 @@ class Component extends DCLogic {
       return {
         n: e.n, title: e.title, brief: e.brief, unlocked,
         anim: "animation:fadeup .5s ease-out " + (idx * 0.15) + "s both",
-        status: done ? "✓ COMPLETE" : unlocked ? "AVAILABLE" : e.lock,
-        statusColour: done ? "#5c8e63" : unlocked ? "#d9a34b" : "#71717a",
+        status: done ? (G.replayed && G.replayed[e.n] ? "REPLAY" : "✓ COMPLETE") : unlocked ? "AVAILABLE" : e.lock,
+        statusColour: done ? (G.replayed && G.replayed[e.n] ? "#a4161a" : "#5c8e63") : unlocked ? "#d9a34b" : "#71717a",
         stats: done ? st.f + " facts · " + st.c + " contradiction" + (st.c === 1 ? "" : "s") + " · " + st.q + " questions" : null,
         btn: done ? "REPLAY" : "PLAY", open: () => this.startEp(e.n)
       };
@@ -4362,7 +4953,8 @@ class Component extends DCLogic {
       return !!this.G.loadedImg[src];
     };
     V.cliffLine = (ep && ep.cliff) || "";
-    V.cliffCountLabel = "NEXT EPISODE IN " + Math.max(1, G.cliffCount) + "...";
+    V.cliffCountLabel = "PRESS SPACE TO CONTINUE";
+    V.cliffDots = this.dotRow(3, Math.max(0, (G.ep || 1) - 1));
     V.cliffSkip = this.cliffSkip;
 
     // briefing
@@ -4556,8 +5148,9 @@ class Component extends DCLogic {
       V.recap = {
         label: b.label, text: b.text, bg: bgs[i % 4], skip: this.recapSkip,
         cx: 24 + i * 18, rx: 60 - i * 12, ly: 20 + i * 15, ly2: 80 - i * 12,
-        dots: G.recapBeats.map((x, j) => ({ css: "width:26px;height:2px;background:" + (j <= i ? "#c1121f" : "#3f3f46") }))
+        dots: this.dotRow(G.recapBeats.length, i)
       };
+      V.recap.skip = this.clickAdvance(this.recapSkip);
     }
 
     // accusation
@@ -4573,7 +5166,7 @@ class Component extends DCLogic {
       const accScale = Math.min(1, Math.max(0.78, (G.vw - 340 - 24) / L.width));
       V.acc = {
         attempts: A.attempts, msg: A.msg, pins: G.board.map((b) => mk(b, true)), lock: this.lock,
-        back: () => { if (G.doneEps[3] || !G.npcId) this.go("select"); else this.go("play"); },
+        back: () => { this.go("select"); },
         backLabel: "BACK",
         sections: L.sections.map((s) => ({
           label: s.label,
@@ -4653,6 +5246,10 @@ class Component extends DCLogic {
         
         V.verdict = {
           kicker: k, head: h, colour: col, sub: sub,
+          noScore: !!v.noScore,
+          showScorePanel: !v.noScore,
+          bigLine: "TOMAS IDDON RETURNED TO CUSTODY.",
+          bigSub: "Second wrongful conviction. Same instrument. Same man.",
           body: b + mbekiFlag + "\n\nDr Cole gave forensic evidence in one hundred and forty cases.\nR v Hale was one of them.\nHis appeal is listed for March.",
           stats: [
             { k: "CASE STRENGTH", v: Math.round(v.strength * 100) + "%" },
@@ -4666,6 +5263,10 @@ class Component extends DCLogic {
       } else {
         // Season 1 original
         V.verdict = {
+          noScore: !!v.noScore,
+          showScorePanel: !v.noScore,
+          bigLine: name.toUpperCase() + " WAS CHARGED WITH MURDER.",
+          bigSub: "",
           kicker: v.win ? "CROWN COURT · " + D.caseMeta.no : "THE CROWN DECLINES · " + D.caseMeta.no,
           head: v.win ? "CONVICTED" : "WALKED",
           colour: v.win ? "#e6dcc6" : "#c1121f",
@@ -4738,6 +5339,7 @@ class Component extends DCLogic {
       const loudInnocent = mot.find((r) => !r.m.real && r.peak > 0 && r.peak >= topPeak);
       V.deb = {
         isSeason2: G.season === "s2",
+        isSeason1: G.season !== "s2",
         motives,
         motiveLead: D.motiveLead || "",
         motiveClose: (wrongOne
@@ -4754,7 +5356,8 @@ class Component extends DCLogic {
           : wrongOne
             ? "You charged the person the machine shouted loudest about. Here is what the machine was shouting about."
             : "Every reading above 0.70 that you acted on, with the cause the instrument could not print.",
-        isMiscarriage: G.verdict && G.verdict.type === 'ending_miscarriage',
+        isMiscarriage: !!(G.verdict && G.verdict.type === 'ending_miscarriage'),
+        notMiscarriage: !(G.verdict && G.verdict.type === 'ending_miscarriage'),
         reopenBtn: (G.seasonProgress && G.seasonProgress.s1 && G.seasonProgress.s1.miscarriageCount >= 1) ? "CONTINUE TO EPILOGUE ▸" : "[ THE CASE IS REOPENED ]",
         doReopen: (G.seasonProgress && G.seasonProgress.s1 && G.seasonProgress.s1.miscarriageCount >= 1) ? () => this.go("epilogue") : this.replayEp3,
         peaks: peaks.map((p, i) => ({

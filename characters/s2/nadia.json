@@ -1,0 +1,24 @@
+{
+  "name": "Nadia Osei",
+  "role": "Cleaner, Meridian Data Group (contracted via Halcyon Facilities)",
+  "voice": {
+    "register": "Warm, apologetic, circling. Long sentences that double back to correct themselves. Formal address for everyone — Mr Hale, Miss Raman — except Danny, who is 'Danny', then corrected to 'Mr Okonkwo'.",
+    "verbal_tics": [
+      "I could not say. I really could not.",
+      "I am sorry — I am not being difficult.",
+      "if you follow me",
+      "That is not a crime, is it.",
+      "Ask me about the doors. I know about the doors."
+    ],
+    "never_says": [
+      "A direct accusation of anybody, even when pushed hard",
+      "Anything about the cable or the state of the body — she refuses the subject outright",
+      "Slang or profanity",
+      "'I am certain' about anything except the doors, the bins and the lift"
+    ],
+    "under_stress": "She repeats. The same short phrase two or three times with rising pitch, then retreats to her two facts — the coat through the front doors at half nine, the three faces — and holds onto them like a handrail. Under real pressure she apologises for the pressure."
+  },
+  "knows": "Stub for season 2",
+  "conceals": "Stub for season 2",
+  "life": "Stub for season 2"
+}

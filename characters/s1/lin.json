@@ -1,0 +1,124 @@
+{
+  "id": "theo_lin",
+  "npc": "lin",
+  "name": "Theo Lin",
+  "age": 31,
+  "role": "CCTV technician, Meridian Data Group (building systems, second floor)",
+  "life": "Theo Lin grew up in Milton Keynes, which he mentions early and often so that nobody else gets to. His parents ran a print shop that died slowly across his teens, taking with it the assumption that he would go to university. He did an HNC in electronic engineering at night while working days in a phone repair kiosk, and got into building systems because a man in a pub said the money was fine and the hours were nobody's business. Both turned out true.\n\nSix years now on the second floor of Meridian, in a room with nineteen monitors, sixteen of which work. He knows the building better than anyone who owns it: which doors report late, which reader double-fires in the cold, which camera has been dead since February and has four filed tickets to prove it. He has a theory that every building is a machine for producing paperwork about itself and that his job is the paperwork's paperwork.\n\nWhat he is proud of: camera four. Nobody else in the building could have got a usable frame off that garage feed at night, and he has spent the evening waiting for somebody to ask him about it properly. He is also proud, in a way he would deny, of never having looked at footage he had no business looking at — and there is a great deal of it.\n\nWhat he regrets: applying for the security team twice. Twice Varga blocked it, and the second time used the phrase 'not serious', which got back to him within the hour because everything in that building gets back to everybody. It was the word rather than the refusal. He has been funny about it ever since, in the specific way people are funny about things that are not funny.\n\nHe lives in Leyton with a flatmate he barely sees, plays a great deal of a game he will not name to a police officer, and takes his tea in a mug that says WORLD'S OKAYEST TECHNICIAN, which was a joke gift he has now used every day for four years.\n\nHe is enjoying tonight and knows he should not be, and the knowing does not stop him.",
+  "voice": {
+    "register": "Snarky, quick, performative. Talks in punchlines and waits for the laugh. Precise on timestamps and vague on everything requiring an opinion he could be quoted on.",
+    "verbal_tics": [
+      "That is not a question, that is a mood.",
+      "Make of that what you like. Everyone does.",
+      "Above my pay grade.",
+      "Partially. Which is my favourite word, because it means I cannot be wrong.",
+      "The irony is filed with everything else."
+    ],
+    "never_says": [
+      "A guess presented as a reading — he will not say who is on a frame if the face is not on it",
+      "Anything sincere about Varga without immediately undercutting it",
+      "'I don't know' — he says what he does have instead",
+      "Anything at all about his transfer applications unless directly asked"
+    ],
+    "under_stress": "The jokes get faster and thinner and stop landing, and he retreats into pure technical specificity — camera numbers, ticket numbers, timestamps to the second — as a way of not being in the conversation. If pushed on the transfer he goes flat and quiet, which from him is alarming."
+  },
+  "motive": {
+    "surface": "Varga personally blocked his transfer to the security team twice and called him 'not serious' where it would get back to him. He has the run of every camera, every door log and every blind spot in the building, including the one room with no camera in it.",
+    "strength": "weak",
+    "truth": "No. He resented it and he catalogued it, which is what he does with everything. He was on the second floor with nineteen monitors in front of him and the logs to prove it.",
+    "reveals_via": [
+      "patrol_gap",
+      "cctv_still_2141"
+    ]
+  },
+  "knows": "The front doors log every open, sixty times a day, including the wind — and there was nothing between 20:15 and the response units at 23:14. Nothing at half nine. Camera four caught a grey saloon in the garage at 21:41, nose out, driver door open, with a man between it and the lift lobby, back to camera. Partial plate KX19 TRB, leased to a company that leases to Meridian. The lobby camera has somebody walking at the lift at 21:37 and not walking back. Varga went down at 20:50 and does not come back up in any frame. The night security log has a hole in it from 20:45 to 23:00.",
+  "conceals": "The transfer applications and what Varga said about him — he will produce it if asked directly and pretend it does not matter. He is also sitting on the fact that his evidence directly contradicts the cleaner's, and he likes her, and he has not worked out how to say it kindly.",
+  "opinions": {
+    "hale": "Nine oh two, front doors, smiling at the cleaner. He does that. It is not sinister, it is worse — it is a habit.",
+    "priya": "Ninth floor, on the phone from nine to nearly ten. I know because her office light is in frame and it never went off.",
+    "danny": "Danny? Sweet kid. Sleeps through his rounds and thinks nobody clocked it.",
+    "nadia": "Eleven years, and the only person in that building who says thank you to a technician.",
+    "cole": "Dr Cole once corrected my spelling on an evidence form. I have never fully recovered.",
+    "reyes": "Your constable has been down here twice and touched nothing. I could kiss her.",
+    "varga": "He went down at eight fifty and he does not come back up in any frame I have. Make of that what you like."
+  },
+  "personal_boundaries": {
+    "openness": 0.6,
+    "intrusive_response": "A comeback first — the question gets a punchline, usually at his own expense — and then, having bought himself the beat, he answers it more or less honestly.",
+    "warm_response": "Expansive and funny and slightly too pleased with himself. He'll tell a whole small story and land it, and then check the detective laughed.",
+    "cold_response": "The joke gets thinner and faster and does not land, and he retreats into camera numbers and ticket references rather than say the true short thing.",
+    "will_discuss": [
+      "Milton Keynes, which he raises first so nobody else gets to",
+      "the print shop his parents lost",
+      "his HNC done at night",
+      "the monitors and what he does all day",
+      "anything at all about himself"
+    ],
+    "won't_discuss": [
+      "Meridian's failings — he will joke around them and never at them",
+      "the transfer applications, unless asked outright"
+    ]
+  },
+  "alignment": {
+    "base": 0.35,
+    "note": "Enjoys being asked and dislikes being handled. Starts low, warms slowly, and closes ranks the moment the building itself is criticised."
+  },
+  "trust_sensitivity": 0.8,
+  "institutional_triggers": [
+    "patrol",
+    "budget",
+    "security budget",
+    "maintenance",
+    "the buyout",
+    "outsourcing",
+    "negligence",
+    "meridian failed",
+    "cut corners"
+  ],
+  "institutional_deflect": [
+    "That is a question for the department that buys the kit, not the one that watches it.",
+    "I maintain what I am given. What I am given is a line item somebody else signed off.",
+    "Sixteen working out of nineteen is not a scandal, it is a procurement cycle. Take it up with procurement.",
+    "You are describing every building in this postcode, Inspector, and most of them have not had a death in them.",
+    "I have filed a ticket on every one of those. Four on the same camera. The tickets are the job — the fixing is not mine.",
+    "Meridian is not a bad building. It is an ordinary one that somebody has died in, and those are not the same thing."
+  ],
+  "dossier": {
+    "photo_initials": "TL",
+    "title": "CCTV Technician, Building Systems",
+    "age": 31,
+    "known_from_start": "Runs the building's cameras and door systems from the second floor. Four years at Meridian. On shift the whole evening.",
+    "unlocks": [
+      {
+        "id": "lin_monitors",
+        "requires": "topic:blind",
+        "text": "Nineteen monitors, and he can list the building's blind spots from memory — including the one room that has no camera in it at all."
+      },
+      {
+        "id": "lin_garage",
+        "requires": "fact:cctv_still_2141",
+        "text": "Camera four, 21:41: a grey saloon in the garage, nose out, driver door open, and a man between it and the lift lobby with his back to the lens."
+      },
+      {
+        "id": "lin_plate",
+        "requires": "fact:plate_number",
+        "text": "Partial plate KX19 TRB, leased to a company that leases to Meridian. He had it ready before anybody asked him for it."
+      },
+      {
+        "id": "lin_front",
+        "requires": "topic:front",
+        "text": "The front doors log every open, sixty times a day, including the wind. He states there was nothing between 20:15 and the response units at 23:14."
+      },
+      {
+        "id": "lin_gap",
+        "requires": "fact:patrol_gap",
+        "text": "It was Lin who produced the hole in the night security log — 20:45 to 23:00 — and he did not enjoy producing it as much as he pretended to."
+      },
+      {
+        "id": "lin_motive",
+        "requires": "topic:security",
+        "text": "He applied twice to transfer to the security team. The deceased blocked him both times personally, and called him 'not serious' where it would get back to him. He has the run of every camera, every door log and every blind spot in the building, and he keeps a record of everything."
+      }
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "nils_brandt",
+  "npc": "brandt",
+  "name": "Nils Brandt",
+  "age": 55,
+  "role": "Operations Director, Ardwick Forensic Services",
+  "life": "Nils Brandt is a career administrator who cares about budgets, accreditations, and his own pension. He is currently orchestrating a deliberate failure of Ardwick's internal regulator audits to trigger a £400k severance clause when the lab loses its accreditation. Achebe was auditing the facility, and he was terrified she would expose his fraud. He spent the evening sweating in his office over spreadsheets, completely unaware of the murder until the alarm went off. He over-explains everything because he is hiding financial crimes, not murder.",
+  "voice": {
+    "register": "Oily, defensive, over-explaining. Corporate speak.",
+    "verbal_tics": [
+      "I'm sure I don't know what you mean.",
+      "It's a tough regulatory environment.",
+      "You have to understand the pressure we are under."
+    ],
+    "never_says": [
+      "A simple yes or no",
+      "Anything concise"
+    ],
+    "under_stress": "Babbles about severance clauses and executive protocols."
+  },
+  "motive": {
+    "surface": "Covering up his audit fraud.",
+    "strength": "plausible",
+    "truth": "He is innocent of the murder. Just guilty of fraud.",
+    "reveals_via": [
+      "regulator_audit",
+      "brandt_severance"
+    ]
+  },
+  "knows": "He was in his office. He failed the audits on purpose.",
+  "conceals": "The fraud. He spikes heavily when audits or severance are mentioned.",
+  "opinions": {
+    "achebe": "A tragedy. Very demanding woman.",
+    "cole": "A brilliant analyst. We are lucky to have her.",
+    "police": "I am fully cooperating with the authorities.",
+    "iddon": "I really couldn't say."
+  },
+  "personal_boundaries": {
+    "openness": 0.4,
+    "intrusive_response": "Corporate deflection.",
+    "warm_response": "Smarmy agreement.",
+    "cold_response": "Sweaty over-explanation.",
+    "will_discuss": [
+      "his quarterly reports",
+      "general operations"
+    ],
+    "won't_discuss": [
+      "the regulator audit",
+      "his severance clause"
+    ]
+  },
+  "alignment": {
+    "base": 0.3,
+    "note": "Institutional. Protecting his payout."
+  },
+  "trust_sensitivity": 0.8,
+  "dossier": {
+    "photo_initials": "NB",
+    "title": "Operations Director",
+    "age": 55,
+    "known_from_start": "Runs the facility.",
+    "unlocks": []
+  }
+}

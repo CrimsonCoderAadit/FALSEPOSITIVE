@@ -1,0 +1,30 @@
+<title>sc-else fixture</title>
+<html>
+<head><meta charset="utf-8"><script src="/support.js"></script></head>
+<body>
+<x-dc>
+  <div id="paired">
+    <sc-if value="{{ flag }}"><span>IF-BRANCH</span></sc-if>
+    <sc-else><span>ELSE-BRANCH</span></sc-else>
+  </div>
+  <div id="paired-nested">
+    <sc-if value="{{ flag }}"><span>OUTER-IF</span></sc-if>
+    <sc-else>
+      <sc-if value="{{ inner }}"><span>INNER-IF</span></sc-if>
+      <sc-else><span>INNER-ELSE</span></sc-else>
+    </sc-else>
+  </div>
+  <div id="orphan">
+    <sc-else><span>ORPHAN-BRANCH</span></sc-else>
+  </div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { v: 0 };
+  up() { this.setState((s) => ({ v: s.v + 1 })); }
+  constructor(p) { super(p); window.FIX = this; this.flag = false; this.inner = false; }
+  renderVals() { return { flag: this.flag, inner: this.inner }; }
+}
+</script>
+</body>
+</html>

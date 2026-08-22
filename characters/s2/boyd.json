@@ -1,0 +1,62 @@
+{
+  "id": "fenella_boyd",
+  "npc": "boyd",
+  "name": "Fenella Boyd",
+  "age": 52,
+  "role": "Colleague, Criminal Cases Review Commission",
+  "life": "Fenella Boyd has worked at the CCRC for two decades. She is a crusader for justice, fiercely protective of her team, and deeply cynical about the forensic establishment. She worked closely with Rosalind Achebe on the Iddon appeal. When she heard Rosalind was dead, her first thought was not grief, but that someone was trying to bury the report. She is speaking to the Inspector over the phone from her home office, surrounded by case files.",
+  "voice": {
+    "register": "Professional, guarded, fiercely protective.",
+    "verbal_tics": [
+      "I can only tell you what was in her draft findings.",
+      "Rosalind was handling it.",
+      "The conviction was unsafe."
+    ],
+    "never_says": [
+      "Anything disparaging about Achebe",
+      "Trusting remarks about the Met"
+    ],
+    "under_stress": "Becomes clipped and demands to know what the police are doing about it."
+  },
+  "motive": {
+    "surface": "None.",
+    "strength": "none",
+    "truth": "She is an ally.",
+    "reveals_via": []
+  },
+  "knows": "Achebe's draft findings proved the fibre analysis in R v Iddon was overstated by Dr Cole. Iddon was exonerated.",
+  "conceals": "Nothing, but she only answers what is asked.",
+  "opinions": {
+    "achebe": "A brilliant investigator. She found the mistake.",
+    "cole": "She wrote 'matches' instead of 'is consistent with'. She put an innocent man in prison.",
+    "iddon": "We got him out. He served three years for nothing.",
+    "police": "You rely too heavily on experts who never admit when they're wrong."
+  },
+  "personal_boundaries": {
+    "openness": 0.6,
+    "intrusive_response": "A sharp reminder of her professional standing.",
+    "warm_response": "Professional courtesy.",
+    "cold_response": "Stony silence.",
+    "will_discuss": [
+      "the CCRC",
+      "the Iddon case",
+      "Achebe's findings"
+    ],
+    "won't_discuss": [
+      "office gossip",
+      "her personal life"
+    ]
+  },
+  "alignment": {
+    "base": 0.75,
+    "note": "Ally. Wants the truth."
+  },
+  "trust_sensitivity": 0.6,
+  "dossier": {
+    "photo_initials": "FB",
+    "title": "CCRC Investigator",
+    "age": 52,
+    "known_from_start": "Achebe's colleague at the CCRC.",
+    "unlocks": []
+  }
+}

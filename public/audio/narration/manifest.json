@@ -1,0 +1,136 @@
+{
+  "voice": {
+    "id": "onwK4e9ZLuTAKqWW03F9",
+    "name": "(custom)"
+  },
+  "model": "eleven_multilingual_v2",
+  "voiceSettings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true
+  },
+  "beats": {
+    "series_intro_0": {
+      "file": "series_intro_0.mp3",
+      "bytes": 272971,
+      "durationMs": 17058,
+      "chars": 221,
+      "hash": "0c502f188ce813a4"
+    },
+    "series_intro_1": {
+      "file": "series_intro_1.mp3",
+      "bytes": 334829,
+      "durationMs": 20924,
+      "chars": 275,
+      "hash": "5417ea8a9ef1e3df"
+    },
+    "series_intro_2": {
+      "file": "series_intro_2.mp3",
+      "bytes": 102026,
+      "durationMs": 6374,
+      "chars": 83,
+      "hash": "eb9df3c8d013e843"
+    },
+    "s1_backstory_0": {
+      "file": "s1_backstory_0.mp3",
+      "bytes": 165137,
+      "durationMs": 10318,
+      "chars": 143,
+      "hash": "812a0d665dc5042e"
+    },
+    "s1_backstory_1": {
+      "file": "s1_backstory_1.mp3",
+      "bytes": 339844,
+      "durationMs": 21238,
+      "chars": 281,
+      "hash": "9b1643ccee20c0dc"
+    },
+    "s1_backstory_2": {
+      "file": "s1_backstory_2.mp3",
+      "bytes": 234937,
+      "durationMs": 14681,
+      "chars": 204,
+      "hash": "9c5a13f750ee83e9"
+    },
+    "s1_backstory_3": {
+      "file": "s1_backstory_3.mp3",
+      "bytes": 376207,
+      "durationMs": 23510,
+      "chars": 315,
+      "hash": "fc0408b0122b5c9f"
+    },
+    "s1_backstory_4": {
+      "file": "s1_backstory_4.mp3",
+      "bytes": 121252,
+      "durationMs": 7576,
+      "chars": 97,
+      "hash": "d908604a1d9e226e"
+    },
+    "s2_interstitial_0": {
+      "file": "s2_interstitial_0.mp3",
+      "bytes": 124595,
+      "durationMs": 7784,
+      "chars": 104,
+      "hash": "f72828a1397df72b"
+    },
+    "s2_interstitial_1": {
+      "file": "s2_interstitial_1.mp3",
+      "bytes": 254581,
+      "durationMs": 15909,
+      "chars": 205,
+      "hash": "f45871cdb6c96dd5"
+    },
+    "s2_interstitial_2": {
+      "file": "s2_interstitial_2.mp3",
+      "bytes": 205262,
+      "durationMs": 12826,
+      "chars": 203,
+      "hash": "afdb99d64294d729"
+    },
+    "s2_interstitial_3": {
+      "file": "s2_interstitial_3.mp3",
+      "bytes": 132537,
+      "durationMs": 8281,
+      "chars": 116,
+      "hash": "2608eb89923ec1b3"
+    },
+    "s2_interstitial_4": {
+      "file": "s2_interstitial_4.mp3",
+      "bytes": 199410,
+      "durationMs": 12460,
+      "chars": 156,
+      "hash": "d881e175f41de2d8"
+    },
+    "s1_cliff_ep1_0": {
+      "file": "s1_cliff_ep1_0.mp3",
+      "bytes": 79874,
+      "durationMs": 4989,
+      "chars": 64,
+      "hash": "0c1c4e693040839d"
+    },
+    "s1_cliff_ep2_0": {
+      "file": "s1_cliff_ep2_0.mp3",
+      "bytes": 63573,
+      "durationMs": 3971,
+      "chars": 56,
+      "hash": "3d871b903eb8a085"
+    },
+    "s2_cliff_ep1_0": {
+      "file": "s2_cliff_ep1_0.mp3",
+      "bytes": 67753,
+      "durationMs": 4232,
+      "chars": 65,
+      "hash": "1973526cb344d3d2"
+    },
+    "s2_cliff_ep2_0": {
+      "file": "s2_cliff_ep2_0.mp3",
+      "bytes": 62737,
+      "durationMs": 3918,
+      "chars": 58,
+      "hash": "f3053819494e01c8"
+    }
+  },
+  "generatedAt": "2026-08-22T11:14:31.424Z",
+  "totalChars": 2646
+}
