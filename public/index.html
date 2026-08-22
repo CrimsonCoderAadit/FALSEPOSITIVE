@@ -900,12 +900,12 @@ button{cursor:pointer}
 
 <sc-if value="{{ scr.epilogue }}">
 <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.4),rgba(5,5,6,0.85)), url('./detective.png') center/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;padding:80px 60px;animation:fadein .3s ease-out">
-  <button onClick="{{ () => go('hub') }}" style="position:absolute;top:40px;left:60px;background:transparent;border:none;padding:0;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.22em;color:#a1a1aa;text-transform:uppercase;display:flex;align-items:center;gap:6px">◂ ALL CASES</button>
+  <button onClick="{{ () => go('hub') }}" style="position:absolute;top:40px;left:60px;background:transparent;border:none;padding:0;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.22em;color:#a1a1aa;text-transform:uppercase;display:flex;align-items:center;gap:6px">◂ SEASON DASHBOARD</button>
   <div style="font-family:'Bodoni Moda',Didot,serif;font-size:48px;color:#f4efe5;margin-bottom:16px;max-width:800px;text-wrap:pretty">"Well done, Detective. Until the next case."</div>
   <div style="font-family:'Outfit',sans-serif;font-size:16px;color:#a1a1aa;margin-bottom:60px">The instrument has what it needs. You may close the file.</div>
   
   <div style="display:flex;gap:14px">
-    <button onClick="{{ () => go('hub') }}" style="background:transparent;border:1px solid #3f3f46;padding:13px 24px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">◂ ALL CASES</button>
+    <button onClick="{{ () => go('hub') }}" style="background:transparent;border:1px solid #3f3f46;padding:13px 24px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase">SEASON DASHBOARD ▸</button>
     <button onClick="{{ restart }}" style="background:#a4161a;border:none;padding:13px 24px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#f6f1e7;text-transform:uppercase">RUN THE CASE AGAIN</button>
   </div>
 </div>
@@ -4384,13 +4384,12 @@ class Component extends DCLogic {
     return this._evEp[id] || null;
   }
 
-  // A slot is fillable when some pair of collected items with the right roles has
-  // real supporting evidence behind it. strengthFor returns its 0.2 floor when
-  // nothing supports the pair, so anything above the floor is a genuine link.
+  // A slot is fillable when we have at least one node for the 'from' role and
+  // one node for the 'to' role. We no longer require the link to have supporting evidence (>0.2).
   slotFillable(slot) {
     const G = this.G, D = this.D;
     const ends = (role) => G.board.filter((b) => (D.ev[b.id] || {}).role === role);
-    return ends(slot.from).some((a) => ends(slot.to).some((b) => a.id !== b.id && this.strengthFor(slot.id, a.id, b.id) > 0.2));
+    return ends(slot.from).length > 0 && ends(slot.to).length > 0;
   }
 
   // The earliest episode holding something that would open this slot. A missing
@@ -5123,7 +5122,7 @@ class Component extends DCLogic {
       V.conclude = () => { if (ep.n === 3 && !ready3) return; this.conclude(); };
       V.footNote = ep.n === 3
         ? "EVIDENCE BREAKS CLAIMS · TWO OVERRULES PER INTERROGATION · COUNSEL ARRIVES WHEN YOU START GETTING SOMEWHERE"
-        : (need.length ? "STILL WANTED: " + need.map((f) => D.ev[f].label).join(" · ") : "EVERYTHING THIS EPISODE OWED YOU IS ON THE BOARD");
+        : (need.length ? "THERE IS STILL EVIDENCE TO ESTABLISH" : "EVERYTHING THIS EPISODE OWED YOU IS ON THE BOARD");
 
       if (G.help) {
         const open = this.objList().filter((o) => !this.objIsDone(o));
