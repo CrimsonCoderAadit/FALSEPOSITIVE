@@ -54,8 +54,10 @@ button{cursor:pointer}
 ::-webkit-scrollbar-thumb{background:#33333a}
 ::-webkit-scrollbar-track{background:#0e0e11}
 </style>
-<script src="./alibi-data.js"></script>
-<script src="./alibi-voice.js"></script>
+<script src="./seasons/s1/case.js"></script>
+<script src="./seasons/s1/voice.js"></script>
+<script src="./seasons/s2/case.js"></script>
+<script src="./seasons/s2/voice.js"></script>
 <script src="./alibi-dossier.js"></script>
 <script src="./llm.js"></script>
 </helmet>
@@ -63,17 +65,72 @@ button{cursor:pointer}
 <div style="height:100vh;width:100%;overflow:hidden;background:#09090b;color:#e4e4e7;font-family:'Cormorant Garamond',serif;position:relative">
 
 <sc-if value="{{ scr.cold }}" hint-placeholder-val="{{ true }}">
-<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(23,23,28,0.85) 0%,rgba(9,9,11,0.95) 70%), url('{{ blurFor(\'alibi_intro_bg.jpg\') }}') center/cover no-repeat; filter:blur(10px); transform:scale(1.05)"></div>
-<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(23,23,28,0.85) 0%,rgba(9,9,11,0.95) 70%), url('./alibi_intro_bg.jpg') center/cover no-repeat; opacity:{{ isLoaded('alibi_intro_bg.jpg') ? 1 : 0 }}; transition: opacity 0.4s ease-out"></div>
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(23,23,28,0.85) 0%,rgba(9,9,11,0.95) 70%), url('{{ blurFor(hubBg) }}') center/cover no-repeat; filter:blur(10px); transform:scale(1.05)"></div>
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(23,23,28,0.85) 0%,rgba(9,9,11,0.95) 70%), url('{{ hubBg }}') center/cover no-repeat; opacity:{{ isLoaded(hubBg) ? 1 : 0 }}; transition: opacity 0.4s ease-out"></div>
 <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden">
   <div style="position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.035) 0px,rgba(255,255,255,.035) 1px,transparent 1px,transparent 3px);pointer-events:none"></div>
   <div style="position:absolute;left:0;right:0;height:120px;background:linear-gradient(to bottom,transparent,rgba(193,18,31,.10),transparent);animation:scan 4.5s linear infinite;pointer-events:none"></div>
-  <div style="font-family:'Outfit',sans-serif;text-transform:uppercase;letter-spacing:.34em;font-size:11px;color:#8b8378;margin-bottom:26px">{{ force }} &nbsp;·&nbsp; {{ caseNo }}</div>
+  <div style="font-family:'Outfit',sans-serif;text-transform:uppercase;letter-spacing:.34em;font-size:11px;color:#8b8378;margin-bottom:26px">{{ force }} &nbsp;·&nbsp; {{ caseNo }} &nbsp;·&nbsp; D.I. BEN EVEREST</div>
   <div style="font-family:'Bodoni Moda',Didot,serif;font-size:96px;line-height:.9;letter-spacing:.02em;color:#f4efe5;animation:glitch 5s steps(1) infinite;text-align:center">FALSE P<span style="color:#c1121f">O</span>SITIVE</div>
   <div style="width:420px;height:1px;background:linear-gradient(to right,transparent,#a4161a,transparent);margin:26px 0 20px"></div>
-  <div style="font-family:'Outfit',sans-serif;text-transform:uppercase;letter-spacing:.5em;font-size:14px;color:#d4d4d8">THE BLACK BOX MURDERS</div>
-  <div style="margin-top:44px;max-width:520px;text-align:center;font-size:16px;line-height:1.75;color:#a1a1aa">A gentleman is dead in a basement in the City of London, and the machine on the table is about to be extremely confident about it.</div>
+  <div style="font-family:'Outfit',sans-serif;text-transform:uppercase;letter-spacing:.5em;font-size:14px;color:#d4d4d8">{{ D ? D.title : "THE BLACK BOX MURDERS" }}</div>
+  <div style="margin-top:44px;max-width:520px;text-align:center;font-size:16px;line-height:1.75;color:#a1a1aa">{{ D ? D.caseMeta.intro : "Loading..." }}</div>
   <button onClick="{{ beginBack }}" style="margin-top:44px;background:#a4161a;border:none;padding:14px 30px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.24em;color:#f6f1e7;text-transform:uppercase">PRESS SPACE TO BEGIN</button>
+</div>
+</sc-if>
+
+
+<sc-if value="{{ scr.agent }}">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.4),rgba(5,5,6,0.85)), url('{{ blurFor(agent.bg) }}') center/cover no-repeat; filter:blur(10px); transform:scale(1.05)"></div>
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.4),rgba(5,5,6,0.85)), url('{{ agent.bg }}') center/cover no-repeat; opacity:{{ isLoaded(agent.bg) ? 1 : 0 }}; transition: opacity 0.4s ease-out, background 0.3s ease-in"></div>
+<div style="position:absolute;inset:0;overflow:hidden">
+  <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+    <div style="max-width:860px;width:100%;padding:40px;text-align:center">
+      <sc-for list="{{ agent.lines }}" as="line" hint-placeholder-count="4">
+        <div style="{{ line.css }}">{{ line.text }}</div>
+      </sc-for>
+      <sc-if value="{{ agent.ready }}">
+        <button onClick="{{ nextAgentBeat }}" style="margin-top:50px;background:transparent;border:1px solid #71717a;padding:12px 24px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase;animation:fadein 1s ease-out">{{ agent.btn }} ▸</button>
+      </sc-if>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+
+<sc-if value="{{ scr.interstitial }}">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.4),rgba(5,5,6,0.85)), url('{{ blurFor(interstitial.bg) }}') center/cover no-repeat; filter:blur(10px); transform:scale(1.05)"></div>
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.4),rgba(5,5,6,0.85)), url('{{ interstitial.bg }}') center/cover no-repeat; opacity:{{ isLoaded(interstitial.bg) ? 1 : 0 }}; transition: opacity 0.4s ease-out, background 0.3s ease-in"></div>
+<div style="position:absolute;inset:0;overflow:hidden">
+  <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+    <div style="max-width:860px;width:100%;padding:40px;text-align:center">
+      <sc-for list="{{ interstitial.lines }}" as="line" hint-placeholder-count="4">
+        <div style="{{ line.css }}">{{ line.text }}</div>
+      </sc-for>
+      <sc-if value="{{ interstitial.ready }}">
+        <button onClick="{{ nextInterstitialBeat }}" style="margin-top:50px;background:transparent;border:1px solid #71717a;padding:12px 24px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.2em;color:#d4d4d8;text-transform:uppercase;animation:fadein 1s ease-out">{{ interstitial.btn }} ▸</button>
+      </sc-if>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+
+<sc-if value="{{ scr.mbeki }}">
+<div style="position:absolute;inset:0;background:#050505;display:flex;align-items:center;justify-content:center;padding:40px;animation:fadein 0.4s ease-out">
+  <div style="display:flex;gap:60px;align-items:center;max-width:1000px;width:100%">
+    <div style="width:360px;height:480px;background:url('./img/mbeki_portrait.jpg') center/cover;border:1px solid #27272a;box-shadow:0 20px 40px rgba(0,0,0,0.5)"></div>
+    <div style="flex:1">
+      <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.2em;color:#d9a34b;text-transform:uppercase;margin-bottom:8px">INCOMING CALL</div>
+      <div style="font-family:'Bodoni Moda',Didot,serif;font-size:42px;color:#f4efe5;margin-bottom:30px">DCI Ilse Mbeki</div>
+      <div style="font-size:18px;line-height:1.7;color:#a1a1aa;margin-bottom:40px;font-style:italic">"{{ mbeki.text }}"</div>
+      <div style="display:flex;gap:15px;flex-direction:column;align-items:flex-start">
+        <sc-for list="{{ mbeki.responses }}" as="r">
+          <button onClick="{{ r.click }}" style="background:transparent;border:1px solid #3f3f46;padding:12px 24px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.1em;color:#d4d4d8;text-align:left;transition:all 0.2s">"{{ r.label }}"</button>
+        </sc-for>
+      </div>
+    </div>
+  </div>
 </div>
 </sc-if>
 
@@ -273,8 +330,8 @@ button{cursor:pointer}
 </sc-if>
 
 <sc-if value="{{ scr.brief }}">
-<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(22,22,27,0.92),rgba(9,9,11,0.95) 70%), url('{{ blurFor(\'alibi_intro_bg.jpg\') }}') center/cover no-repeat; filter:blur(10px); transform:scale(1.05)"></div>
-<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(22,22,27,0.92),rgba(9,9,11,0.95) 70%), url('./alibi_intro_bg.jpg') center/cover no-repeat; opacity:{{ isLoaded('alibi_intro_bg.jpg') ? 1 : 0 }}; transition: opacity 0.4s ease-out; animation:fadein 0.4s ease-out"></div>
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(22,22,27,0.92),rgba(9,9,11,0.95) 70%), url('{{ blurFor(hubBg) }}') center/cover no-repeat; filter:blur(10px); transform:scale(1.05)"></div>
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(22,22,27,0.92),rgba(9,9,11,0.95) 70%), url('{{ hubBg }}') center/cover no-repeat; opacity:{{ isLoaded(hubBg) ? 1 : 0 }}; transition: opacity 0.4s ease-out; animation:fadein 0.4s ease-out"></div>
 <div style="position:absolute;inset:0;overflow-y:auto;animation:fadeup .5s ease-out">
   <div style="position:absolute;left:0;right:0;height:120px;background:linear-gradient(to bottom,transparent,rgba(193,18,31,.08),transparent);animation:scan 4.5s linear infinite;pointer-events:none"></div>
   <div style="position:relative;max-width:760px;margin:0 auto;padding:56px 40px 70px;animation:glitch 8s steps(1) infinite">
@@ -628,19 +685,25 @@ button{cursor:pointer}
 
 <sc-if value="{{ scr.verdict }}">
 <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px;text-align:center;background:radial-gradient(ellipse at 50% 40%,#16161b,#09090b 72%);animation:fadeup .3s ease-out">
-  <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.34em;color:#a1a1aa;text-transform:uppercase">{{ verdict.kicker }}</div>
-  <div style="font-family:'Bodoni Moda',Didot,serif;font-size:74px;line-height:1;color:{{ verdict.colour }};margin:26px 0 8px">{{ verdict.head }}</div>
-  <div style="font-family:'Outfit',sans-serif;font-size:12px;letter-spacing:.26em;color:#d4d4d8;text-transform:uppercase">{{ verdict.sub }}</div>
-  <div style="max-width:660px;font-size:18px;line-height:1.75;color:#d4d4d8;margin-top:34px;text-wrap:pretty">{{ verdict.body }}</div>
-  <div style="display:flex;gap:34px;margin-top:40px;border-top:1px solid #27272a;border-bottom:1px solid #27272a;padding:20px 0">
-    <sc-for list="{{ verdict.stats }}" as="s" hint-placeholder-count="4">
-      <div>
-        <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#71717a;text-transform:uppercase">{{ s.k }}</div>
-        <div style="font-family:'Bodoni Moda',Didot,serif;font-size:27px;color:#f4efe5;margin-top:6px">{{ s.v }}</div>
-      </div>
-    </sc-for>
-  </div>
-  <button onClick="{{ verdict.next }}" style="margin-top:38px;background:#a4161a;border:none;padding:14px 28px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#f6f1e7;text-transform:uppercase">{{ verdict.btn }} ▸</button>
+  <sc-if value="{{ verdict.type === 'ending_miscarriage' }}">
+    <div style="font-family:'Bodoni Moda',Didot,serif;font-size:74px;line-height:1;color:#c1121f;margin:26px 0 8px">{{ verdict.accusedName.toUpperCase() }} WAS CHARGED WITH MURDER.</div>
+    <button onClick="{{ verdict.next }}" style="margin-top:38px;background:transparent;border:1px solid #c1121f;padding:14px 28px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#e0424a;text-transform:uppercase">READ THE CASE REVIEW ▸</button>
+  </sc-if>
+  <sc-else>
+    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.34em;color:#a1a1aa;text-transform:uppercase">{{ verdict.kicker }}</div>
+    <div style="font-family:'Bodoni Moda',Didot,serif;font-size:74px;line-height:1;color:{{ verdict.colour }};margin:26px 0 8px">{{ verdict.head }}</div>
+    <div style="font-family:'Outfit',sans-serif;font-size:12px;letter-spacing:.26em;color:#d4d4d8;text-transform:uppercase">{{ verdict.sub }}</div>
+    <div style="max-width:660px;font-size:18px;line-height:1.75;color:#d4d4d8;margin-top:34px;text-wrap:pretty">{{ verdict.body }}</div>
+    <div style="display:flex;gap:34px;margin-top:40px;border-top:1px solid #27272a;border-bottom:1px solid #27272a;padding:20px 0">
+      <sc-for list="{{ verdict.stats }}" as="s" hint-placeholder-count="4">
+        <div>
+          <div style="font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#71717a;text-transform:uppercase">{{ s.k }}</div>
+          <div style="font-family:'Bodoni Moda',Didot,serif;font-size:27px;color:#f4efe5;margin-top:6px">{{ s.v }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <button onClick="{{ verdict.next }}" style="margin-top:38px;background:#a4161a;border:none;padding:14px 28px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#f6f1e7;text-transform:uppercase">{{ verdict.btn }} ▸</button>
+  </sc-else>
 </div>
 </sc-if>
 
@@ -738,25 +801,61 @@ button{cursor:pointer}
     </div>
   </div>
 
-  <div style="padding:70px 20px;text-align:center;border-top:1px solid #27272a">
-    <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#71717a;text-transform:uppercase;margin-bottom:30px">PANEL FIVE — WHAT THE INSTRUMENT COULD NOT KNOW</div>
-    <div style="max-width:720px;margin:0 auto;font-family:'Bodoni Moda',Didot,serif;font-size:25px;line-height:1.65;color:#f4efe5;text-wrap:pretty">{{ thesis }}</div>
-  </div>
-  
-  <div style="padding:120px 20px;text-align:center;border-top:1px solid #27272a;margin-top:40px;background:#050505">
-    <div style="max-width:600px;margin:0 auto;font-family:'Outfit',sans-serif;font-size:14px;line-height:1.8;letter-spacing:.1em;color:#a1a1aa;margin-bottom:40px">
-      A FALSE POSITIVE IS A MACHINE SAYING YES<br>WHEN THE ANSWER WAS NO.<br><br>
-      You watched a needle. It was measuring arousal, not truth.<br>
-      It could not tell shame from murder. Neither could you.
+  <sc-if value="{{ deb.isSeason2 }}">
+    <div style="padding:70px 20px;text-align:center;border-top:1px solid #27272a">
+      <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#c1121f;text-transform:uppercase;margin-bottom:30px">PANEL FIVE — THE FALSE NEGATIVE</div>
+      <div style="display:flex;gap:40px;justify-content:center;margin-bottom:40px;align-items:flex-end">
+        <div style="flex:1;max-width:350px;border:1px solid #27272a;padding:20px;background:#0e0e11">
+          <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.14em;color:#d9a34b;text-transform:uppercase">COLE PEAK AROUSAL: 0.93</div>
+          <div style="font-family:'Bodoni Moda',Didot,serif;font-size:16px;color:#a1a1aa;margin:12px 0">"YOU SAW THIS. IT WAS REAL. IT WAS ABOUT SOMETHING ELSE."</div>
+        </div>
+        <div style="flex:1;max-width:350px;border:1px solid #c1121f;padding:20px;background:#170a0c">
+          <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.14em;color:#e0424a;text-transform:uppercase">IDDON PEAK AROUSAL: 0.94</div>
+          <div style="font-family:'Bodoni Moda',Didot,serif;font-size:16px;color:#a1a1aa;margin:12px 0">"AND THIS WAS LOUDER."</div>
+        </div>
+      </div>
+      <div style="max-width:720px;margin:0 auto;font-family:'Bodoni Moda',Didot,serif;font-size:25px;line-height:1.65;color:#f4efe5;text-wrap:pretty">The instrument did not fail. It measured exactly what it measures. The calmest person in the room had the most practice.</div>
     </div>
-    <sc-if value="{{ deb.wrongOne }}">
-      <div style="font-family:'Bodoni Moda',Didot,serif;font-style:italic;font-size:22px;color:#c1121f;margin-bottom:30px">"You were shown this. You were not told it."</div>
-    </sc-if>
-    <div style="font-family:'Bodoni Moda',Didot,serif;font-size:72px;line-height:1;letter-spacing:.02em;color:#f4efe5;animation:glitch 5s steps(1) infinite">FALSE P<span style="color:#c1121f">O</span>SITIVE</div>
-  </div>
+  </sc-if>
+  <sc-else>
+    <div style="padding:70px 20px;text-align:center;border-top:1px solid #27272a">
+      <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.28em;color:#71717a;text-transform:uppercase;margin-bottom:30px">PANEL FIVE — WHAT THE INSTRUMENT COULD NOT KNOW</div>
+      <div style="max-width:720px;margin:0 auto;font-family:'Bodoni Moda',Didot,serif;font-size:25px;line-height:1.65;color:#f4efe5;text-wrap:pretty">{{ thesis }}</div>
+    </div>
+  </sc-else>
+  
+  <sc-if value="{{ deb.isMiscarriage }}">
+    <div style="padding:70px 20px;text-align:center;border-top:1px solid #27272a;background:#050505">
+      <div style="max-width:600px;margin:0 auto;font-family:'Outfit',sans-serif;font-size:16px;line-height:1.8;letter-spacing:.1em;color:#d9a34b;margin-bottom:40px">
+        MARCUS HALE LEFT THE BUILDING AT ELEVEN.<br>
+        He has not been interviewed again.<br>
+        The machine was working correctly the entire time.<br>
+        It measured arousal. You measured guilt.<br>
+        These are not the same thing.
+      </div>
+    </div>
+  </sc-if>
+  <sc-else>
+    <div style="padding:120px 20px;text-align:center;border-top:1px solid #27272a;margin-top:40px;background:#050505">
+      <div style="max-width:600px;margin:0 auto;font-family:'Outfit',sans-serif;font-size:14px;line-height:1.8;letter-spacing:.1em;color:#a1a1aa;margin-bottom:40px">
+        A FALSE POSITIVE IS A MACHINE SAYING YES<br>WHEN THE ANSWER WAS NO.<br><br>
+        You watched a needle. It was measuring arousal, not truth.<br>
+        It could not tell shame from murder. Neither could you.
+      </div>
+      <sc-if value="{{ deb.wrongOne }}">
+        <div style="font-family:'Bodoni Moda',Didot,serif;font-style:italic;font-size:22px;color:#c1121f;margin-bottom:30px">"You were shown this. You were not told it."</div>
+      </sc-if>
+      <div style="font-family:'Bodoni Moda',Didot,serif;font-size:72px;line-height:1;letter-spacing:.02em;color:#f4efe5;animation:glitch 5s steps(1) infinite">FALSE P<span style="color:#c1121f">O</span>SITIVE</div>
+    </div>
+  </sc-else>
 
   <div style="display:flex;justify-content:center;gap:14px;margin-top:20px">
-    <button onClick="{{ deb.toEpilogue }}" style="background:#a4161a;border:none;padding:13px 24px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#f6f1e7;text-transform:uppercase">CONTINUE TO EPILOGUE ▸</button>
+    <sc-if value="{{ deb.isMiscarriage }}">
+      <button onClick="{{ deb.doReopen }}" style="background:transparent;border:1px solid #a4161a;padding:13px 24px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.2em;color:#e0424a;text-transform:uppercase">{{ deb.reopenBtn }}</button>
+    </sc-if>
+    <sc-else>
+      <button onClick="{{ deb.toEpilogue }}" style="background:#a4161a;border:none;padding:13px 24px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#f6f1e7;text-transform:uppercase">CONTINUE TO EPILOGUE ▸</button>
+    </sc-else>
   </div>
 </div>
 </sc-if>
@@ -956,6 +1055,50 @@ button{cursor:pointer}
 
 </div>
 
+
+<sc-if value="{{ scr.hub }}">
+<div style="position:absolute;inset:0;background:#050505;display:flex;flex-direction:column;align-items:center;padding:60px 40px;overflow-y:auto">
+  <div style="font-family:'Outfit',sans-serif;font-size:12px;letter-spacing:.4em;color:#8b8378;text-transform:uppercase;margin-bottom:40px">FALSE POSITIVE SERIES</div>
+  
+  <div style="width:100%;max-width:800px;display:flex;flex-direction:column;gap:30px">
+    <div style="background:#0e0e11;border:1px solid #27272a;padding:30px;display:flex;flex-direction:column;gap:15px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d9a34b;text-transform:uppercase">SEASON 1</div>
+        <sc-if value="{{ seasonProgress.s1.status === 'closed_unsafe' }}">
+          <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#c1121f;text-transform:uppercase">CLOSED — UNSAFE</div>
+        </sc-if>
+      </div>
+      <div style="font-family:'Bodoni Moda',Didot,serif;font-size:36px;color:#f4efe5">The Black Box Murders</div>
+      <div style="font-size:16px;line-height:1.6;color:#a1a1aa">A man is dead in a basement, and the machine on the table is about to be extremely confident about it.</div>
+      <div style="display:flex;gap:15px;margin-top:15px">
+        <sc-if value="{{ seasonProgress.s1.status !== 'closed_unsafe' }}">
+          <button onClick="{{ playSeason1 }}" style="background:#a4161a;border:none;padding:12px 24px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#f6f1e7;text-transform:uppercase">PLAY CASE</button>
+        </sc-if>
+      </div>
+    </div>
+    
+    <div style="background:#0e0e11;border:1px solid #27272a;padding:30px;display:flex;flex-direction:column;gap:15px;opacity:{{ seasonProgress.s1.status === 'complete' && seasonProgress.s1.correct ? 1 : 0.5 }}">
+      <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d9a34b;text-transform:uppercase">SEASON 2</div>
+      <div style="font-family:'Bodoni Moda',Didot,serif;font-size:36px;color:#f4efe5">A Clean Reading</div>
+      <sc-if value="{{ seasonProgress.s1.status === 'complete' && seasonProgress.s1.correct }}">
+        <div style="font-size:16px;line-height:1.6;color:#a1a1aa">The instrument has measured a homicide. Now it must measure an accident.</div>
+        <div style="display:flex;gap:15px;margin-top:15px">
+          <button onClick="{{ playSeason2 }}" style="background:#a4161a;border:none;padding:12px 24px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#f6f1e7;text-transform:uppercase">PLAY CASE</button>
+        </div>
+      </sc-if>
+      <sc-else>
+        <div style="font-size:16px;line-height:1.6;color:#52525b">LOCKED. Complete Season 1 with a correct verdict to unlock.</div>
+      </sc-else>
+    </div>
+    
+    <div style="margin-top: 30px; text-align: center;">
+      <button onClick="{{ resetAll }}" style="background:transparent;border:1px solid #3f3f46;padding:10px 20px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#71717a;text-transform:uppercase">RESET PROGRESS</button>
+      <button onClick="{{ playAgentIntro }}" style="background:transparent;border:1px solid #3f3f46;padding:10px 20px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:#71717a;text-transform:uppercase;margin-left:15px">PERSONNEL FILE</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
 class Component extends DCLogic {
@@ -976,8 +1119,10 @@ class Component extends DCLogic {
   // calibration controls count towards it.
   CONTACT_NEED = 3;
 
-  fresh() {
+  fresh(preserve = {}) {
     return {
+      season: preserve.season || 's1',
+      seasonProgress: preserve.seasonProgress || { s1: { status: 'unplayed' }, s2: { status: 'unplayed' } },
       scr: "cold", backI: 0, backLines: 0, briefFor: 1, recapOf: 1,
       ep: 1, npcId: null, boardOpen: false, input: "",
       facts: {}, board: [], ns: {}, lines: {}, quotes: {},
@@ -1008,15 +1153,15 @@ class Component extends DCLogic {
     };
   }
 
-  G = this.fresh();
+  G = this.fresh(this.G || {});
 
   // ---------- lifecycle ----------
   componentDidMount() {
     this.reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     const boot = () => {
-      if (!window.FP_DATA || !window.FP_VOICE) return false;
-      this.D = window.FP_DATA;
-      this.VO = window.FP_VOICE;
+      if (!window.FP_SEASONS) return false;
+      this.D = window.FP_SEASONS[this.G.season];
+      this.VO = window.FP_SEASONS[this.G.season].voice;
       this.resetTraces(0.2);
 
       this.up();
@@ -1040,6 +1185,14 @@ class Component extends DCLogic {
         G.demo = window.FP_LLM ? window.FP_LLM.toggleDemo() : true;
         this.toast(G.demo ? "DEMO MODE ON" : "DEMO MODE OFF",
           G.demo ? "ALL DIALOGUE SERVED FROM SCRIPT · NETWORK BYPASSED" : "LIVE DIALOGUE RESTORED · SCRIPT STILL AUTHORITATIVE ON THE CASE");
+        this.up();
+        return;
+      }
+      if (e.shiftKey && (e.ctrlKey || e.metaKey) && (e.key === "U" || e.key === "u")) {
+        e.preventDefault();
+        G.seasonProgress.s1.status = 'complete';
+        G.seasonProgress.s1.correct = true;
+        this.toast("DEVELOPER OVERRIDE", "ALL SEASONS UNLOCKED");
         this.up();
         return;
       }
@@ -1266,6 +1419,12 @@ class Component extends DCLogic {
       G.nadiaContra = true;
       this.after(this.reduced ? 0 : 1000, () => this.contraPairRated(id, "nadia_statement", "The record and the witness cannot both be right. Nobody went out the front at half nine."));
     }
+    
+    // Season 2: Automatic Contradiction (Cole's departure vs Door Log)
+    if (id === "door_log_2047" && G.facts.amara_cole && !G.coleContra) {
+      G.coleContra = true;
+      this.after(this.reduced ? 0 : 1000, () => this.contraPairRated(id, "amara_cole", "The record and the analyst cannot both be right. Dr Cole stated she left at half past seven."));
+    }
   }
 
   /* ---------- content-based fact registration ----------
@@ -1336,7 +1495,7 @@ class Component extends DCLogic {
     const G = this.G;
     if (!G.facts[a] || !G.facts[b]) return;
     if (G.contras.some((c) => c.a === a && c.b === b)) return;
-    G.contras.push({ a, b, text, at: this.clockStr() });
+    G.contras.push({ a, b, text, at: this.clockStr(), ep: G.ep });
     G.strings.push({ a, b });
     if (G.epStats[G.ep]) G.epStats[G.ep].c++;
     G.flash[a] = true; G.flash[b] = true;
@@ -1664,7 +1823,7 @@ class Component extends DCLogic {
   }
 
   // Content for an intent that carries no authored topic. Never returns nothing.
-  intentCore(intent, ent, npc, ns, b, low) {
+  intentCore(intent, ent, npc, ns, b, low, subj) {
     const base = npc.baseline;
     const unasked = (npc.topics || []).filter((t) => !ns.asked[t.id]);
     if (intent === "bluff") {
@@ -1720,7 +1879,12 @@ class Component extends DCLogic {
     if (intent === "empathy" || intent === "rapport" || intent === "small") {
       return { core: [[this.pick(b.personal, 7), Math.max(0.04, base - 0.03)]], tag: "OFF THE RECORD", cause: null };
     }
-    return { core: [[this.pick(b.deflect, 8), base + 0.05]], tag: "DEFLECTED", cause: "a question the subject would rather answer sideways" };
+    /* Same rule as the ladder: name the subject if there is one. This is the
+       path a `nonsense` turn takes, and "hmm" with a subject behind it in the
+       question deserves better than the general-purpose brush-off. */
+    const tpl = subj ? this.pick(b.subjectDeflect, 8) : "";
+    return { core: [[tpl ? this.fillSubject(tpl, subj) : this.pick(b.deflect, 8), base + 0.05]],
+      tag: "DEFLECTED", cause: "a question the subject would rather answer sideways" };
   }
 
   /* ---------- live dialogue ----------
@@ -1771,26 +1935,63 @@ class Component extends DCLogic {
   llmPayload(raw, intent, npc, ns) {
     const G = this.G;
     const mine = (G.lines[G.npcId] || []).filter((l) => l.who === "you" || l.who === npc.name);
+    /* THE "AND" LATCH. Sent verbatim, "go on" and "and?" gave the model a leading
+       conjunction to continue instead of an answer to continue, and it obliged:
+       "go on" came back as "And if you miss the corner of the blue sheet...".
+       It was continuing the word. The stub is stripped down to whatever it
+       actually asks for, and the previous answer is handed over separately in
+       followUp — that is the thing to be continued. Nothing here changes what
+       the player sees on screen; only what the model is asked. */
+    const LATCH = /^\s*(and|so|well|right|but|then|ok|okay)\b/i;
+    const stubbed = (intent === "follow" || intent === "nonsense")
+      ? (function () {
+          const t = String(raw).replace(/^\s*(and|so|well|right|but|then|ok|okay)\b[\s,.?!;:—-]*/i, "").trim();
+          if (t.length >= 2) return t;
+          /* The whole utterance WAS the conjunction — "and?", "so?", "right".
+             Sending it back hands the model a word to continue instead of an
+             answer to continue, which is the latch this exists to break. A
+             neutral continuation cue means the same thing with nothing to grab. */
+          return LATCH.test(String(raw)) ? "go on" : String(raw);
+        })()
+      : raw;
     return {
       characterId: npc.id,
-      playerInput: raw,
+      season: G.season,
+      seasonProgress: G.seasonProgress,
+      playerInput: stubbed,
       intent: intent,
       cooperation: ns.trust,
       trust: ns.trust,
       mood: this.moodOf(ns.trust),
       baseline: npc.baseline,
       recentTurns: mine.slice(0, -1).slice(-4).map((l) => ({ speaker: l.who === "you" ? "you" : "them", text: l.text })),
-      // A follow-up is about the answer just given. Handing the model the exchange
-      // it is being asked to continue is the difference between elaborating and
-      // starting again from nothing.
-      followUp: intent === "follow" ? (function () {
+      /* A follow-up is about the answer just given. Handing the model the exchange
+         it is being asked to continue is the difference between elaborating and
+         starting again from nothing.
+
+         `nonsense` gets it too now. "hmm", "right", "ok" are the same act as
+         "go on" — a detective asking for more of what they just heard — but they
+         were classified apart and sent with no history, so the model answered
+         them cold. That was most of what held the vague/lazy category at 14%. */
+      followUp: (intent === "follow" || intent === "nonsense") ? (function () {
         const hist = mine.slice(0, -1);
         let answer = null, question = null;
         for (let i = hist.length - 1; i >= 0; i--) {
           if (!answer) { if (hist[i].who !== "you") answer = hist[i].text; }
           else if (hist[i].who === "you") { question = hist[i].text; break; }
         }
-        return answer ? { question: question, answer: answer } : null;
+        if (!answer) return null;
+        /* Whether the thing being followed up was itself a brush-off. A follow-up
+           to a deflection should escalate the deflection, not invent new
+           material to deflect with. */
+        let deflected = false;
+        for (let i = hist.length - 1; i >= 0; i--) {
+          if (hist[i].who !== "you") {
+            deflected = /^(DEFLECTED|REFUSED|PRESSED|BLUFF|WITHHOLDING|PERSONAL · CLOSED)/.test(String(hist[i].tag || ""));
+            break;
+          }
+        }
+        return { question: question, answer: answer, deflected: deflected };
       })() : null,
       episode: G.ep,
       questionNumber: ns.q,
@@ -1893,20 +2094,22 @@ class Component extends DCLogic {
     return o;
   })();
 
-  fuzzyMatch(low, requiredScore) {
-    const lev = (a, b) => {
-      if (!a.length) return b.length;
-      if (!b.length) return a.length;
-      const m = [];
-      for (let i = 0; i <= b.length; i++) { m[i] = [i]; if (i === 0) continue;
-        for (let j = 1; j <= a.length; j++) {
-          m[0][j] = j;
-          if (b.charAt(i - 1) === a.charAt(j - 1)) m[i][j] = m[i - 1][j - 1];
-          else m[i][j] = Math.min(m[i - 1][j - 1] + 1, Math.min(m[i][j - 1] + 1, m[i - 1][j] + 1));
-        }
+  LEV = (a, b) => {
+    if (!a.length) return b.length;
+    if (!b.length) return a.length;
+    const m = [];
+    for (let i = 0; i <= b.length; i++) { m[i] = [i]; if (i === 0) continue;
+      for (let j = 1; j <= a.length; j++) {
+        m[0][j] = j;
+        if (b.charAt(i - 1) === a.charAt(j - 1)) m[i][j] = m[i - 1][j - 1];
+        else m[i][j] = Math.min(m[i - 1][j - 1] + 1, Math.min(m[i][j - 1] + 1, m[i - 1][j] + 1));
       }
-      return m[b.length][a.length];
-    };
+    }
+    return m[b.length][a.length];
+  };
+
+  fuzzyMatch(low, requiredScore) {
+    const lev = this.LEV;
     const stop = this.STOPWORDS;
     const content = (w) => w.length > 2 && !stop[w];
     const inputWords = low.split(/\s+/).filter(content);
@@ -1937,6 +2140,125 @@ class Component extends DCLogic {
     if (!best || bs < requiredScore) return null;
     if (best.req && best.req.some((f) => !this.G.facts[f])) return { topic: best, refused: true };
     return { topic: best, score: bs };
+  }
+
+  /* The near-miss scorer, minus the threshold and the gate. fuzzyMatch() is the
+     rescue — it ADOPTS a topic and serves its content, and the audit harness
+     watches it to count rescues. ladderSubject() only wants to know what the
+     question was probably about so it can name it while refusing, which is not
+     the same act and must not be counted as one. Same arithmetic, two callers,
+     one of which never serves a word of the topic it names. */
+  fuzzyScore(low) {
+    const lev = this.LEV;
+    const stop = this.STOPWORDS;
+    const content = (w) => w.length > 2 && !stop[w];
+    const inputWords = low.split(/\s+/).filter(content);
+    let best = null, bs = 0;
+    const npc = this.npc();
+    (npc.topics || []).forEach((t) => {
+      let s = 0;
+      const seen = {};
+      t.k.forEach((k) => {
+        if (seen[k]) return;
+        seen[k] = 1;
+        const kwWords = k.split(/\s+/).filter(content);
+        if (!kwWords.length) return;
+        const same = (iw, kw) => iw === kw || iw + "s" === kw || kw + "s" === iw
+          || (iw.length > 5 && kw.length > 5 && lev(iw, kw) <= 2);
+        const matched = kwWords.filter((kw) => inputWords.some((iw) => same(iw, kw))).length;
+        if (!matched) return;
+        if (kwWords.length >= 2) { if (matched >= 2) s += 1; }
+        else s += 0.5;
+      });
+      if (s > bs) { bs = s; best = t; }
+    });
+    return best ? { topic: best, score: bs } : null;
+  }
+
+  /* Relaxed entity match. entityMatch() requires the whole token with both
+     spaces — "who badged in that night" does not contain " badge ", so the
+     lattice never saw it. This one will take a prefix, and is used ONLY where a
+     miss would otherwise mean the brush-off. It may speak; the caller makes sure
+     it never registers a fact, because a stemmed guess must not move the ledger. */
+  entityNear(low) {
+    const V = this.V();
+    if (!V) return null;
+    const words = low.split(/\s+/).filter((w) => w.length > 3);
+    let best = null, bs = 0;
+    Object.keys(V.entities).forEach((id) => {
+      V.entities[id].k.forEach((k) => {
+        if (k.length < 4) return;
+        const hit = k.indexOf(" ") >= 0
+          ? low.indexOf(" " + k) >= 0
+          : words.some((w) => w === k || w.indexOf(k) === 0 || k.indexOf(w) === 0);
+        if (hit && k.length > bs) { bs = k.length; best = id; }
+      });
+    });
+    return best;
+  }
+
+  /* What the question was about, for the one path that has decided not to answer
+     it. The ladder used to deflect without knowing the subject, which is how a
+     question about the mechanism of the killing came back as who is holding the
+     cable, and "long day?" came back as a headcount. Nothing here registers a
+     fact, marks a topic asked or moves the ledger — it reads, it names, and the
+     caller refuses. A subject slightly off the mark is still an answer that
+     heard the question; adopting the wrong topic's CONTENT is the failure this
+     must never become, and it cannot, because the caller only prints the name. */
+  SUBJECT_PHRASES = ["that night", "that evening", "the building", "the room", "the scene",
+    "the body", "the sale", "the buyout", "the firm", "the whole thing", "the case", "the money"];
+  SUBJECT_SKIP = { anyone: 1, anybody: 1, somebody: 1, someone: 1, everyone: 1, everybody: 1,
+    nobody: 1, sure: 1, going: 1, know: 1, think: 1, make: 1, look: 1, mean: 1 };
+  SUBJECT_TAIL = { itself: 1, himself: 1, herself: 1, themselves: 1, exactly: 1, really: 1,
+    actually: 1, though: 1, anyway: 1, at: 1, all: 1 };
+  DETERMINERS = { the: 1, that: 1, this: 1, your: 1, his: 1, her: 1, their: 1, our: 1, those: 1, these: 1 };
+  ladderSubject(low, m, ent, intent) {
+    const V = this.V();
+    // 1. an entity the voice layer already recognises
+    if (ent && V && V.entities[ent] && V.entities[ent].label) return V.entities[ent].label;
+    // 2. the topic that was matched, gated or not
+    if (m && m.topic && m.topic.recap) return m.topic.recap;
+    // 3. a topic below the answering threshold. Good enough to NAME, which is the
+    //    whole use — the threshold that matters is the one match() enforces.
+    const near = this.fuzzyScore(low);
+    if (near && near.score >= 0.5 && near.topic.recap) return near.topic.recap;
+    // 4. a relaxed entity, for the questions that inflect the token away
+    const ne = this.entityNear(low);
+    if (ne && V.entities[ne] && V.entities[ne].label) return V.entities[ne].label;
+    // 5. a phrase built out of function words that is still plainly a subject
+    for (let i = 0; i < this.SUBJECT_PHRASES.length; i++) {
+      if (low.indexOf(" " + this.SUBJECT_PHRASES[i] + " ") >= 0) return this.SUBJECT_PHRASES[i];
+    }
+    /* 6. a question asking the room to reason has exactly one subject, and it is
+       not whichever adjective survives the stopword filter. Salvaging a word out
+       of "what is the strongest thing I have" produced "You are asking me about
+       strongest", which is worse than saying nothing. */
+    if (intent === "case") return "what happened here";
+    // 7. the longest run of content words left in the question, as a noun phrase
+    const stop = this.STOPWORDS;
+    const words = low.split(/\s+/).filter(Boolean);
+    let best = [], bestAt = -1, run = [], runAt = -1;
+    words.forEach((w, i) => {
+      if (w.length > 2 && !stop[w] && !this.SUBJECT_SKIP[w]) { if (!run.length) runAt = i; run.push(w); }
+      else { if (run.length > best.length) { best = run; bestAt = runAt; } run = []; }
+    });
+    if (run.length > best.length) { best = run; bestAt = runAt; }
+    // "the killing itself" is about the killing; the reflexive is not the subject.
+    while (best.length > 1 && this.SUBJECT_TAIL[best[best.length - 1]]) best = best.slice(0, -1);
+    if (!best.length || !best.some((w) => w.length >= 4)) return null;
+    const det = bestAt > 0 ? words[bestAt - 1] : "";
+    const phrase = best.slice(0, 3).join(" ");
+    return this.DETERMINERS[det] ? det + " " + phrase : "the " + phrase;
+  }
+
+  /* {s} at the head of a line starts a sentence, including behind Danny's
+     ellipsis, so it is capitalised there and nowhere else. */
+  fillSubject(tpl, s) {
+    if (!tpl || !s) return "";
+    const head = /^[\s.]*\{s\}/.test(tpl);
+    return tpl.replace(/\{s\}/g, function (mm, off) {
+      return (head && off <= 3) ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+    });
   }
 
   /* Exact match. A single generic word used to be enough to carry a topic —
@@ -2177,7 +2499,7 @@ class Component extends DCLogic {
     ns.relSum += sc.rel; ns.relN++; ns.aggSum += sc.agg;
     ns.qtexts.push(low.trim());
     // Signals build() will set for the pressure score — cleared before every question.
-    this._brokeClaim = false; this._deflected = false; this._laddered = false; this._nudgeStep = -1; this._servedContent = false;
+    this._brokeClaim = false; this._deflected = false; this._laddered = false; this._nudgeStep = -1; this._servedContent = false; this._llmFailed = false;
     this._presented = !!G.presenting;
     let intent = this.classify(low, raw);
     if (intent === "bluff" && !this.isBluff(low)) intent = "pressure";
@@ -2386,12 +2708,13 @@ class Component extends DCLogic {
           + (out.cooperationDelta >= 0 ? "+" : "") + out.cooperationDelta.toFixed(3)
           + ", peak tension " + out.segments.reduce((a, s) => Math.max(a, s.tension), 0).toFixed(2));
       } else {
+        this._llmFailed = true;
         notes.push("live dialogue unavailable — served from script");
       }
     }
 
     if (!segs && socialFirst && weakTopic) {
-      const r = this.intentCore(intent, ent, npc, ns, bnk, low);
+      const r = this.intentCore(intent, ent, npc, ns, bnk, low, this.ladderSubject(low, m, ent, intent));
       segs = this.compose(intent, r.core, { noTail: r.noTail });
       tag = r.tag; cause = r.cause; composed = true;
       if (r.rev) reveals = reveals.concat([r.rev]);
@@ -2437,8 +2760,30 @@ class Component extends DCLogic {
       }
     }
 
+    /* A model failure must not skip straight to the brush-off. Six of the ten
+       laddered answers in the 280-question audit were questions the model had
+       simply failed to return in time, and the ladder is the last resort after
+       the lattice and the banks — not the immediate fallback. The lattice is
+       given one more chance here with a relaxed entity match, because "who
+       badged in" does not contain the token `badge`. A relaxed match may SPEAK;
+       it may never register a fact, so anything carrying a reveal the player has
+       not had stays with the exact matcher above. */
+    if (!segs && this._llmFailed && (intent === "fact" || intent === "case")) {
+      const nearEnt = this.entityNear(low);
+      const L = nearEnt ? this.latticeLine(nearEnt) : null;
+      if (L && (!L.rev || G.facts[L.rev])) {
+        this._servedContent = true;
+        ns.latticeSaid[nearEnt] = true;
+        ns.unmatched = 0;
+        segs = this.compose(intent, [[L.text, L.tension]]);
+        composed = true;
+        tag = "ON " + this.V().entities[nearEnt].label.toUpperCase();
+        notes.push("model failed — relaxed knowledge lattice " + npc.id + " × " + nearEnt);
+      }
+    }
+
     if (!segs && intent !== "fact" && intent !== "case") {
-      const r = this.intentCore(intent, ent, npc, ns, bnk, low);
+      const r = this.intentCore(intent, ent, npc, ns, bnk, low, this.ladderSubject(low, m, ent, intent));
       segs = this.compose(intent, r.core, { noTail: r.noTail });
       tag = r.tag; cause = r.cause; composed = true;
       if (r.rev) reveals = reveals.concat([r.rev]);
@@ -2453,10 +2798,20 @@ class Component extends DCLogic {
       // A question that has just criticised the building gets answered by the
       // man defending it, not by the general-purpose brush-off.
       const instBank = this._instHit ? this.behaviour(npc.id).institutional_deflect : null;
+      /* The subject comes first. A refusal that names what it is refusing is a
+         person answering sideways; one that does not is a non sequitur wearing
+         the same clothes. The generic bank is what happens when no subject can
+         be got out of the question at all — a bare "hmm", a "right" — and there
+         it is the correct answer rather than the fallback. */
+      const subj = instBank && instBank.length ? null : this.ladderSubject(low, m, ent, intent);
+      const subjTpl = subj ? this.pick(bnk.subjectDeflect, step + 1) : "";
       const opener = instBank && instBank.length
         ? this.pick(instBank, step + 1)
-        : (this.pick(bnk.deflect, step + 1) || npc.deflect[0][0][0]);
+        : (subjTpl ? this.fillSubject(subjTpl, subj)
+                   : (this.pick(bnk.deflect, step + 1) || npc.deflect[0][0][0]));
       if (instBank && instBank.length) notes.push("institutional deflect bank served");
+      else if (subjTpl) notes.push("subject-aware deflect on `" + subj + "`");
+      else notes.push("no subject in the question — generic deflect");
       const core = [[opener, npc.baseline + 0.05]];
       this._nudgeStep = step;                     // the single emitter decides, at the end
       segs = this.compose(intent, core, { noTail: step >= 2 });
@@ -2904,7 +3259,187 @@ class Component extends DCLogic {
   };
 
   // ---------- flow ----------
-  go(scr) { this.G.scr = scr; this.up(); }
+  go(scr) {
+    const G = this.G;
+    G.scr = scr;
+    if (scr === "epilogue" && G.season === "s1" && G.verdict) {
+      if (G.verdict.type === "ending_miscarriage") {
+        G.seasonProgress.s1.miscarriageCount = (G.seasonProgress.s1.miscarriageCount || 0) + 1;
+        G.seasonProgress.s1.status = "closed_unsafe";
+        G.seasonProgress.s1.endingId = G.verdict.type;
+      } else {
+        G.seasonProgress.s1.status = "complete";
+        G.seasonProgress.s1.correct = G.verdict.win;
+        G.seasonProgress.s1.suspectAccused = G.verdict.accused;
+        G.seasonProgress.s1.contradictions = G.contras.length;
+        G.seasonProgress.s1.endingId = G.verdict.type;
+      }
+    }
+    this.up();
+  }
+  replayEp3 = () => {
+    const G = this.G;
+    G.seasonProgress.s1.miscarriageCount = (G.seasonProgress.s1.miscarriageCount || 0) + 1;
+    
+    // Wipe Ep3 state but retain Ep1/Ep2 facts
+    Object.keys(this.D.npcs).forEach(k => {
+      const npc = this.D.npcs[k];
+      if (npc.suspect && typeof npc.baseline === "number") {
+        npc.baseline = Math.max(0, npc.baseline - 0.15); // Colder
+      }
+      const ns = G.ns[k];
+      if (ns) {
+        ns.q = 0;
+        ns.calibrated = false;
+        ns.calibStats = { f: 0, c: 0, s: 0, cBase: 0 };
+        ns.trust = 0.5;
+        ns.topics = {};
+        ns.broken = false;
+        ns.counsel = null;
+      }
+    });
+
+    // Wipe contradictions found in Ep3
+    G.contras = G.contras.filter(c => c.ep !== 3);
+    G.strings = G.strings.filter(s => G.contras.some(c => (c.a === s.a && c.b === s.b) || (c.a === s.b && c.b === s.a)));
+
+    // Wipe accusation state
+    G.acc.made = {};
+    G.acc.attempts = 0;
+    G.acc.msg = null;
+    
+    G.verdict = null;
+    G.boardOpen = false;
+    G.epStats[3] = { f: 0, c: 0, q: 0 };
+    
+    G.ep = 3;
+    G.briefFor = 3;
+    G.scr = "brief";
+    
+    this.up();
+  };
+
+
+  playAgentIntro = () => {
+    const G = this.G;
+    G.agentSeen = true;
+    G.agentI = 0;
+    G.scr = 'agent';
+    this.revealAgentLines();
+  };
+  revealAgentLines = () => {
+    this.G.agentReady = false;
+    const b = agentIntro[this.G.agentI];
+    let acc = this.reduced ? 0 : 640;
+    const words = b.lines.map((line, li) => {
+      if (li === b.lines.length - 1 && b.lines.length > 1) acc += 400;
+      const ws = line.split(" ").map((w, wi) => ({ t: w, d: Math.round(acc + wi * 55) }));
+      acc += ws.length * 55 + 240;
+      return ws;
+    });
+    this.agentWords = words;
+    this.agentStart = (typeof performance !== "undefined" ? performance.now() : Date.now());
+    if (this.reduced) { this.G.agentReady = true; this.up(); return; }
+    this.after(acc + 600, () => { this.G.agentReady = true; this.up(); });
+    this.up();
+  };
+  nextAgentBeat = () => {
+    const G = this.G;
+    G.agentI++;
+    if (G.agentI >= agentIntro.length) {
+      G.scr = 'hub';
+    } else {
+      this.revealAgentLines();
+    }
+    this.up();
+  };
+
+  playInterstitialS2 = () => {
+    const G = this.G;
+    G.interstitialSeenS2 = true;
+    G.interstitialI = 0;
+    
+    // Dynamic logic for Beat 1
+    const beat1 = interstitialS2[0];
+    if (G.seasonProgress && G.seasonProgress.s1 && G.seasonProgress.s1.endingId === 'ending_thin') {
+      if (beat1.lines.length === 2) {
+        beat1.lines.push("His counsel has lodged an appeal. They are arguing that the case was built on a machine. They are not entirely wrong.");
+      }
+    } else {
+      if (beat1.lines.length > 2) {
+        beat1.lines.pop(); // remove if it was added previously and state changed
+      }
+    }
+
+    G.scr = 'interstitial';
+    this.revealInterstitialLines();
+  };
+  revealInterstitialLines = () => {
+    this.G.interstitialReady = false;
+    const b = interstitialS2[this.G.interstitialI];
+    let acc = this.reduced ? 0 : 640;
+    const words = b.lines.map((line, li) => {
+      if (li === b.lines.length - 1 && b.lines.length > 1) acc += 400;
+      const ws = line.split(" ").map((w, wi) => ({ t: w, d: Math.round(acc + wi * 55) }));
+      acc += ws.length * 55 + 240;
+      return ws;
+    });
+    this.interstitialWords = words;
+    this.interstitialStart = (typeof performance !== "undefined" ? performance.now() : Date.now());
+    if (this.reduced) { this.G.interstitialReady = true; this.up(); return; }
+    this.after(acc + 600, () => { this.G.interstitialReady = true; this.up(); });
+    this.up();
+  };
+  nextInterstitialBeat = () => {
+    const G = this.G;
+    G.interstitialI++;
+    if (G.interstitialI >= interstitialS2.length) {
+      this.playSeason2Real();
+    } else {
+      this.revealInterstitialLines();
+    }
+    this.up();
+  };
+
+  triggerMbeki = (season, callNum, onComplete) => {
+    const G = this.G;
+    G.scr = 'mbeki';
+    G.mbekiOnComplete = onComplete;
+    if (season === 's1') {
+      if (callNum === 1) {
+        G.mbekiText = "I see you're making progress. Is the instrument behaving itself?";
+        G.mbekiResponses = [{ label: "It's gathering data, ma'am.", val: null }];
+      } else if (callNum === 2) {
+        G.mbekiText = "Just a quiet word. The victim's family have engaged counsel. Be extremely careful what you put on the record.";
+        G.mbekiResponses = [{ label: "Understood.", val: null }];
+      }
+    } else if (season === 's2') {
+      if (callNum === 1) {
+        G.mbekiText = "Ardwick is a Met contractor. The press have the victim's name. Tread lightly.";
+        G.mbekiResponses = [{ label: "I will.", val: null }];
+      } else if (callNum === 2) {
+        G.mbekiText = "Iddon has a solicitor and a very good story. The Home Office have asked whether VERITAS was used. I have told them yes.";
+        G.mbekiResponses = [{ label: "It was.", val: null }];
+      } else if (callNum === 3) {
+        G.mbekiText = "The procurement decision for the wider rollout of VERITAS is in eleven days. You know what this is worth.";
+        G.mbekiResponses = [
+          { label: "I'll follow the evidence.", val: 'independent' },
+          { label: "Understood, ma'am.", val: 'compliant' }
+        ];
+      }
+    }
+    this.up();
+  };
+  resolveMbeki = (val) => {
+    const G = this.G;
+    if (val) {
+      if (!G.seasonProgress.s2) G.seasonProgress.s2 = {};
+      G.seasonProgress.s2.flag = val;
+    }
+    if (G.mbekiOnComplete) G.mbekiOnComplete();
+  };
+
+
   beginBack = () => { const G = this.G; G.backI = 0; G.backLines = 0; G.scr = "back"; this.revealLines(); this.up(); };
   openCaseFile = () => { const G = this.G; G.fromSelect = true; G.backI = 0; G.backLines = 0; G.scr = "back"; this.revealLines(); this.up(); };
   backTiming() {
@@ -3328,16 +3863,58 @@ class Component extends DCLogic {
     const accused = A.made.means ? A.made.means.a : A.made.timeline.a;
     const strength = this.caseStrength();
     const mult = D.counsel.tiers[G.maxTier].mult * (this.tierOf() === 3 ? 1.5 : 1);
+    
+    if (G.season === "s2") {
+      let type;
+      if (accused === "amara_cole") {
+        if (strength >= 0.7 && G.board.some(b => b.id === "door_log_2047") && G.board.some(b => b.id === "early_recovery")) {
+          type = "ending_clean_read";
+        } else {
+          type = "ending_partial";
+        }
+      } else if (accused === "tomas_iddon") {
+        type = "ending_scapegoat";
+      } else if (accused === "nils_brandt") {
+        type = "ending_procurement";
+      } else {
+        type = "ending_scapegoat"; // default fallback for S2 failure if somehow another is accused
+      }
+      G.verdict = { win: (type === "ending_clean_read"), type, accused, strength, mult, score: Math.round(strength * mult * 100), walked: (type !== "ending_clean_read") };
+      return this.go("verdict");
+    }
+
+    // Season 1 original logic
     if (accused === D.truth.killer) {
-      G.verdict = { win: true, accused, strength, mult, score: Math.round(strength * mult * 100) };
+      const type = strength >= 0.7 ? "ending_secured" : "ending_thin";
+      G.verdict = { win: true, type, accused, strength, mult, score: Math.round(strength * mult * 100) };
       return this.go("verdict");
     }
     if (A.attempts >= 2) {
-      G.verdict = { win: false, accused, strength, mult, score: 0, walked: true };
+      G.verdict = { win: false, type: "ending_miscarriage", accused, strength, mult, score: 0, walked: true };
       return this.go("verdict");
     }
     A.msg = "THE CROWN DECLINES TO CHARGE " + D.ev[accused].label.toUpperCase() + ". ONE ATTEMPT REMAINS. RUN THE STRINGS AGAIN.";
     this.up();
+  };
+
+  playSeason1 = () => { this.G.season = 's1'; this.D = window.FP_SEASONS.s1; this.VO = window.FP_SEASONS.s1.voice; this.G.scr = 'select'; this.up(); };
+  playSeason2 = () => {
+    if (!this.G.interstitialSeenS2) {
+      this.playInterstitialS2();
+    } else {
+      this.playSeason2Real();
+    }
+  };
+  playSeason2Real = () => {
+    this.G.season = 's2'; this.D = window.FP_SEASONS.s2; this.VO = window.FP_SEASONS.s2.voice; this.G.scr = 'select'; this.up();
+  };
+  
+  resetAll = () => {
+    if (window.confirm("Reset all seasons and progress? This cannot be undone.")) {
+      this.G = this.fresh();
+      this.G.scr = "hub";
+      this.up();
+    }
   };
 
   restart = () => {
@@ -3345,7 +3922,7 @@ class Component extends DCLogic {
     this.cliffI = this.recapI = this.backI2 = null;
     this.tms.forEach(clearTimeout); this.tms = [];
     this.pend = null;
-    this.G = this.fresh();
+    this.G = this.fresh(this.G || {});
     this.G.scr = "select";
     this.live.sup = 1;
     this.resetTraces(0.2);
@@ -3405,7 +3982,9 @@ class Component extends DCLogic {
     const narrowLeft = G.vw < 1100;
     const narrowRight = G.vw < 1280;
     const V = {
-      scr: { cold: G.scr === "cold", back: G.scr === "back", select: G.scr === "select", brief: G.scr === "brief", play: G.scr === "play", cliff: G.scr === "cliff", recap: G.scr === "recap", acc: G.scr === "acc", verdict: G.scr === "verdict" && !!G.verdict, season2: G.scr === "season2", debrief: G.scr === "debrief", epilogue: G.scr === "epilogue" },
+      hubBg: G.season === "s2" ? "./seasons/s2/img/hub_s2.jpg" : "./alibi_intro_bg.jpg",
+      agentBg: G.season === "s2" ? "./seasons/s2/img/hub_s1.jpg" : "./alibi_intro_bg.jpg",
+      scr: { agent: G.scr === "agent", interstitial: G.scr === "interstitial", mbeki: G.scr === "mbeki", cold: G.scr === "cold", back: G.scr === "back", select: G.scr === "select", brief: G.scr === "brief", play: G.scr === "play", cliff: G.scr === "cliff", recap: G.scr === "recap", acc: G.scr === "acc", verdict: G.scr === "verdict" && !!G.verdict, season2: G.scr === "season2", debrief: G.scr === "debrief", epilogue: G.scr === "epilogue" },
       ui, toggleBoard: this.toggleBoard, toSelect: this.toSelect, restart: this.restart, beginBack: this.beginBack, openCaseFile: this.openCaseFile,
       toggleHelp: this.toggleHelp, dismissHint: this.dismissHint, dismissCoach: this.dismissCoach, coach: G.coach,
       narrowLeft, narrowRight, railOpen: G.railOpen, veritasOpen: G.veritasOpen,
@@ -3500,6 +4079,43 @@ class Component extends DCLogic {
     V.toAcc = () => { this.buildAcc(); this.go("acc"); };
 
     // backstory
+    if (G.scr === "agent") {
+      const b = agentIntro[G.agentI];
+      V.agent = {
+        bg: b.bg,
+        ready: G.agentReady,
+        btn: G.agentI >= agentIntro.length - 1 ? "[ OPEN CASE FILE ]" : "CONTINUE",
+        lines: this.agentWords ? this.agentWords.map((line, li) => {
+          return {
+            text: line.map(w => w.t).join(" "),
+            css: `font-family:'Bodoni Moda',Didot,serif;font-size:24px;line-height:1.7;color:#d4d4d8;margin-bottom:12px;opacity:${t - this.agentStart > line[0].d ? 1 : 0};transition:opacity 0.6s ease-out`
+          };
+        }) : []
+      };
+    }
+    if (G.scr === "interstitial") {
+      const b = interstitialS2[G.interstitialI];
+      V.interstitial = {
+        bg: b.bg,
+        ready: G.interstitialReady,
+        btn: G.interstitialI >= interstitialS2.length - 1 ? "[ TAKE THE CALL ]" : "CONTINUE",
+        lines: this.interstitialWords ? this.interstitialWords.map((line, li) => {
+          return {
+            text: line.map(w => w.t).join(" "),
+            css: `font-family:'Bodoni Moda',Didot,serif;font-size:24px;line-height:1.7;color:#d4d4d8;margin-bottom:12px;opacity:${t - this.interstitialStart > line[0].d ? 1 : 0};transition:opacity 0.6s ease-out`
+          };
+        }) : []
+      };
+    }
+    if (G.scr === "mbeki") {
+      V.mbeki = {
+        text: G.mbekiText,
+        responses: (G.mbekiResponses || []).map(r => ({
+          label: r.label,
+          click: () => this.resolveMbeki(r.val)
+        }))
+      };
+    }
     if (G.scr === "back") {
       const b = D.backstory[G.backI] || { lines: [] };
       const red = this.reduced;
@@ -3841,31 +4457,67 @@ class Component extends DCLogic {
       };
     }
 
-    // verdict / season 2
+    // verdict rendering
     if (G.verdict) {
       const v = G.verdict, name = D.ev[v.accused].label.split(",")[0];
-      V.verdict = {
-        kicker: v.win ? "CROWN COURT · " + D.caseMeta.no : "THE CROWN DECLINES · " + D.caseMeta.no,
-        head: v.win ? "CONVICTED" : "WALKED",
-        colour: v.win ? "#e6dcc6" : "#c1121f",
-        sub: v.win ? name.toUpperCase() + " · MURDER · LIFE" : name.toUpperCase() + " LEAVES BY THE FRONT DOORS",
-        body: v.win
-          ? "He held it twice and gave it up on the third. The string held because the paper held: a badge swipe at twenty-one thirty-eight and a cable with his employer's throat printed on it."
-          : "You had the right instrument and the wrong person. Somewhere in the transcript a man told you where he was and the needle barely moved, because he was not frightened of you. He was frightened of the paperwork.",
-        stats: [
-          { k: "CASE STRENGTH", v: Math.round(v.strength * 100) + "%" },
-          { k: "COUNSEL FACED", v: "×" + v.mult.toFixed(1) },
-          { k: "CONTRADICTIONS", v: G.contras.length },
-          { k: "FINAL SCORE", v: v.score }
-        ],
-        btn: v.walked && !G.seenSeason2 ? "SIX WEEKS LATER" : "OPEN THE CASE REVIEW",
-        next: () => this.go(v.walked && !G.seenSeason2 ? "season2" : "debrief")
-      };
-      V.season = {
-        kicker: "SIX WEEKS LATER · MERIDIAN DATA GROUP",
-        body: "The badge that opened the garage at twenty-one thirty-eight opens it again on a Tuesday in March, and this time there is nobody at the desk at all.",
-        next: () => { G.seenSeason2 = true; this.go("debrief"); }
-      };
+      if (G.season === "s2") {
+        let h = "", sub = "", b = "", col = "#c1121f", k = v.win ? "CROWN COURT · " + D.caseMeta.no : "THE CROWN DECLINES · " + D.caseMeta.no;
+        if (v.type === "ending_clean_read") {
+          col = "#e6dcc6"; h = "CONVICTED"; sub = "DR AMARA COLE · MURDER · LIFE";
+          b = "You closed the loop. The logs matched the audit and the audit matched the motive. She did not panic, she did not scream, and she did not get away with it.";
+        } else if (v.type === "ending_partial") {
+          h = "CHARGED"; sub = "DR AMARA COLE · PERVERTING THE COURSE OF JUSTICE";
+          b = "The CPS declined the murder charge. Without the door logs, the Iddon file only proves she had a motive, not an opportunity. She keeps her registration.";
+        } else if (v.type === "ending_scapegoat") {
+          h = "CHARGED"; sub = "TOMAS IDDON · MURDER";
+          b = "He goes back inside. A second wrongful conviction, by the same instrument, on the same man. You measured his trauma and called it a lie.";
+        } else if (v.type === "ending_procurement") {
+          h = "WALKED"; sub = "NILS BRANDT LEAVES BY THE FRONT DOORS";
+          b = "Fraud charges stick, murder does not. The case stays open. He sweated through his shirt about a severance clause and you read it as blood.";
+        }
+        
+        let mbekiFlag = "";
+        if (!v.win && G.compliant) {
+          mbekiFlag = " The procurement decision went through on schedule.";
+        }
+        
+        V.verdict = {
+          kicker: k, head: h, colour: col, sub: sub,
+          body: b + mbekiFlag + "\n\nDr Cole gave forensic evidence in one hundred and forty cases.\nR v Hale was one of them.\nHis appeal is listed for March.",
+          stats: [
+            { k: "CASE STRENGTH", v: Math.round(v.strength * 100) + "%" },
+            { k: "COUNSEL FACED", v: "×" + v.mult.toFixed(1) },
+            { k: "CONTRADICTIONS", v: G.contras.length },
+            { k: "FINAL SCORE", v: v.score }
+          ],
+          btn: "OPEN THE CASE REVIEW",
+          next: () => this.go("debrief")
+        };
+      } else {
+        // Season 1 original
+        V.verdict = {
+          kicker: v.win ? "CROWN COURT · " + D.caseMeta.no : "THE CROWN DECLINES · " + D.caseMeta.no,
+          head: v.win ? "CONVICTED" : "WALKED",
+          colour: v.win ? "#e6dcc6" : "#c1121f",
+          sub: v.win ? name.toUpperCase() + " · MURDER · LIFE" : name.toUpperCase() + " LEAVES BY THE FRONT DOORS",
+          body: v.win
+            ? "He held it twice and gave it up on the third. The string held because the paper held: a badge swipe at twenty-one thirty-eight and a cable with his employer's throat printed on it."
+            : "You had the right instrument and the wrong person. Somewhere in the transcript a man told you where he was and the needle barely moved, because he was not frightened of you. He was frightened of the paperwork.",
+          stats: [
+            { k: "CASE STRENGTH", v: Math.round(v.strength * 100) + "%" },
+            { k: "COUNSEL FACED", v: "×" + v.mult.toFixed(1) },
+            { k: "CONTRADICTIONS", v: G.contras.length },
+            { k: "FINAL SCORE", v: v.score }
+          ],
+          btn: v.walked && !G.seenSeason2 ? "SIX WEEKS LATER" : "OPEN THE CASE REVIEW",
+          next: () => this.go(v.walked && !G.seenSeason2 ? "season2" : "debrief")
+        };
+        V.season = {
+          kicker: "SIX WEEKS LATER · MERIDIAN DATA GROUP",
+          body: "The badge that opened the garage at twenty-one thirty-eight opens it again on a Tuesday in March, and this time there is nobody at the desk at all.",
+          next: () => { G.seenSeason2 = true; this.go("debrief"); }
+        };
+      }
     }
 
     // debrief
@@ -3915,6 +4567,7 @@ class Component extends DCLogic {
       const unasked = mot.filter((r) => r.m.strength !== "none" && !r.asked).length;
       const loudInnocent = mot.find((r) => !r.m.real && r.peak > 0 && r.peak >= topPeak);
       V.deb = {
+        isSeason2: G.season === "s2",
         motives,
         motiveLead: D.motiveLead || "",
         motiveClose: (wrongOne
@@ -3924,9 +4577,16 @@ class Component extends DCLogic {
           + (unasked ? " " + unasked + " of them you never questioned at all." : ""),
         wrongOne: !!wrongOne,
         p1css: "border:1px solid " + (wrongOne ? "#a4161a" : "#27272a") + ";background:" + (wrongOne ? "#120a0c" : "#0e0e11") + ";padding:24px;margin-bottom:26px",
-        p1lead: wrongOne
-          ? "You charged the person the machine shouted loudest about. Here is what the machine was shouting about."
-          : "Every reading above 0.70 that you acted on, with the cause the instrument could not print.",
+        p1lead: (G.verdict && G.verdict.type === 'ending_miscarriage' && G.season !== 's2')
+          ? "An innocent person was charged with murder. These are the readings you acted on."
+          : (G.verdict && G.verdict.type === 'ending_scapegoat')
+            ? "An innocent man was charged with murder. These are the readings you acted on."
+          : wrongOne
+            ? "You charged the person the machine shouted loudest about. Here is what the machine was shouting about."
+            : "Every reading above 0.70 that you acted on, with the cause the instrument could not print.",
+        isMiscarriage: G.verdict && G.verdict.type === 'ending_miscarriage',
+        reopenBtn: (G.seasonProgress && G.seasonProgress.s1 && G.seasonProgress.s1.miscarriageCount >= 1) ? "CONTINUE TO EPILOGUE ▸" : "[ THE CASE IS REOPENED ]",
+        doReopen: (G.seasonProgress && G.seasonProgress.s1 && G.seasonProgress.s1.miscarriageCount >= 1) ? () => this.go("epilogue") : this.replayEp3,
         peaks: peaks.map((p, i) => ({
           head: p.at + " — " + p.short + " SPIKED TO " + p.val.toFixed(2) + (i === 0 && wrongOne ? "  ← YOU CHARGED THIS ONE" : ""),
           quote: "“" + p.on + "…”",
@@ -3967,8 +4627,19 @@ class Component extends DCLogic {
 </script>
 <script>
 (async () => {
-  const imgs = ["alibi_intro_victim.jpg","alibi_intro_you.jpg","alibi_intro_instrument.jpg",
-                "alibi_bg_ep1.jpg","alibi_bg_ep2.jpg","alibi_bg_ep3.jpg"];
+  let isS2 = false;
+  try {
+    const st = JSON.parse(localStorage.getItem("alibi_state"));
+    if (st && st.season === "s2") isS2 = true;
+  } catch (e) {}
+
+  let imgs = isS2 
+    ? ["seasons/s2/img/s2_intro_scene.jpg", "seasons/s2/img/s2_intro_victim.jpg", "seasons/s2/img/s2_intro_instrument.jpg",
+       "seasons/s2/img/s2_bg_ep1.jpg", "seasons/s2/img/s2_bg_ep2.jpg", "seasons/s2/img/s2_bg_ep3.jpg", "seasons/s2/img/s2_bg_ep3_lawyer.jpg",
+       "seasons/s2/img/hub_s1.jpg", "seasons/s2/img/hub_s2.jpg"]
+    : ["alibi_intro_victim.jpg", "alibi_intro_you.jpg", "alibi_intro_instrument.jpg",
+       "alibi_bg_ep1.jpg", "alibi_bg_ep2.jpg", "alibi_bg_ep3.jpg", "alibi_intro_bg.jpg"];
+       
   for (const s of imgs) {
     const i = new Image();
     i.src = s;
