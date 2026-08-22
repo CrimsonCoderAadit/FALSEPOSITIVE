@@ -299,3 +299,5 @@ window.FP_SEASONS.s2.voice = (function () {
   };
 
 })();
+
+window.dispatchEvent(new Event("fp-voice-ready"));

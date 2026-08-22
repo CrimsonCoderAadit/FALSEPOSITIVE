@@ -389,3 +389,4 @@ window.FP_SEASONS.s2 = {
     }
   };
 })(window.FP_SEASONS.s2);
+window.dispatchEvent(new Event("fp-data-ready"));

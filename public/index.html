@@ -1400,6 +1400,8 @@ class Component extends DCLogic {
     const boot = () => {
       if (!window.FP_SEASONS) return false;
       if (this.G.season) {
+        if (!window.FP_SEASONS[this.G.season]) return false;
+        if (!window.FP_SEASONS[this.G.season].voice) return false;
         this.D = window.FP_SEASONS[this.G.season];
         this.VO = window.FP_SEASONS[this.G.season].voice;
       } else {
@@ -1943,7 +1945,7 @@ class Component extends DCLogic {
   touchIdle() { this.G.idleAt = Date.now(); }
 
   // ---------- voice: intent, lattice, trust, rating ----------
-  V() { return this.VO || window.FP_VOICE; }
+  V() { return this.VO || (this.G.season && window.FP_SEASONS[this.G.season] && window.FP_SEASONS[this.G.season].voice) || window.FP_VOICE; }
   bank(id) { const V = this.V(); return (V && V.banks[id]) || {}; }
   pick(arr, k) {
     if (!arr || !arr.length) return "";
