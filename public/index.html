@@ -1,12 +1,11 @@
-<title>FALSE POSITIVE — The Black Box Murders</title>
+<title>FALSE POSITIVE</title>
 <html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
 <script src="./blur.js"></script>
-<link rel="preload" as="image" href="alibi_intro_bg.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="alibi_intro_scene.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="img/series_bg.jpg" fetchpriority="high">
 </head>
 <body>
 <x-dc>
@@ -65,17 +64,16 @@ button{cursor:pointer}
 <div style="height:100vh;width:100%;overflow:hidden;background:#09090b;color:#e4e4e7;font-family:'Cormorant Garamond',serif;position:relative">
 
 <sc-if value="{{ scr.cold }}" hint-placeholder-val="{{ true }}">
-<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(23,23,28,0.85) 0%,rgba(9,9,11,0.95) 70%), url('{{ blurFor(hubBg) }}') center/cover no-repeat; filter:blur(10px); transform:scale(1.05)"></div>
-<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(23,23,28,0.85) 0%,rgba(9,9,11,0.95) 70%), url('{{ hubBg }}') center/cover no-repeat; opacity:{{ isLoaded(hubBg) ? 1 : 0 }}; transition: opacity 0.4s ease-out"></div>
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(23,23,28,0.85) 0%,rgba(9,9,11,0.95) 70%), url('{{ blurFor(seriesBg) }}') center/cover no-repeat; filter:blur(10px); transform:scale(1.05)"></div>
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(23,23,28,0.85) 0%,rgba(9,9,11,0.95) 70%), url('{{ seriesBg }}') center/cover no-repeat; opacity:{{ isLoaded(seriesBg) ? 1 : 0 }}; transition: opacity 0.4s ease-out"></div>
 <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden">
   <div style="position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.035) 0px,rgba(255,255,255,.035) 1px,transparent 1px,transparent 3px);pointer-events:none"></div>
   <div style="position:absolute;left:0;right:0;height:120px;background:linear-gradient(to bottom,transparent,rgba(193,18,31,.10),transparent);animation:scan 4.5s linear infinite;pointer-events:none"></div>
-  <div style="font-family:'Outfit',sans-serif;text-transform:uppercase;letter-spacing:.34em;font-size:11px;color:#8b8378;margin-bottom:26px">{{ force }} &nbsp;·&nbsp; {{ caseNo }} &nbsp;·&nbsp; D.I. BEN EVEREST</div>
   <div style="font-family:'Bodoni Moda',Didot,serif;font-size:96px;line-height:.9;letter-spacing:.02em;color:#f4efe5;animation:glitch 5s steps(1) infinite;text-align:center">FALSE P<span style="color:#c1121f">O</span>SITIVE</div>
   <div style="width:420px;height:1px;background:linear-gradient(to right,transparent,#a4161a,transparent);margin:26px 0 20px"></div>
-  <div style="font-family:'Outfit',sans-serif;text-transform:uppercase;letter-spacing:.5em;font-size:14px;color:#d4d4d8">{{ D ? D.title : "THE BLACK BOX MURDERS" }}</div>
-  <div style="margin-top:44px;max-width:520px;text-align:center;font-size:16px;line-height:1.75;color:#a1a1aa">{{ D ? D.caseMeta.intro : "Loading..." }}</div>
-  <button onClick="{{ beginBack }}" style="margin-top:44px;background:#a4161a;border:none;padding:14px 30px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.24em;color:#f6f1e7;text-transform:uppercase">PRESS SPACE TO BEGIN</button>
+  <div style="font-family:'Outfit',sans-serif;text-transform:uppercase;letter-spacing:.5em;font-size:12px;color:#71717a">A SERIES</div>
+  <div style="margin-top:44px;max-width:520px;text-align:center;font-size:16px;line-height:1.75;color:#a1a1aa;font-style:italic">"Every instrument tells you something. Not all of it is true."</div>
+  <button onClick="{{ beginSeries }}" style="margin-top:44px;background:#a4161a;border:none;padding:14px 30px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.24em;color:#f6f1e7;text-transform:uppercase">PRESS SPACE TO BEGIN</button>
 </div>
 </sc-if>
 
@@ -273,8 +271,8 @@ button{cursor:pointer}
   <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;border-bottom:1px solid #27272a;padding-bottom:22px">
     <div>
       <div style="font-family:'Bodoni Moda',Didot,serif;font-size:32px;color:#f4efe5">FALSE P<span style="color:#c1121f">O</span>SITIVE</div>
-      <div style="font-family:'Outfit',sans-serif;text-transform:uppercase;letter-spacing:.26em;font-size:10px;color:#71717a;margin-top:2px">THE BLACK BOX MURDERS · SERIES 1</div>
-      <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.24em;color:#a1a1aa;text-transform:uppercase;margin-top:10px">{{ caseNo }} · {{ victim }} · KILLED 21:40 · FOUND 23:10</div>
+      <div style="font-family:'Outfit',sans-serif;text-transform:uppercase;letter-spacing:.26em;font-size:10px;color:#71717a;margin-top:2px">{{ seasonTitle }}</div>
+      <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.24em;color:#a1a1aa;text-transform:uppercase;margin-top:10px">{{ caseMetaLine }}</div>
     </div>
     <div style="display:flex;align-items:center;gap:14px">
       <div style="text-align:right">
@@ -286,7 +284,7 @@ button{cursor:pointer}
     </div>
   </div>
 
-  <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.3em;color:#a1a1aa;margin:34px 0 18px;text-transform:uppercase;text-align:center">SERIES 1 — THREE EPISODES</div>
+  <div style="font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.3em;color:#a1a1aa;margin:34px 0 18px;text-transform:uppercase;text-align:center">{{ seriesEpHeader }}</div>
   <div style="display:flex;gap:20px;align-items:stretch;flex-wrap:wrap;justify-content:center">
     <sc-for list="{{ eps }}" as="e" hint-placeholder-count="3">
       <div style="width:320px;min-height:340px;background:#131316;border:1px solid #27272a;display:flex;flex-direction:column;{{ e.anim }}">
@@ -1057,7 +1055,9 @@ button{cursor:pointer}
 
 
 <sc-if value="{{ scr.hub }}">
-<div style="position:absolute;inset:0;background:#050505;display:flex;flex-direction:column;align-items:center;padding:60px 40px;overflow-y:auto">
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.7),rgba(5,5,6,0.92)), url('{{ blurFor(seriesBg) }}') center/cover no-repeat; filter:blur(10px); transform:scale(1.05)"></div>
+<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(12,12,15,0.7),rgba(5,5,6,0.92)), url('{{ seriesBg }}') center/cover no-repeat; opacity:{{ isLoaded(seriesBg) ? 1 : 0 }}; transition: opacity 0.4s ease-out"></div>
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:60px 40px;overflow-y:auto">
   <div style="font-family:'Outfit',sans-serif;font-size:12px;letter-spacing:.4em;color:#8b8378;text-transform:uppercase;margin-bottom:40px">FALSE POSITIVE SERIES</div>
   
   <div style="width:100%;max-width:800px;display:flex;flex-direction:column;gap:30px">
@@ -1077,18 +1077,18 @@ button{cursor:pointer}
       </div>
     </div>
     
-    <div style="background:#0e0e11;border:1px solid #27272a;padding:30px;display:flex;flex-direction:column;gap:15px;opacity:{{ seasonProgress.s1.status === 'complete' && seasonProgress.s1.correct ? 1 : 0.5 }}">
+    <div style="background:#0e0e11;border:1px solid #27272a;padding:30px;display:flex;flex-direction:column;gap:15px;opacity:{{ s2Unlocked ? 1 : 0.5 }}">
       <div style="font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#d9a34b;text-transform:uppercase">SEASON 2</div>
       <div style="font-family:'Bodoni Moda',Didot,serif;font-size:36px;color:#f4efe5">A Clean Reading</div>
-      <sc-if value="{{ seasonProgress.s1.status === 'complete' && seasonProgress.s1.correct }}">
+      <sc-if value="{{ s2Unlocked }}">
         <div style="font-size:16px;line-height:1.6;color:#a1a1aa">The instrument has measured a homicide. Now it must measure an accident.</div>
         <div style="display:flex;gap:15px;margin-top:15px">
           <button onClick="{{ playSeason2 }}" style="background:#a4161a;border:none;padding:12px 24px;font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:.2em;color:#f6f1e7;text-transform:uppercase">PLAY CASE</button>
         </div>
       </sc-if>
-      <sc-else>
+      <sc-if value="{{ !s2Unlocked }}">
         <div style="font-size:16px;line-height:1.6;color:#52525b">LOCKED. Complete Season 1 with a correct verdict to unlock.</div>
-      </sc-else>
+      </sc-if>
     </div>
     
     <div style="margin-top: 30px; text-align: center;">
@@ -1100,6 +1100,57 @@ button{cursor:pointer}
 </sc-if>
 
 </x-dc>
+<script>
+  const agentIntro = [
+    { lines: [
+      "METROPOLITAN POLICE · SERIOUS CRIME",
+      "You are Detective Inspector Ben Everest.",
+      "You transferred into Serious Crime four months ago.",
+      "Long enough to know which doors stick.",
+      "Not long enough for anyone to have decided about you."
+    ], bg: "./img/series_bg.jpg" },
+    { lines: [
+      "Which is why they gave you this.",
+      "VERITAS reads stress in real time and draws it as a waveform.",
+      "The department calls it decision support.",
+      "Everyone else calls it a lie detector.",
+      "You are the fourth officer cleared to use it.",
+      "Nobody has told you what happened to the other three."
+    ], bg: "./img/series_bg.jpg" },
+    { lines: [
+      "Two cases are open on your desk.",
+      "You are being assessed on both.",
+      "So is the machine."
+    ], bg: "./img/series_bg.jpg" }
+  ];
+
+  const interstitialS2 = [
+    { lines: [
+      "Marcus Hale was convicted in the spring. Eleven years.",
+      "He did not look at you once across the courtroom.",
+    ], bg: "./img/series_bg.jpg" },
+    { lines: [
+      "VERITAS came out of pilot in June. Fourteen forces now.",
+      "A procurement figure with a great many noughts in it.",
+      "Your case review is in the appendix of the business case.",
+      "They quoted the part where it worked."
+    ], bg: "./img/series_bg.jpg" },
+    { lines: [
+      "You wrote that the instrument reads arousal, not guilt.",
+      "That an innocent woman with something small to hide will read louder than a murderer.",
+      "Somebody thanked you for your candour and did not include it."
+    ], bg: "./img/series_bg.jpg" },
+    { lines: [
+      "You are still in Serious Crime. You have a desk by the window now.",
+      "The Copper Room closed in August. You never went."
+    ], bg: "./img/series_bg.jpg" },
+    { lines: [
+      "22:41. Southwark.",
+      "A woman is dead in a freezer inside a forensic laboratory.",
+      "One of the people who found her gave evidence in your last case."
+    ], bg: "./img/series_bg.jpg" }
+  ];
+</script>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
 class Component extends DCLogic {
   state = { v: 0 };
@@ -1121,8 +1172,8 @@ class Component extends DCLogic {
 
   fresh(preserve = {}) {
     return {
-      season: preserve.season || 's1',
-      seasonProgress: preserve.seasonProgress || { s1: { status: 'unplayed' }, s2: { status: 'unplayed' } },
+      season: preserve.season || null,
+      seasonProgress: preserve.seasonProgress || { s1: { status: 'unplayed', seenBackstory: false }, s2: { status: 'unplayed', seenBackstory: false } },
       scr: "cold", backI: 0, backLines: 0, briefFor: 1, recapOf: 1,
       ep: 1, npcId: null, boardOpen: false, input: "",
       facts: {}, board: [], ns: {}, lines: {}, quotes: {},
@@ -1134,6 +1185,7 @@ class Component extends DCLogic {
       epStats: { 1: { f: 0, c: 0, q: 0 }, 2: { f: 0, c: 0, q: 0 }, 3: { f: 0, c: 0, q: 0 } },
       objDone: {}, objFlash: {}, help: false, hintSeen: {}, hintFor: 0,
       booting: false, bootDone: false, coach: null, coachDone: false,
+      agentReturnTo: null,
       // Character dossier. `met` is first contact; `dos` is the set of unlock
       // ids established so far, in discovery order, per character. Nothing in
       // here is ever read by scoring or by the accusation — it is a record of
@@ -1157,11 +1209,17 @@ class Component extends DCLogic {
 
   // ---------- lifecycle ----------
   componentDidMount() {
+    window.FP = this;
     this.reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     const boot = () => {
       if (!window.FP_SEASONS) return false;
-      this.D = window.FP_SEASONS[this.G.season];
-      this.VO = window.FP_SEASONS[this.G.season].voice;
+      if (this.G.season) {
+        this.D = window.FP_SEASONS[this.G.season];
+        this.VO = window.FP_SEASONS[this.G.season].voice;
+      } else {
+        this.D = null;
+        this.VO = null;
+      }
       this.resetTraces(0.2);
 
       this.up();
@@ -1208,7 +1266,9 @@ class Component extends DCLogic {
       if ((e.key === "d" || e.key === "D") && (G.scr === "play" || G.scr === "select")) { e.preventDefault(); this.toggleDossier(); }
       if (e.key === "Backspace" && G.scr === "back") { e.preventDefault(); this.backPrev(); return; }
       if (e.key === " " || e.key === "Enter") {
-        if (G.scr === "cold") { e.preventDefault(); this.beginBack(); }
+        if (G.scr === "cold") { e.preventDefault(); this.beginSeries(); }
+        else if (G.scr === "agent") { e.preventDefault(); if (G.agentReady) this.nextAgentBeat(); }
+        else if (G.scr === "interstitial") { e.preventDefault(); if (G.interstitialReady) this.nextInterstitialBeat(); }
         else if (G.scr === "back") { e.preventDefault(); this.backNext(); }
         else if (G.scr === "brief") { e.preventDefault(); this.beginPlay(); }
         else if (G.scr === "cliff") { e.preventDefault(); this.cliffSkip(); }
@@ -3324,6 +3384,7 @@ class Component extends DCLogic {
     const G = this.G;
     G.agentSeen = true;
     G.agentI = 0;
+    G.agentReturnTo = 'hub';
     G.scr = 'agent';
     this.revealAgentLines();
   };
@@ -3347,7 +3408,9 @@ class Component extends DCLogic {
     const G = this.G;
     G.agentI++;
     if (G.agentI >= agentIntro.length) {
-      G.scr = 'hub';
+      G.agentSeen = true;
+      G.scr = G.agentReturnTo || 'hub';
+      G.agentReturnTo = null;
     } else {
       this.revealAgentLines();
     }
@@ -3394,7 +3457,11 @@ class Component extends DCLogic {
     const G = this.G;
     G.interstitialI++;
     if (G.interstitialI >= interstitialS2.length) {
-      this.playSeason2Real();
+      this.G.backI = 0;
+      this.G.backLines = 0;
+      this.G.fromSelect = false;
+      this.G.scr = 'back';
+      this.revealLines();
     } else {
       this.revealInterstitialLines();
     }
@@ -3440,6 +3507,14 @@ class Component extends DCLogic {
   };
 
 
+  beginSeries = () => {
+    const G = this.G;
+    G.agentI = 0;
+    G.agentReturnTo = null;
+    G.scr = "agent";
+    this.revealAgentLines();
+    this.up();
+  };
   beginBack = () => { const G = this.G; G.backI = 0; G.backLines = 0; G.scr = "back"; this.revealLines(); this.up(); };
   openCaseFile = () => { const G = this.G; G.fromSelect = true; G.backI = 0; G.backLines = 0; G.scr = "back"; this.revealLines(); this.up(); };
   backTiming() {
@@ -3897,16 +3972,48 @@ class Component extends DCLogic {
     this.up();
   };
 
-  playSeason1 = () => { this.G.season = 's1'; this.D = window.FP_SEASONS.s1; this.VO = window.FP_SEASONS.s1.voice; this.G.scr = 'select'; this.up(); };
-  playSeason2 = () => {
-    if (!this.G.interstitialSeenS2) {
-      this.playInterstitialS2();
+  playSeason1 = () => {
+    this.G.season = 's1';
+    this.D = window.FP_SEASONS.s1;
+    this.VO = window.FP_SEASONS.s1.voice;
+    if (!this.G.seasonProgress.s1.seenBackstory) {
+      this.G.seasonProgress.s1.seenBackstory = true;
+      this.G.backI = 0;
+      this.G.backLines = 0;
+      this.G.fromSelect = false;
+      this.G.scr = 'back';
+      this.revealLines();
     } else {
-      this.playSeason2Real();
+      this.G.scr = 'select';
     }
+    this.up();
+  };
+  playSeason2 = () => {
+    this.G.season = 's2';
+    this.D = window.FP_SEASONS.s2;
+    this.VO = window.FP_SEASONS.s2.voice;
+    if (!this.G.seasonProgress.s2.seenBackstory) {
+      this.G.seasonProgress.s2.seenBackstory = true;
+      if (!this.G.interstitialSeenS2) {
+        this.playInterstitialS2();
+      } else {
+        this.G.backI = 0;
+        this.G.backLines = 0;
+        this.G.fromSelect = false;
+        this.G.scr = 'back';
+        this.revealLines();
+      }
+    } else {
+      this.G.scr = 'select';
+    }
+    this.up();
   };
   playSeason2Real = () => {
-    this.G.season = 's2'; this.D = window.FP_SEASONS.s2; this.VO = window.FP_SEASONS.s2.voice; this.G.scr = 'select'; this.up();
+    this.G.season = 's2';
+    this.D = window.FP_SEASONS.s2;
+    this.VO = window.FP_SEASONS.s2.voice;
+    this.G.scr = 'select';
+    this.up();
   };
   
   resetAll = () => {
@@ -3981,11 +4088,22 @@ class Component extends DCLogic {
     // objections, or any other game rule, only which markup/CSS renders.
     const narrowLeft = G.vw < 1100;
     const narrowRight = G.vw < 1280;
+    const seriesBg = "./img/series_bg.jpg";
     const V = {
-      hubBg: G.season === "s2" ? "./seasons/s2/img/hub_s2.jpg" : "./alibi_intro_bg.jpg",
-      agentBg: G.season === "s2" ? "./seasons/s2/img/hub_s1.jpg" : "./alibi_intro_bg.jpg",
-      scr: { agent: G.scr === "agent", interstitial: G.scr === "interstitial", mbeki: G.scr === "mbeki", cold: G.scr === "cold", back: G.scr === "back", select: G.scr === "select", brief: G.scr === "brief", play: G.scr === "play", cliff: G.scr === "cliff", recap: G.scr === "recap", acc: G.scr === "acc", verdict: G.scr === "verdict" && !!G.verdict, season2: G.scr === "season2", debrief: G.scr === "debrief", epilogue: G.scr === "epilogue" },
-      ui, toggleBoard: this.toggleBoard, toSelect: this.toSelect, restart: this.restart, beginBack: this.beginBack, openCaseFile: this.openCaseFile,
+      seriesBg,
+      hubBg: seriesBg,
+      agentBg: seriesBg,
+      scr: { agent: G.scr === "agent", interstitial: G.scr === "interstitial", mbeki: G.scr === "mbeki", cold: G.scr === "cold", back: G.scr === "back", select: G.scr === "select", brief: G.scr === "brief", play: G.scr === "play", cliff: G.scr === "cliff", recap: G.scr === "recap", acc: G.scr === "acc", verdict: G.scr === "verdict" && !!G.verdict, season2: G.scr === "season2", debrief: G.scr === "debrief", epilogue: G.scr === "epilogue", hub: G.scr === "hub" },
+      ui, toggleBoard: this.toggleBoard, toSelect: this.toSelect, restart: this.restart, beginSeries: this.beginSeries, beginBack: this.beginBack, openCaseFile: this.openCaseFile,
+      seasonProgress: G.seasonProgress,
+      s2Unlocked: !!(G.seasonProgress && G.seasonProgress.s1 && G.seasonProgress.s1.status === 'complete' && G.seasonProgress.s1.correct),
+      seasonTitle: D ? (D.title.toUpperCase() + " · SERIES " + (D.number || 1)) : "",
+      caseMetaLine: D ? (D.caseMeta.no + " · " + D.caseMeta.victim + " · KILLED " + D.caseMeta.killed + " · FOUND " + D.caseMeta.found) : "",
+      seriesEpHeader: D ? ("SERIES " + (D.number || 1) + " — THREE EPISODES") : "",
+      playSeason1: this.playSeason1,
+      playSeason2: this.playSeason2,
+      playAgentIntro: this.playAgentIntro,
+      resetAll: this.resetAll,
       toggleHelp: this.toggleHelp, dismissHint: this.dismissHint, dismissCoach: this.dismissCoach, coach: G.coach,
       narrowLeft, narrowRight, railOpen: G.railOpen, veritasOpen: G.veritasOpen,
       toggleRail: this.toggleRail, closeRail: this.closeRail, toggleVeritas: this.toggleVeritas,
@@ -4016,6 +4134,58 @@ class Component extends DCLogic {
       openDossier: this.toggleDossier, closeDossier: this.closeDossier,
       demoMode: G.demo, thinking: null
     };
+
+    V.blurFor = (img) => {
+      const src = (img || "").replace('./', '');
+      return window.FP_BLUR && window.FP_BLUR[src] ? window.FP_BLUR[src] : img;
+    };
+    V.isLoaded = (img) => {
+      const src = (img || "").replace('./', '');
+      if (window.FP_BLUR && !window.FP_BLUR[src]) return true;
+      return !!this.G.loadedImg[src];
+    };
+
+    const nowTime = (typeof performance !== "undefined" ? performance.now() : Date.now());
+    const t = nowTime;
+
+    if (G.scr === "agent") {
+      const b = agentIntro[G.agentI] || agentIntro[0];
+      V.agent = {
+        bg: b.bg,
+        ready: G.agentReady,
+        btn: G.agentI >= agentIntro.length - 1 ? "[ OPEN CASE FILE ]" : "CONTINUE",
+        lines: this.agentWords ? this.agentWords.map((line, li) => {
+          return {
+            text: line.map(w => w.t).join(" "),
+            css: `font-family:'Bodoni Moda',Didot,serif;font-size:24px;line-height:1.7;color:#d4d4d8;margin-bottom:12px;opacity:${(this.reduced || t - (this.agentStart || 0) > line[0].d) ? 1 : 0};transition:opacity 0.6s ease-out`
+          };
+        }) : []
+      };
+    }
+    if (G.scr === "interstitial") {
+      const b = interstitialS2[G.interstitialI] || interstitialS2[0];
+      V.interstitial = {
+        bg: b.bg,
+        ready: G.interstitialReady,
+        btn: G.interstitialI >= interstitialS2.length - 1 ? "[ TAKE THE CALL ]" : "CONTINUE",
+        lines: this.interstitialWords ? this.interstitialWords.map((line, li) => {
+          return {
+            text: line.map(w => w.t).join(" "),
+            css: `font-family:'Bodoni Moda',Didot,serif;font-size:24px;line-height:1.7;color:#d4d4d8;margin-bottom:12px;opacity:${(this.reduced || t - (this.interstitialStart || 0) > line[0].d) ? 1 : 0};transition:opacity 0.6s ease-out`
+          };
+        }) : []
+      };
+    }
+    if (G.scr === "mbeki") {
+      V.mbeki = {
+        text: G.mbekiText,
+        responses: (G.mbekiResponses || []).map(r => ({
+          label: r.label,
+          click: () => this.resolveMbeki(r.val)
+        }))
+      };
+    }
+
     if (!D) return V;
 
     // ---------- character dossier ----------
@@ -4628,17 +4798,23 @@ class Component extends DCLogic {
 <script>
 (async () => {
   let isS2 = false;
+  let isS1 = false;
   try {
     const st = JSON.parse(localStorage.getItem("alibi_state"));
     if (st && st.season === "s2") isS2 = true;
+    else if (st && st.season === "s1") isS1 = true;
   } catch (e) {}
 
-  let imgs = isS2 
-    ? ["seasons/s2/img/s2_intro_scene.jpg", "seasons/s2/img/s2_intro_victim.jpg", "seasons/s2/img/s2_intro_instrument.jpg",
-       "seasons/s2/img/s2_bg_ep1.jpg", "seasons/s2/img/s2_bg_ep2.jpg", "seasons/s2/img/s2_bg_ep3.jpg", "seasons/s2/img/s2_bg_ep3_lawyer.jpg",
-       "seasons/s2/img/hub_s1.jpg", "seasons/s2/img/hub_s2.jpg"]
-    : ["alibi_intro_victim.jpg", "alibi_intro_you.jpg", "alibi_intro_instrument.jpg",
-       "alibi_bg_ep1.jpg", "alibi_bg_ep2.jpg", "alibi_bg_ep3.jpg", "alibi_intro_bg.jpg"];
+  let imgs = [];
+  if (isS2) {
+    imgs = ["seasons/s2/img/s2_intro_scene.jpg", "seasons/s2/img/s2_intro_victim.jpg", "seasons/s2/img/s2_intro_instrument.jpg",
+       "seasons/s2/img/s2_bg_ep1.jpg", "seasons/s2/img/s2_bg_ep2.jpg", "seasons/s2/img/s2_bg_ep3.jpg", "seasons/s2/img/s2_bg_ep3_lawyer.jpg"];
+  } else if (isS1) {
+    imgs = ["alibi_intro_victim.jpg", "alibi_intro_you.jpg", "alibi_intro_instrument.jpg",
+       "alibi_bg_ep1.jpg", "alibi_bg_ep2.jpg", "alibi_bg_ep3.jpg"];
+  } else {
+    imgs = ["img/series_bg.jpg"];
+  }
        
   for (const s of imgs) {
     const i = new Image();
