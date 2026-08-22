@@ -10,7 +10,7 @@ window.FP_SEASONS.s2 = {
     where: "ARDWICK FORENSIC SERVICES, SOUTHWARK — COLD STORE 2",
     found: "22:15",
     killed: "20:50",
-    force: "METROPOLITAN POLICE · SERIOUS CRIME"
+    force: "SERIOUS CRIME COMMAND"
   },
 
   truth: {

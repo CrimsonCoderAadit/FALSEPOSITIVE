@@ -12,7 +12,7 @@ window.FP_SEASONS.s1 = {
     where: "MERIDIAN DATA GROUP, BASEMENT SERVER ROOM",
     found: "23:10",
     killed: "21:40",
-    force: "METROPOLITAN POLICE · SERIOUS CRIME"
+    force: "SERIOUS CRIME COMMAND"
   },
 
   truth: {
@@ -398,14 +398,15 @@ window.FP_SEASONS.s1 = {
   ],
   motiveLead: "Six people. Five reasons to want Elias Varga gone, every one of them true, and one person with no reason at all. The instrument on the table scored none of this. It scored sweat.",
 
-  thesis: "A polygraph measures arousal, not deception. It cannot distinguish guilt from shame, fear, or anger. This is why polygraph evidence is inadmissible in most courts. You watched a confident machine. It was never measuring what you thought it was."
+  thesis: "A polygraph measures arousal, not deception. It cannot distinguish guilt from shame, fear, or anger. This is why polygraph evidence is inadmissible in most courts. You watched a confident machine. It was never measuring what you thought it was.",
+  force: "SERIOUS CRIME COMMAND"
 };
 /* ---- Added layer: opening act, briefings, objectives, assists, nudges, hues ---- */
 (function (D) {
   D.review = "VERITAS PILOT PROGRAM — CASE REVIEW 0447";
 
   D.backstory = [
-    { kicker: "YOUR FIRST CASE WITH SERIOUS CRIME", vis: "drift", stamp: "MERIDIAN DATA GROUP, SUBLEVEL 2 — 23:10",
+    { kicker: "MERIDIAN DATA GROUP", vis: "drift", stamp: "MERIDIAN DATA GROUP, SUBLEVEL 2 — 23:10",
       lines: ["A cleaner opens the server room door because the air handling has been screaming for an hour.",
               "Elias Varga has been dead since 21:40."] },
     { kicker: "THE VICTIM", vis: "plan",
