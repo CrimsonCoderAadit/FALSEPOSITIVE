@@ -1583,7 +1583,7 @@ class Component extends DCLogic {
   accReady() { return (this.ep().npcs || []).every((id) => this.contactOf(id) >= this.CONTACT_NEED); }
 
   // ---------- objectives ----------
-  objList() { return (this.D.objectives[this.G.ep] || []); }
+  objList() { return ((this.D && this.D.objectives && this.D.objectives[this.G.ep]) || []); }
   objIsDone(o) {
     const G = this.G;
     if (o.facts) return o.facts.every((f) => G.facts[f]);
