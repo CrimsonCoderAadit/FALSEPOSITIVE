@@ -248,14 +248,54 @@ window.FP_SEASONS.s2.voice = (function () {
     brandt: ["I am managing the crisis as best I can.", "My pension is not your concern.", "I work very hard for this facility.", "I am under a lot of stress."]
   };
 
+  var banks = {};
+  for (var k in lattice) {
+    banks[k] = {
+      op: {
+        rapport: openers[k] || [],
+        empathy: openers[k] || [],
+        pressure: openers[k] || [],
+        bluff: openers[k] || [],
+        personal: personal[k] || [],
+        small: openers[k] || [],
+        meta: openers[k] || [],
+        opinion: openers[k] || [],
+        accuse: counters[k] || [],
+        nonsense: deflects[k] || [],
+        fact: openers[k] || []
+      },
+      tails: {
+        hostile: tails[k] || [],
+        guarded: tails[k] || [],
+        coop: tails[k] || [],
+        open: tails[k] || []
+      },
+      opinionNone: deflects[k] || [],
+      personal: personal[k] || [],
+      deflect: deflects[k] || [],
+      subjectDeflect: deflects[k] || [],
+      counter: counters[k] || []
+    };
+  }
+  
+  var nudges = {};
+  for (var k in lattice) {
+    nudges[k] = {
+      redirect: openers[k] || [],
+      hint: openers[k] || [],
+      impatient: tails[k] || []
+    };
+  }
+
   return {
     entities: entities,
     lattice: lattice,
-    openers: openers,
-    tails: tails,
-    deflects: deflects,
-    counters: counters,
-    personal: personal
+    banks: banks,
+    tiers: window.FP_SEASONS && window.FP_SEASONS.s1 && window.FP_SEASONS.s1.voice ? window.FP_SEASONS.s1.voice.tiers : [],
+    tierEffects: window.FP_SEASONS && window.FP_SEASONS.s1 && window.FP_SEASONS.s1.voice ? window.FP_SEASONS.s1.voice.tierEffects : [],
+    intents: window.FP_SEASONS && window.FP_SEASONS.s1 && window.FP_SEASONS.s1.voice ? window.FP_SEASONS.s1.voice.intents : [],
+    techniqueCounter: window.FP_SEASONS && window.FP_SEASONS.s1 && window.FP_SEASONS.s1.voice ? window.FP_SEASONS.s1.voice.techniqueCounter : [],
+    nudges: nudges
   };
 
 })();
