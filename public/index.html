@@ -4048,7 +4048,7 @@ class Component extends DCLogic {
     if (settle <= 0) { G.backReady = true; this.up(); }
     else this.after(settle, () => { this.G.backReady = true; this.up(); });
     if (G.backI === 3) {
-      const line = tm.words[3] || [];
+      const line = this.backWords[3] || [];
       const hit = line.filter((w) => /detector/i.test(w.t))[0];
       this.backSpikeAt = this.backStart + ((hit ? hit.d : 1400) + 300);
     } else this.backSpikeAt = 0;
