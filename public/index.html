@@ -812,8 +812,10 @@ button{cursor:pointer}
     <div style="font-size:16px;line-height:1.75;color:#a1a1aa;margin-bottom:24px;max-width:74ch;font-style:italic">"{{ deb.rateLead }}"</div>
     
     <div style="margin-bottom:22px">
-      <svg width="100%" height="80" style="background:#141013;border:1px solid #27272a" preserveAspectRatio="none">
-        <polyline points="{{ deb.chartPoints }}" fill="none" stroke="#d9a34b" strokeWidth="2" vector-effect="non-scaling-stroke"></polyline>
+      <svg width="100%" height="80" viewBox="0 0 100 100" style="background:#141013;border:1px solid #27272a" preserveAspectRatio="none">
+        <sc-if value="{{ deb.hasChart }}">
+          <polyline points="{{ deb.chartPoints }}" fill="none" stroke="#d9a34b" strokeWidth="2" vector-effect="non-scaling-stroke"></polyline>
+        </sc-if>
       </svg>
     </div>
 
@@ -5466,9 +5468,15 @@ class Component extends DCLogic {
         restart: this.restart,
         toEpilogue: () => this.go("epilogue"),
         rateLead: "You were being measured the entire time. So was the machine you were watching.",
+        // §3 — SVG <polyline points> takes plain numbers, not percentages; a
+        // "50.0%,50%" pair is invalid syntax and the browser drops it with a
+        // console error every time this screen renders. The svg now carries
+        // viewBox="0 0 100 100" so these bare 0–100 numbers land in exactly
+        // the same place the percentages were meant to.
+        hasChart: G.ratingCurve.length > 0,
         chartPoints: G.ratingCurve.map((v, i) => {
           const w = G.ratingCurve.length > 1 ? (i / (G.ratingCurve.length - 1)) * 100 : 50;
-          return w.toFixed(1) + "%," + (100 - v) + "%";
+          return w.toFixed(1) + "," + (100 - v);
         }).join(" "),
         tierLog: G.tierLog.map(t => ({ text: t.text })),
         rateLog: (G.ratingHist.length ? G.ratingHist.slice().reverse() : [{ d: 0, reason: "The rating never moved.", at: "—", tier: "COMPETENT", turn: 0 }]).map((h) => ({
