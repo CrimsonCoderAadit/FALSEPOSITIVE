@@ -1495,7 +1495,7 @@ class Component extends DCLogic {
     this.initNarration();
     if (window.FP_AUDIO) {
       window.FP_AUDIO.attach(this.G);
-      window.FP_AUDIO.preload("series");   // §5 — only this one at boot
+      window.FP_AUDIO.preload("pressure");   // §1 — the only track that exists now
     }
   }
 
@@ -1588,7 +1588,7 @@ class Component extends DCLogic {
     if (!window.FP_AUDIO || this.G.scr !== "play") { this._vxHot = false; return; }
     let hot = false;
     for (const k of ["eda", "cardio", "resp", "tremor"]) if (this.cv[k] > 0.85) { hot = true; break; }
-    if (hot && !this._vxHot) window.FP_AUDIO.duckEvent("veritas-0.85");
+    if (hot && !this._vxHot) window.FP_AUDIO.duckEvent("veritas");
     if (!hot) {
       let below = true;
       for (const k of ["eda", "cardio", "resp", "tremor"]) if (this.cv[k] > 0.80) { below = false; break; }
@@ -2682,7 +2682,10 @@ class Component extends DCLogic {
     G.maxTier = Math.max(G.maxTier, tier);
     this.live.sup = T.sup;
     G.counselCard = { name: T.name, rep: T.rep, mult: T.mult.toFixed(1), line: T.arrive, dismiss: () => { G.counselCard = null; this.up(); } };
-    this.syncMusic();   // interview -> pressure, 2000ms, timed to the card
+    // §2 — counsel arriving is its own duck (0.08, 1200ms); the sustained
+    // "more weight" layer for as long as counsel stays seated is handled by
+    // syncMusic() reading ns.counsel on the next render, not here.
+    if (window.FP_AUDIO) window.FP_AUDIO.duckEvent("counsel");
     this.after(9000, () => { if (G.counselCard) { G.counselCard = null; this.up(); } });
     this.pushLine("clerk", "Counsel enters and sits. " + T.name + " does not look at " + npc.name.split(" ").slice(-1)[0] + ".", "COUNSEL SEATED");
   }
@@ -3299,6 +3302,7 @@ class Component extends DCLogic {
   type(meta) {
     const G = this.G;
     G.typing = true;
+    if (window.FP_AUDIO) window.FP_AUDIO.typingStart();
     const npc = this.npc();
     const li = this.pushLine(npc.name, "", meta.tag, npc.hue);
     this.pend = { segs: meta.segs, si: 0, ci: 0, chars: 0, li, npcId: G.npcId, meta };
@@ -3351,6 +3355,7 @@ class Component extends DCLogic {
     const G = this.G, p = this.pend;
     this.pend = null;
     G.typing = false;
+    if (window.FP_AUDIO) window.FP_AUDIO.typingEnd();
     this.live.deflect = false;
     this.live.decay = true;
     this.tgt.tremor = this.live.base * 0.95;
@@ -3383,9 +3388,11 @@ class Component extends DCLogic {
     // player cannot dismiss — let the answer run to the end instead.
     if (!p || !p.meta || !p.meta.obj || !ns || !ns.counsel) {
       this.killAt = -1;
-      if (p) { G.typing = true; return this.step(); }
+      if (p) { G.typing = true; return this.step(); }   // typing resumes — the duck stays held
+      if (window.FP_AUDIO) window.FP_AUDIO.typingEnd();
       return this.up();
     }
+    if (window.FP_AUDIO) window.FP_AUDIO.typingEnd();    // the objection modal genuinely interrupts typing
     const obj = p.meta.obj;
     const T = D.counsel.tiers[ns.counsel.tier];
     const teach = !G.taught ? D.counsel.teach : null;
@@ -3427,7 +3434,7 @@ class Component extends DCLogic {
 
   sustain = () => {
     const G = this.G, ns = this.ns();
-    if (window.FP_AUDIO) window.FP_AUDIO.duckEvent("objection-sustained");
+    if (window.FP_AUDIO) window.FP_AUDIO.duckEvent("objection");
     this.adjust(-3, "Objection sustained against you");
     ns.lastObjectionTurn = G.turn;
     ns.objQ = ns.q;
@@ -3756,21 +3763,25 @@ class Component extends DCLogic {
 
   // §4 — one place decides which bed is playing. Called on every screen change;
   // the bus itself ignores a request for the track already playing.
+  // §1d — `counsel` no longer selects a different track (there is only one
+  // track); it now drives the "more weight" layer instead, on for as long as
+  // counsel is seated or the player is on the accusation board.
   syncMusic(force) {
     if (!window.FP_AUDIO) return;
     const G = this.G;
     let counsel = false;
     if (G.scr === "play" && G.npcId) { const ns = this.G.ns[G.npcId]; counsel = !!(ns && ns.counsel); }
-    const want = window.FP_AUDIO.trackFor(G.scr, { counsel: counsel });
+    const want = window.FP_AUDIO.trackFor(G.scr);
     // §6 — do not create a context or start a source until the first gesture.
     if (!this._audioResumed) {
       if (want) window.FP_AUDIO.preload(want);
       return;
     }
-    const sig = G.scr + "|" + (counsel ? 1 : 0) + "|" + (G.personOpen ? 1 : 0);
+    window.FP_AUDIO.setPressureLayer(counsel || G.scr === "acc");
+    const sig = G.scr + "|" + (G.personOpen ? 1 : 0);
     if (!force && sig === this._musicSig) return;
     this._musicSig = sig;
-    window.FP_AUDIO.setScreen(G.scr, { counsel: counsel });
+    window.FP_AUDIO.setScreen(G.scr);
   }
   narrationEntry(key) { return (key && this.narrMan && this.narrMan[key]) || null; }
   // Duration is taken from the manifest so beat timing is identical whether the

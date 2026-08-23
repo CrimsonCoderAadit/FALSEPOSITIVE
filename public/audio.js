@@ -1,15 +1,34 @@
 /* FALSE POSITIVE — audio bus.
  *
  * Web Audio rather than bare <audio> elements, because the whole point is gain
- * nodes: the score has to duck under narration and under the four moments where
- * the room should go quiet.
+ * nodes: the score has to duck under narration and under every other moment
+ * where the room should go quiet, and a "more weight" pass has to be layerable
+ * on top of the score without ever switching to a different piece of music.
  *
  *   destination
  *     └── masterGain
- *           ├── musicGain      base 0.22, hard-capped at 0.30
- *           │     ├── trackA gain   (equal-power crossfade pair)
- *           │     └── trackB gain
- *           └── narrationGain  base 1.00
+ *           ├── musicGain          base 0.22, hard-capped at 0.30
+ *           │     ├── trackGain    the one continuous score (pressure.mp3)
+ *           │     └── layerGain    a second copy of the same buffer, silent
+ *           │                      until counsel arrives / the board opens —
+ *           │                      "same music, more weight", never a swap
+ *           └── narrationGain      base 1.00
+ *
+ * §1 — one track for the whole session. The score used everywhere used to be
+ * "interview.mp3", an eerie ambient texture that read as unpleasant rather
+ * than tense; "pressure.mp3" (previously reserved for the accusation screen)
+ * is the good one, so it is now the base score for every screen in the game.
+ * "interview" is gone from TRACKS entirely — there is no path left that can
+ * load or play it.
+ *
+ * §2 — ducking now covers every moment the music competes with something:
+ * narration, NPC dialogue typing, an objection sustaining, a contradiction
+ * firing, VERITAS crossing 0.85, counsel arriving, the accusation locking,
+ * the verdict revealing. Ducks never stack: at any instant the target is the
+ * LOWEST level among everything currently active, so overlapping events
+ * merge into one dip instead of compounding, and letting go of one duck
+ * while another is still held produces no audible change — the restore only
+ * actually happens once the last active duck releases.
  *
  * Nothing here reads or writes localStorage. All state lives in G.audio, owned
  * by the component. Nothing starts before a user gesture; if the context cannot
@@ -19,53 +38,63 @@
   "use strict";
 
   var MUSIC_CAP = 0.30;          // §7 — score, not soundtrack
-  var DUCK_NARRATION = 0.06;
-  var DUCK_EVENT = 0.10;
-  var DUCK_IN_MS = 400;
-  var DUCK_OUT_MS = 900;
-  var EVENT_DUCK_MS = 600;
-  var XFADE_MS = 1200;
-  var XFADE_COUNSEL_MS = 2000;   // §4 — the one swap that should be noticeable
+  var DUCK_IN_MS = 400;          // shared attack for every duck — always linear, never abrupt
+  var XFADE_MS = 1200;           // the one-time fade up from silence when the score first starts
 
   var BASE = "./audio/music/";
+  // §1 — "interview.mp3" (the eerie ambient texture) has been removed from
+  // this registry entirely. "pressure" is the only score in the game now;
+  // series.mp3 / investigate.mp3 / resolve.mp3 / interview.mp3 stay on disk,
+  // unreferenced, in case a future season wants source stems, but nothing in
+  // this file can fetch, decode or play them any more.
   var TRACKS = {
-    series:      "series.mp3",
-    investigate: "investigate.mp3",
-    interview:   "interview.mp3",
-    pressure:    "pressure.mp3",
-    resolve:     "resolve.mp3"
+    pressure: "pressure.mp3"
   };
 
-  // §1 screen -> track. `cliff` and `mbeki` are not named in the brief; cliff sits
-  // between episodes so it takes the investigation bed, and the Mbeki call is an
-  // overlay on the series frame.
+  // §1b — every screen maps to the same single track. The table stays
+  // explicit (rather than collapsing to "any screen plays pressure") so a
+  // screen id typo'd elsewhere still shows up here instead of silently
+  // resolving through a fallback.
   var SCREEN_TRACK = {
-    cold: "series", agent: "series", hub: "series", mbeki: "series",
-    select: "investigate", brief: "investigate", back: "investigate",
-    interstitial: "investigate", recap: "investigate", cliff: "investigate",
-    play: "interview",
-    acc: "pressure",
-    // §1 — "season2" (the S2-unlock reveal shown between a correct S1 verdict and
-    // debrief) was missing from this map. trackFor() fell through to null, and
-    // setScreen() treats "no track for this screen" as "stop the bus" — so the
-    // score cut to silence at the reveal and had to restart from nothing on the
-    // very next screen. Both neighbours play "resolve", so this screen does too.
-    verdict: "resolve", season2: "resolve", debrief: "resolve", epilogue: "resolve"
+    cold: "pressure", agent: "pressure", hub: "pressure", mbeki: "pressure",
+    select: "pressure", brief: "pressure", back: "pressure",
+    interstitial: "pressure", recap: "pressure", cliff: "pressure",
+    play: "pressure", acc: "pressure",
+    verdict: "pressure", season2: "pressure", debrief: "pressure", epilogue: "pressure"
   };
+
+  // §2 — level: the absolute gain floor while this reason is active.
+  // outMs: how long the ramp back to base takes once this is the reason that
+  // stops being active (state ducks: narration/typing) or once its hold
+  // expires (event ducks: everything else, via holdMs).
+  var DUCKS = {
+    narration:     { level: 0.06, outMs: 900 },                    // state — narrationStart/End
+    typing:        { level: 0.12, outMs: 600 },                    // state — type()/finish()
+    objection:     { level: 0.08, outMs: 900, holdMs: 800 },       // event
+    contradiction: { level: 0.08, outMs: 900, holdMs: 800 },       // event
+    veritas:       { level: 0.10, outMs: 900, holdMs: 600 },       // event
+    counsel:       { level: 0.08, outMs: 900, holdMs: 1200 },      // event
+    accusation:    { level: 0.06, outMs: 900, holdMs: 1500 },      // event
+    verdict:       { level: 0.06, outMs: 900, holdMs: 2000 }       // event
+  };
+
+  var LAYER_TARGET = 0.55;       // §1d — the layer's own gain when "on", relative to the base track
+  var LAYER_RAMP_MS = 1200;
 
   var ctx = null, master = null, musicGain = null, narrationGain = null;
   var buffers = {};              // name -> AudioBuffer (decoded once, reused)
   var loading = {};              // name -> Promise (decode)
   var fetching = {};             // name -> Promise (byte fetch)
   var bytes = {};                // name -> ArrayBuffer, fetched before the context exists
-  var current = null;            // { name, src, gain }
+  var current = null;            // { name, src, gain, node } — the base track
   var previous = null;
+  var layerNode = null;          // { src, gain } — the "more weight" copy of the same buffer
+  var layerOn = false;
   var G = null;
   var dead = false;              // audio unavailable: every call is a no-op
   var armed = false;             // §6 — stays false until a real user gesture
-  var narrating = false;
-  var eventDuckUntil = 0;
-  var eventTimer = null;
+  var activeDucks = {};          // reason -> true, for every reason currently holding the floor down
+  var duckTimers = {};           // reason -> timeout id, for event ducks' auto-release
   var envelopeLog = [];          // §8 — gain envelope, for verification
 
   function now() { return ctx ? ctx.currentTime : 0; }
@@ -103,12 +132,25 @@
     var v = (typeof G.audio.narrationVol === "number") ? G.audio.narrationVol : 1;
     return Math.max(0, Math.min(1, v));
   }
+
+  // §2 — the lowest level among every reason currently holding a duck, or
+  // null if nothing is active. "Lowest" is "most ducked" since these are
+  // absolute gain floors, so this is exactly "ducks don't stack — take the
+  // lower value": two simultaneous ducks produce one target, not a compounded one.
+  function activeDuckLevel() {
+    var min = null;
+    for (var k in activeDucks) {
+      if (!activeDucks[k] || !DUCKS[k]) continue;
+      if (min === null || DUCKS[k].level < min) min = DUCKS[k].level;
+    }
+    return min;
+  }
   // Duck targets are absolute levels. If the user has set music quieter than the
   // duck floor, ducking must not make it louder.
   function musicTarget() {
     var base = musicBase();
-    if (narrating) return Math.min(base, DUCK_NARRATION);
-    if (eventDuckUntil > Date.now()) return Math.min(base, DUCK_EVENT);
+    var duckLevel = activeDuckLevel();
+    if (duckLevel !== null) return Math.min(base, duckLevel);
     return base;
   }
 
@@ -118,9 +160,41 @@
     try {
       musicGain.gain.cancelScheduledValues(t);
       musicGain.gain.setValueAtTime(from, t);
-      musicGain.gain.linearRampToValueAtTime(to, t + ms(durMs));   // §3 — never abrupt
+      musicGain.gain.linearRampToValueAtTime(to, t + ms(durMs));   // §2 — always linear, never abrupt
     } catch (e) {}
     logGain(label, from, to, durMs);
+  }
+
+  // §2 — begin (or refresh) a duck. Always ramps in over the same DUCK_IN_MS
+  // regardless of reason, so the attack is consistent everywhere; only the
+  // restore duration is reason-specific.
+  function duckBegin(reason) {
+    if (!DUCKS[reason]) return;
+    activeDucks[reason] = true;
+    if (duckTimers[reason]) { clearTimeout(duckTimers[reason]); duckTimers[reason] = null; }
+    rampMusic(DUCK_IN_MS, "duck:" + reason);
+  }
+  // End a state duck (narration, typing): the reason stops holding the floor
+  // down. If another reason is still active the target does not actually
+  // move — this IS "extend the restore" — and the ramp only becomes audible
+  // once the last active duck releases, using THAT reason's own outMs.
+  function duckEnd(reason) {
+    if (!DUCKS[reason] || !activeDucks[reason]) return;
+    activeDucks[reason] = false;
+    rampMusic(DUCKS[reason].outMs, "restore:" + reason);
+  }
+  // One-shot event duck: duck now, hold at that level for DUCKS[reason].holdMs,
+  // then auto-release exactly like duckEnd. Re-triggering while already held
+  // (e.g. two contradictions close together) restarts the hold window rather
+  // than layering a second duck.
+  function duckPulse(reason) {
+    if (!DUCKS[reason]) return;
+    duckBegin(reason);
+    if (duckTimers[reason]) clearTimeout(duckTimers[reason]);
+    duckTimers[reason] = setTimeout(function () {
+      duckTimers[reason] = null;
+      duckEnd(reason);
+    }, DUCKS[reason].holdMs);
   }
 
   function ensure() {
@@ -231,6 +305,28 @@
     }, fadeMs + 200);
   }
 
+  // §1d — "same music, more weight": a second, independent playback of the
+  // exact same buffer already backing `current`, mixed in via its own gain
+  // (silent until switched on). It feeds into musicGain like the base track
+  // does, so every duck above still attenuates it proportionally — turning
+  // the layer on never fights a duck in progress.
+  function ensureLayer() {
+    if (layerNode || dead) return Promise.resolve(layerNode);
+    return load("pressure").then(function (buf) {
+      if (!buf || dead || layerNode) return layerNode;
+      var g = ctx.createGain();
+      g.gain.value = 0;
+      g.connect(musicGain);
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      src.connect(g);
+      src.start(0);
+      layerNode = { src: src, gain: g };
+      return layerNode;
+    });
+  }
+
   var API = {
     /* ---------------- lifecycle ---------------- */
     attach: function (gameState) { G = gameState; },
@@ -249,26 +345,26 @@
     state: function () { return ctx ? ctx.state : (dead ? "unavailable" : "uncreated"); },
 
     /* ---------------- track selection ---------------- */
-    trackFor: function (scr, opts) {
-      opts = opts || {};
-      if (scr === "play" && opts.counsel) return "pressure";     // §4
+    // §1 — always "pressure", for any mapped screen. `opts` is accepted for
+    // call-site compatibility but no longer changes which track plays —
+    // counsel/accusation no longer swap pieces, they use setPressureLayer.
+    trackFor: function (scr) {
       return SCREEN_TRACK[scr] || null;
     },
 
-    // §4 — crossfade, never cut. If the target is already playing, do nothing:
-    // the track must not restart when the player moves between screens that
-    // share a bed.
-    setScreen: function (scr, opts) {
-      opts = opts || {};
-      var want = API.trackFor(scr, opts);
+    // §1 — crossfade only ever happens once, fading up from silence when the
+    // score first starts. Every later call for a screen already mapped to
+    // "pressure" is a no-op (current.name === want), so nothing crossfades
+    // again for the rest of the session — one continuous piece of music.
+    setScreen: function (scr) {
+      var want = API.trackFor(scr);
       if (!want) { API.stopMusic(); return Promise.resolve(null); }
       if (current && current.name === want) return Promise.resolve(want);
       // §6 — creating a context or starting a source is forbidden until a gesture.
       if (!armed) { API.preload(want); return Promise.resolve(null); }
       var c = ensure();
       if (!c || c.state !== "running") { API.preload(want); return Promise.resolve(null); }
-      var fade = opts.fadeMs || (want === "pressure" && current && current.name === "interview"
-        ? XFADE_COUNSEL_MS : XFADE_MS);
+      var fade = XFADE_MS;
       return load(want).then(function (buf) {
         if (!buf || dead) return null;
         if (current && current.name === want) return want;       // raced; leave it alone
@@ -285,43 +381,57 @@
       });
     },
 
-    // §5 lazy load: only series is fetched at boot, the rest when their screen
-    // is first approached.
+    // §5 lazy load: only the one track exists now, fetched at boot.
     // Before a gesture this warms the byte cache only; once the context is
     // running it decodes too. Either way it never forces a context into being.
     preload: function (name) {
       if (!ctx) return fetchBytes(name);
       return load(name);
     },
-    preloadForScreen: function (scr, opts) {
-      var n = API.trackFor(scr, opts);
+    preloadForScreen: function (scr) {
+      var n = API.trackFor(scr);
       return n ? API.preload(n) : Promise.resolve(null);
     },
 
     stopMusic: function (fadeMs) {
       if (current) { stopNode(current.node, fadeMs == null ? 600 : fadeMs); current = null; }
+      if (layerNode) { stopNode(layerNode, fadeMs == null ? 600 : fadeMs); layerNode = null; layerOn = false; }
     },
 
-    /* ---------------- §3 ducking ---------------- */
-    narrationStart: function () {
-      narrating = true;
-      rampMusic(DUCK_IN_MS, "duck:narration-start");
+    // §1d — turn the "more weight" layer on or off. Idempotent: calling with
+    // the same state twice does not re-ramp. Safe to call before the layer
+    // exists yet (e.g. counsel arrives before the base track has finished
+    // loading) — it creates the layer node first, silently, then ramps.
+    setPressureLayer: function (active) {
+      if (dead) return;
+      active = !!active;
+      if (active === layerOn && layerNode) return;
+      layerOn = active;
+      ensureLayer().then(function (node) {
+        if (!node) return;
+        var t = now(), from = node.gain.gain.value, to = active ? LAYER_TARGET : 0;
+        try {
+          node.gain.gain.cancelScheduledValues(t);
+          node.gain.gain.setValueAtTime(from, t);
+          node.gain.gain.linearRampToValueAtTime(to, t + ms(LAYER_RAMP_MS));
+        } catch (e) {}
+        logGain(active ? "layer:on" : "layer:off", from, to, LAYER_RAMP_MS);
+      });
     },
-    narrationEnd: function () {
-      narrating = false;
-      rampMusic(DUCK_OUT_MS, "duck:narration-end");
-    },
-    // an objection sustaining, a contradiction firing, VERITAS crossing 0.85,
-    // the accusation locking — the room going quiet for 600ms
-    duckEvent: function (reason) {
-      eventDuckUntil = Date.now() + EVENT_DUCK_MS;
-      rampMusic(DUCK_IN_MS, "duck:" + (reason || "event"));
-      if (eventTimer) clearTimeout(eventTimer);
-      eventTimer = setTimeout(function () {
-        eventTimer = null;
-        if (Date.now() >= eventDuckUntil) rampMusic(DUCK_OUT_MS, "restore:" + (reason || "event"));
-      }, EVENT_DUCK_MS);
-    },
+    pressureLayerOn: function () { return layerOn; },
+
+    /* ---------------- §2 ducking ---------------- */
+    // State ducks: begin/end pairs, held for as long as the caller says the
+    // condition is true.
+    narrationStart: function () { duckBegin("narration"); },
+    narrationEnd: function () { duckEnd("narration"); },
+    typingStart: function () { duckBegin("typing"); },
+    typingEnd: function () { duckEnd("typing"); },
+
+    // Event ducks: one call, the bus times the hold and the release itself.
+    // `reason` must be one of: objection, contradiction, veritas, counsel,
+    // accusation, verdict.
+    duckEvent: function (reason) { duckPulse(reason); },
 
     /* ---------------- narration routing ---------------- */
     // Routes a narration <audio> element through narrationGain so the mix is one
@@ -355,12 +465,13 @@
 
     /* ---------------- §7 teardown ---------------- */
     stopAll: function () {
-      if (eventTimer) { clearTimeout(eventTimer); eventTimer = null; }
+      for (var k in duckTimers) { if (duckTimers[k]) { clearTimeout(duckTimers[k]); duckTimers[k] = null; } }
+      activeDucks = {};
       if (current) killNode(current.node || current);
       if (previous) killNode(previous.node || previous);
+      if (layerNode) killNode(layerNode);
       current = previous = null;
-      narrating = false;
-      eventDuckUntil = 0;
+      layerNode = null; layerOn = false;
     },
     close: function () {
       API.stopAll();
@@ -378,19 +489,19 @@
         musicGain: musicGain ? +musicGain.gain.value.toFixed(4) : null,
         narrationGain: narrationGain ? +narrationGain.gain.value.toFixed(4) : null,
         musicTarget: +musicTarget().toFixed(4),
-        narrating: narrating,
-        eventDucked: eventDuckUntil > Date.now(),
+        activeDucks: Object.keys(activeDucks).filter(function (k) { return activeDucks[k]; }),
+        layerOn: layerOn,
+        layerGain: layerNode ? +layerNode.gain.gain.value.toFixed(4) : null,
         loaded: Object.keys(buffers),
         loadedDurations: Object.keys(buffers).reduce(function (o, k) { o[k] = +buffers[k].duration.toFixed(2); return o; }, {}),
-        liveNodes: (current ? 1 : 0) + (previous ? 1 : 0),
+        liveNodes: (current ? 1 : 0) + (previous ? 1 : 0) + (layerNode ? 1 : 0),
         cap: MUSIC_CAP,
-        envelope: envelopeLog.slice(-40)
+        envelope: envelopeLog.slice(-60)
       };
     },
     clearEnvelope: function () { envelopeLog = []; },
-    constants: { MUSIC_CAP: MUSIC_CAP, DUCK_NARRATION: DUCK_NARRATION, DUCK_EVENT: DUCK_EVENT,
-                 DUCK_IN_MS: DUCK_IN_MS, DUCK_OUT_MS: DUCK_OUT_MS, EVENT_DUCK_MS: EVENT_DUCK_MS,
-                 XFADE_MS: XFADE_MS, XFADE_COUNSEL_MS: XFADE_COUNSEL_MS },
+    constants: { MUSIC_CAP: MUSIC_CAP, DUCK_IN_MS: DUCK_IN_MS, XFADE_MS: XFADE_MS,
+                 DUCKS: DUCKS, LAYER_TARGET: LAYER_TARGET, LAYER_RAMP_MS: LAYER_RAMP_MS },
     tracks: TRACKS,
     screenTrack: SCREEN_TRACK
   };
