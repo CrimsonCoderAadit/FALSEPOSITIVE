@@ -124,6 +124,10 @@ function buildBeats() {
 
   agentIntro.forEach((b, i) => add(`series_intro_${i}`, b.lines));
   seasons.s1.backstory.forEach((b, i) => add(`s1_backstory_${i}`, b.lines));
+  // §4 — S2's own backstory beats were never added here, so npm run narration
+  // never generated them even though the interstitial and both cliffhangers
+  // (below) already were. Same pipeline, same source-of-truth pattern as S1.
+  seasons.s2.backstory.forEach((b, i) => add(`s2_backstory_${i}`, b.lines));
   interstitialS2.forEach((b, i) => add(`s2_interstitial_${i}`, b.lines));
   for (const s of ["s1", "s2"]) {
     for (const n of [1, 2]) {

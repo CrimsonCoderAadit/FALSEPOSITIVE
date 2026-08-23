@@ -13,10 +13,10 @@
   "beats": {
     "series_intro_0": {
       "file": "series_intro_0.mp3",
-      "bytes": 272971,
-      "durationMs": 17058,
-      "chars": 221,
-      "hash": "0c502f188ce813a4"
+      "bytes": 183110,
+      "durationMs": 11442,
+      "chars": 150,
+      "hash": "b223dea58d0c0ad8"
     },
     "series_intro_1": {
       "file": "series_intro_1.mp3",
@@ -48,17 +48,17 @@
     },
     "s1_backstory_2": {
       "file": "s1_backstory_2.mp3",
-      "bytes": 234937,
-      "durationMs": 14681,
-      "chars": 204,
-      "hash": "9c5a13f750ee83e9"
+      "bytes": 150509,
+      "durationMs": 9404,
+      "chars": 143,
+      "hash": "273e5590f10939e4"
     },
     "s1_backstory_3": {
       "file": "s1_backstory_3.mp3",
-      "bytes": 376207,
-      "durationMs": 23510,
-      "chars": 315,
-      "hash": "fc0408b0122b5c9f"
+      "bytes": 69425,
+      "durationMs": 4336,
+      "chars": 64,
+      "hash": "33f4134df10bc624"
     },
     "s1_backstory_4": {
       "file": "s1_backstory_4.mp3",
@@ -129,8 +129,43 @@
       "durationMs": 3918,
       "chars": 58,
       "hash": "f3053819494e01c8"
+    },
+    "s2_backstory_0": {
+      "file": "s2_backstory_0.mp3",
+      "bytes": 145911,
+      "durationMs": 9117,
+      "chars": 122,
+      "hash": "e0df3fccfe019885"
+    },
+    "s2_backstory_1": {
+      "file": "s2_backstory_1.mp3",
+      "bytes": 281748,
+      "durationMs": 17607,
+      "chars": 221,
+      "hash": "c0c2cf44d3f48114"
+    },
+    "s2_backstory_2": {
+      "file": "s2_backstory_2.mp3",
+      "bytes": 127521,
+      "durationMs": 7967,
+      "chars": 118,
+      "hash": "1cee72c2f4563e94"
+    },
+    "s2_backstory_3": {
+      "file": "s2_backstory_3.mp3",
+      "bytes": 224906,
+      "durationMs": 14054,
+      "chars": 181,
+      "hash": "213e7983b3e3f457"
+    },
+    "s2_backstory_4": {
+      "file": "s2_backstory_4.mp3",
+      "bytes": 117908,
+      "durationMs": 7367,
+      "chars": 93,
+      "hash": "7c3bb6436a366fa7"
     }
   },
-  "generatedAt": "2026-08-22T11:14:31.424Z",
-  "totalChars": 2646
+  "generatedAt": "2026-08-23T10:34:09.976Z",
+  "totalChars": 2998
 }
