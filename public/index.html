@@ -4545,11 +4545,19 @@ class Component extends DCLogic {
     this.stopNarration();
     this.tms.forEach(clearTimeout); this.tms = [];
     this.pend = null;
-    this.G = this.fresh(this.G);
+    // §4/§5 — only wipe play state when actually switching into S1 from
+    // somewhere else. G holds one season's live doneEps/facts/board at a time;
+    // if the player is simply returning to a season already in progress (hub
+    // -> S1 -> hub -> S1, with S2 never touched), fresh() here would silently
+    // erase every completed episode and fact — the dashboard would show
+    // episode 1 as unplayed and offer no way to replay episode 2.
+    if (this.G.season !== 's1') {
+      this.G = this.fresh(this.G);
+      this.G.season = 's1';
+    }
     this.live.sup = 1;
     this.resetTraces(0.2);
 
-    this.G.season = 's1';
     this.D = window.FP_SEASONS.s1;
     this.VO = window.FP_SEASONS.s1.voice;
     if (!this.G.seasonProgress.s1.seenBackstory) {
@@ -4575,11 +4583,15 @@ class Component extends DCLogic {
     this.stopNarration();
     this.tms.forEach(clearTimeout); this.tms = [];
     this.pend = null;
-    this.G = this.fresh(this.G);
+    // §4/§5 — see the matching comment in playSeason1: only wipe play state
+    // when actually switching into S2 from elsewhere, not on a plain revisit.
+    if (this.G.season !== 's2') {
+      this.G = this.fresh(this.G);
+      this.G.season = 's2';
+    }
     this.live.sup = 1;
     this.resetTraces(0.2);
 
-    this.G.season = 's2';
     this.D = window.FP_SEASONS.s2;
     this.VO = window.FP_SEASONS.s2.voice;
     if (!this.G.seasonProgress.s2.seenBackstory) {
