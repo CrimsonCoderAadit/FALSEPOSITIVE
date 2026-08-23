@@ -4523,8 +4523,26 @@ class Component extends DCLogic {
     const A = this.G.acc;
     return this.D.slots.reduce((s, sl) => s + (A.made[sl.id] ? A.made[sl.id].strength : 0), 0) / 3;
   }
+  // §5 — a wrong accusation returns to the board once (strings cleared,
+  // evidence kept, attempts already incremented to 1) before the ending
+  // system takes over on the second miss. `reveal` is the single path every
+  // ending — right or wrong, either season — actually leaves the board
+  // through, so "verdict revealing" ducks uniformly no matter which ending
+  // fires; `reject` is the first-miss path, which never reveals a verdict at
+  // all, so it does not.
+  revealVerdict(verdict) {
+    this.G.verdict = verdict;
+    if (window.FP_AUDIO) window.FP_AUDIO.duckEvent("verdict");
+    this.go("verdict");
+  }
+  rejectAccusation(msg) {
+    const A = this.G.acc;
+    A.made = {}; A.sel = null; A.lastPair = [];
+    A.msg = msg;
+    this.up();
+  }
   lock = () => {
-    if (window.FP_AUDIO) window.FP_AUDIO.duckEvent("accusation-locked");
+    if (window.FP_AUDIO) window.FP_AUDIO.duckEvent("accusation");
     const G = this.G, D = this.D, A = G.acc;
     if (D.slots.some((s) => !A.made[s.id])) { A.msg = "THREE STRINGS. THE DA WILL NOT LOOK AT TWO."; return this.up(); }
     A.attempts++;
@@ -4544,47 +4562,36 @@ class Component extends DCLogic {
     // this, and the fraction is set by the outcome, not by the work: a wrongful
     // conviction scores nothing however well it was argued.
     const raw = strength * mult * 100;
-    
+    const REJECT_MSG = "THE CPS HAVE DECLINED TO CHARGE. ONE ATTEMPT REMAINS.";
+
     if (G.season === "s2") {
-      let type;
+      // amara_cole is the true killer for S2 — accusing her always resolves
+      // immediately (clean read or partial credit); accusing either of the
+      // other two is the "wrong accusation" case this section is about.
       if (accused === "amara_cole") {
-        if (strength >= 0.7 && G.board.some(b => b.id === "door_log_2047") && G.board.some(b => b.id === "early_recovery")) {
-          type = "ending_clean_read";
-        } else {
-          type = "ending_partial";
-        }
-      } else if (accused === "tomas_iddon") {
-        type = "ending_scapegoat";
-      } else {
-        type = "ending_procurement";   // nils_brandt; isSuspect leaves no third option
+        const type = (strength >= 0.7 && G.board.some(b => b.id === "door_log_2047") && G.board.some(b => b.id === "early_recovery"))
+          ? "ending_clean_read" : "ending_partial";
+        // ending_partial takes half: right person, wrong offence.
+        const score = type === "ending_clean_read" ? Math.round(raw) : Math.round(raw * 0.5);
+        return this.revealVerdict({
+          win: (type === "ending_clean_read"), complete: true, noScore: false,
+          type, accused, strength, mult, score, walked: (type !== "ending_clean_read")
+        });
       }
-      // ending_partial takes half: right person, wrong offence. The two wrong
-      // accusations take nothing. ending_scapegoat is not a score at all.
-      const score = type === "ending_clean_read" ? Math.round(raw)
-                  : type === "ending_partial" ? Math.round(raw * 0.5)
-                  : 0;
-      G.verdict = {
-        win: (type === "ending_clean_read"),
-        complete: (type === "ending_clean_read" || type === "ending_partial"),
-        noScore: (type === "ending_scapegoat"),
-        type, accused, strength, mult, score,
-        walked: (type !== "ending_clean_read")
-      };
-      return this.go("verdict");
+      if (A.attempts < 2) return this.rejectAccusation(REJECT_MSG);
+      const type = accused === "tomas_iddon" ? "ending_scapegoat" : "ending_procurement";
+      return this.revealVerdict({ win: false, complete: false, noScore: true, type, accused, strength, mult, score: 0, walked: true });
     }
 
     // Season 1 original logic
     if (accused === D.truth.killer) {
       const type = strength >= 0.7 ? "ending_secured" : "ending_thin";
-      G.verdict = { win: true, complete: true, noScore: false, type, accused, strength, mult, score: Math.round(raw) };
-      return this.go("verdict");
+      return this.revealVerdict({ win: true, complete: true, noScore: false, type, accused, strength, mult, score: Math.round(raw) });
     }
     if (A.attempts >= 2) {
-      G.verdict = { win: false, complete: false, noScore: true, type: "ending_miscarriage", accused, strength, mult, score: 0, walked: true };
-      return this.go("verdict");
+      return this.revealVerdict({ win: false, complete: false, noScore: true, type: "ending_miscarriage", accused, strength, mult, score: 0, walked: true });
     }
-    A.msg = "THE CROWN DECLINES TO CHARGE " + D.ev[accused].label.toUpperCase() + ". ONE ATTEMPT REMAINS. RUN THE STRINGS AGAIN.";
-    this.up();
+    return this.rejectAccusation(REJECT_MSG);
   };
 
   playSeason1 = () => {
