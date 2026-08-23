@@ -1,7 +1,13 @@
 /* FALSE POSITIVE — case data. All dialogue, topics, evidence and counsel behaviour.
    Segments are [text, tension 0..1]. Nothing here calls out to a network. */
 window.FP_SEASONS = window.FP_SEASONS || {};
-window.FP_SEASONS.s1 = {
+// §1c — the runtime's own helmet-script re-injection can execute this file a
+// second time after voice.js has already attached `.voice` to this object. A
+// plain `window.FP_SEASONS.s1 = {...}` here would silently replace the whole
+// object and wipe that sibling property out from under it — Object.assign
+// onto whatever's already there instead, so a re-run only ever adds this
+// file's own fields back, never erases what another script attached.
+window.FP_SEASONS.s1 = Object.assign(window.FP_SEASONS.s1 || {}, {
   id: "s1",
   number: 1,
   title: "The Black Box Murders",
@@ -397,7 +403,7 @@ window.FP_SEASONS.s1 = {
 
   thesis: "A polygraph measures arousal, not deception. It cannot distinguish guilt from shame, fear, or anger. This is why polygraph evidence is inadmissible in most courts. You watched a confident machine. It was never measuring what you thought it was.",
   force: "SERIOUS CRIME COMMAND"
-};
+});
 /* ---- Added layer: opening act, briefings, objectives, assists, nudges, hues ---- */
 (function (D) {
   D.review = "VERITAS PILOT PROGRAM — CASE REVIEW 0447";

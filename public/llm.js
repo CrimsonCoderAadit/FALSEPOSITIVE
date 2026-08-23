@@ -5,7 +5,17 @@
 
    No key, no prompt and no character bible exists on this side of the wire. */
 
-window.FP_LLM = (function () {
+// §1c-audit — this file lives inside <helmet>, so the runtime's script
+// re-injection can execute it a second time. Unlike the season case.js files
+// this isn't a flat data record another script attaches to — it's a stateful
+// singleton (demo mode, the circuit-breaker's coldUntil, latency stats) held
+// in closure variables. Object.assign can't save that: calling the IIFE
+// again to get a merge source would build a second module around a *fresh*
+// set of those variables, so even the "same" functions on the result would
+// close over reset state. The only correct guard is to skip the second
+// call entirely and keep the module — and its live state — that already
+// exists.
+window.FP_LLM = window.FP_LLM || (function () {
 
   /* 5s, raised from 3.5s. Eight of 280 answers in the live audit were lost to
      the old abort while the server was still holding a perfectly good reply;

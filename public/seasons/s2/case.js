@@ -1,5 +1,9 @@
 window.FP_SEASONS = window.FP_SEASONS || {};
-window.FP_SEASONS.s2 = {
+// §1c — see the matching comment in s1/case.js: the runtime's own
+// helmet-script re-injection can run this file a second time after voice.js
+// has already attached `.voice`. Object.assign onto whatever's already there
+// instead of replacing the object outright, so a re-run never erases it.
+window.FP_SEASONS.s2 = Object.assign(window.FP_SEASONS.s2 || {}, {
   id: "s2",
   number: 2,
   title: "A Clean Reading",
@@ -335,7 +339,7 @@ window.FP_SEASONS.s2 = {
   motiveLead: "Three suspects. Two innocent men carrying enormous stress, and one killer who felt none. The instrument on the table scored none of this. It scored sweat.",
 
   thesis: "A polygraph measures arousal, not deception. It cannot distinguish guilt from shame, fear, or anger. This is why polygraph evidence is inadmissible in most courts. You watched a confident machine. It was never measuring what you thought it was."
-};
+});
 
 (function (D) {
   D.review = "VERITAS PILOT PROGRAM — CASE REVIEW 0447";

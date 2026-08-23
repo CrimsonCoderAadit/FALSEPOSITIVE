@@ -287,14 +287,22 @@ window.FP_SEASONS.s2.voice = (function () {
     };
   }
 
+  // §1c — these four fields are series-level mechanics (rating tiers, their
+  // effects, intent classification), not Season 1 content. They used to
+  // snapshot window.FP_SEASONS.s1.voice at module-evaluation time — a
+  // cross-season read that raced the other season's script load — then
+  // briefly a getter reading S1's copy lazily. Neither was right: S2 has no
+  // business depending on S1 at all. Both seasons now read the same
+  // series-voice.js module directly, so there is no cross-season dependency
+  // left to race.
   return {
     entities: entities,
     lattice: lattice,
     banks: banks,
-    tiers: window.FP_SEASONS && window.FP_SEASONS.s1 && window.FP_SEASONS.s1.voice ? window.FP_SEASONS.s1.voice.tiers : [],
-    tierEffects: window.FP_SEASONS && window.FP_SEASONS.s1 && window.FP_SEASONS.s1.voice ? window.FP_SEASONS.s1.voice.tierEffects : [],
-    intents: window.FP_SEASONS && window.FP_SEASONS.s1 && window.FP_SEASONS.s1.voice ? window.FP_SEASONS.s1.voice.intents : [],
-    techniqueCounter: window.FP_SEASONS && window.FP_SEASONS.s1 && window.FP_SEASONS.s1.voice ? window.FP_SEASONS.s1.voice.techniqueCounter : [],
+    tiers: window.FP_SERIES.tiers,
+    tierEffects: window.FP_SERIES.tierEffects,
+    intents: window.FP_SERIES.intents,
+    techniqueCounter: window.FP_SERIES.techniqueCounter,
     nudges: nudges
   };
 

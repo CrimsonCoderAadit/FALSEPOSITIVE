@@ -71,8 +71,9 @@ button{cursor:pointer}
 ::-webkit-scrollbar-track{background:#0e0e11}
 </style>
 <script src="./seasons/s1/case.js"></script>
-<script src="./seasons/s1/voice.js"></script>
 <script src="./seasons/s2/case.js"></script>
+<script src="./seasons/series-voice.js"></script>
+<script src="./seasons/s1/voice.js"></script>
 <script src="./seasons/s2/voice.js"></script>
 <script src="./alibi-dossier.js"></script>
 <script src="./llm.js"></script>
@@ -1650,6 +1651,27 @@ class Component extends DCLogic {
     return G.ns[k];
   }
   ep() { return (this.D && this.D.eps) ? (this.D.eps[this.G.ep - 1] || this.D.eps[0]) : null; }
+  // §1d — the runtime's helmet-script re-injection can re-run a season's
+  // case.js/voice.js after the player has already entered that season (see
+  // the Object.assign comment in each case.js). If a stale execution ever
+  // does clobber D or VO, that has to surface as a loud, named crash right
+  // here — not as "Cannot read properties of undefined (reading 'name')"
+  // three call frames deep inside a render function that runs on every
+  // screen. Silent, hard-to-trace failures are exactly what this guards.
+  assertSeasonData(id, D, VO) {
+    const bad = (v) => v == null || (typeof v === "object" && Object.keys(v).length === 0);
+    const check = (obj, objLabel, field) => {
+      if (bad(obj && obj[field])) {
+        throw new Error("Season " + id + " data is malformed: " + objLabel + "." + field +
+          " is missing or empty. A season script likely re-ran after another script had already " +
+          "attached data to the same object and clobbered it — check for a load-order race.");
+      }
+    };
+    if (!D) throw new Error("Season " + id + " data is malformed: D itself is null/undefined.");
+    if (!VO) throw new Error("Season " + id + " data is malformed: VO (voice) itself is null/undefined.");
+    ["ev", "eps", "objectives", "npcs", "truth", "slots"].forEach((f) => check(D, "D", f));
+    ["tiers", "tierEffects", "entities", "banks", "intents"].forEach((f) => check(VO, "VO", f));
+  }
   // §5 — the union of every fact-based objective for episode n. This is the ONE
   // definition of "what does this episode require"; epUnlocked, checkEpisode,
   // buildRecap and the CONCLUDE button all read it instead of a hand-authored
@@ -4560,6 +4582,7 @@ class Component extends DCLogic {
 
     this.D = window.FP_SEASONS.s1;
     this.VO = window.FP_SEASONS.s1.voice;
+    this.assertSeasonData("s1", this.D, this.VO);
     if (!this.G.seasonProgress.s1.seenBackstory) {
       this.G.seasonProgress.s1.seenBackstory = true;
       this.G.backI = 0;
@@ -4594,6 +4617,7 @@ class Component extends DCLogic {
 
     this.D = window.FP_SEASONS.s2;
     this.VO = window.FP_SEASONS.s2.voice;
+    this.assertSeasonData("s2", this.D, this.VO);
     if (!this.G.seasonProgress.s2.seenBackstory) {
       this.G.seasonProgress.s2.seenBackstory = true;
       if (!this.G.interstitialSeenS2) {
@@ -4618,10 +4642,11 @@ class Component extends DCLogic {
     this.G.season = 's2';
     this.D = window.FP_SEASONS.s2;
     this.VO = window.FP_SEASONS.s2.voice;
+    this.assertSeasonData("s2", this.D, this.VO);
     this.G.scr = 'select';
     this.up();
   };
-  
+
   resetAll = () => {
     if (window.confirm("Reset all seasons and progress? This cannot be undone.")) {
       this.clearBeat();
