@@ -67,7 +67,7 @@ window.FP_SEASONS.s2 = {
     2: [
       { label: "IDENTIFY THE AUDIT TRAIL", facts: ["fob_audit"], desc: "Trace credential usage" },
       { label: "MAP THE ACCESS OVERRIDE", facts: ["door_log_2047"], desc: "Establish movement" },
-      { label: "RECOVER THE SAMPLES", facts: ["iddon_case"], desc: "Examine CCRC records" }
+      { label: "RECOVER THE SAMPLES", facts: ["iddon_file"], desc: "Examine CCRC records" }
     ],
     3: [
       { label: "CALIBRATE EVERY WITNESS", kind: "calibrated", desc: "Two baseline readings each" },
@@ -82,21 +82,18 @@ window.FP_SEASONS.s2 = {
     {
       n: 1, title: "Twenty-Two Fifteen", npcs: ["reyes", "whitlock"],
       brief: "Southwark. A woman is dead in a freezer inside a forensic laboratory. The temperature makes the timeline a guess.",
-      need: ["time_of_death", "cause_of_death", "amara_cole", "tomas_iddon", "nils_brandt"],
       cliff: "Three people were inside that building. One of them called it in.",
       lock: null
     },
     {
       n: 2, title: "R v IDDON", npcs: ["lin", "boyd"],
       brief: "The victim worked for the Criminal Cases Review Commission. She came to Ardwick to look for a mistake, and she found it.",
-      need: ["door_log_2047", "iddon_file"],
       cliff: "Somebody came back at ten to nine and did not sign for it.",
       lock: "Available once the technicians and the victim's history are both established."
     },
     {
       n: 3, title: "A Clean Reading", npcs: ["cole", "iddon", "brandt"],
       brief: "A man wrongly convicted. A director covering his tracks. An analyst with a perfect record. Bring them in.",
-      need: [],
       cliff: null,
       lock: "Available once the access logs are secured."
     }

@@ -40,12 +40,27 @@ const SETUP = {
   verdict:      `S1(); WIN(); G.scr='verdict'`,
   season2:      `S1(); WIN(); G.scr='season2'`,
   debrief:      `S1(); WIN(); G.scr='debrief'`,
-  epilogue:     `S1(); WIN(); G.scr='epilogue'`
+  epilogue:     `S1(); WIN(); G.scr='epilogue'`,
+  // S2 mirrors — same screens, second season's data, so a divergence between
+  // the two seasons' control sets shows up as a diff between these rows and
+  // the s1 ones above.
+  s2_back:      `S2(); FP.beginBack()`,
+  s2_select:    `S2(); G.scr='select'`,
+  s2_brief:     `S2(); G.briefFor=1; G.scr='brief'`,
+  s2_recap:     `S2(); G.doneEps[1]=true; G.recapOf=1; FP.startRecap()`,
+  s2_play:      `S2(); FP.enterEp(1)`,
+  s2_cliff:     `S2(); FP.enterEp(1); G.doneEps[1]=true; G.cliffCount=0; G.scr='cliff'`,
+  s2_acc:       `S2(); FP.enterEp(3); FP.buildAcc(); G.scr='acc'`,
+  s2_verdict:   `S2(); WIN2(); G.scr='verdict'`,
+  s2_debrief:   `S2(); WIN2(); G.scr='debrief'`,
+  s2_epilogue:  `S2(); WIN2(); G.scr='epilogue'`
 };
 
 const BOOT = `
   const FP = window.FP, G = FP.G;
   const S1 = () => { FP.G.season='s1'; FP.D=window.FP_SEASONS.s1; FP.VO=window.FP_SEASONS.s1.voice;
+                     FP.G.ep=1; FP.G.maxTier=0; FP.G.contras=[]; FP.G.peaks=[]; };
+  const S2 = () => { FP.G.season='s2'; FP.D=window.FP_SEASONS.s2; FP.VO=window.FP_SEASONS.s2.voice;
                      FP.G.ep=1; FP.G.maxTier=0; FP.G.contras=[]; FP.G.peaks=[]; };
   const WIN = () => { const D=FP.D, r=(x)=>Object.keys(D.ev).find(k=>D.ev[k].role===x);
     FP.G.acc={attempts:0,sel:null,msg:null,lastPair:[],made:{
@@ -53,12 +68,13 @@ const BOOT = `
       timeline:{a:D.truth.killer,b:r('opportunity'),strength:.8},
       physical:{a:r('weapon'),b:r('scene'),strength:.8}}};
     FP.lock(); };
+  const WIN2 = WIN;
 `;
 
 const b = await chromium.launch();
 const page = await b.newPage({ viewport: { width: 1440, height: 900 } });
 await page.goto(URL_);
-await page.waitForFunction(() => window.FP && window.FP_SEASONS && window.FP_SEASONS.s2);
+await page.waitForFunction(() => window.FP && window.FP_SEASONS && window.FP_SEASONS.s1 && window.FP_SEASONS.s1.voice && window.FP_SEASONS.s2 && window.FP_SEASONS.s2.voice);
 
 const snapshot = async (setup) => page.evaluate(`(() => {
   ${BOOT}
@@ -67,12 +83,15 @@ const snapshot = async (setup) => page.evaluate(`(() => {
   { const FP = window.FP, G = FP.G;
     const S1 = () => { FP.G.season='s1'; FP.D=window.FP_SEASONS.s1; FP.VO=window.FP_SEASONS.s1.voice;
                        FP.G.ep=1; FP.G.maxTier=0; FP.G.contras=[]; FP.G.peaks=[]; };
+    const S2 = () => { FP.G.season='s2'; FP.D=window.FP_SEASONS.s2; FP.VO=window.FP_SEASONS.s2.voice;
+                       FP.G.ep=1; FP.G.maxTier=0; FP.G.contras=[]; FP.G.peaks=[]; };
     const WIN = () => { const D=FP.D, r=(x)=>Object.keys(D.ev).find(k=>D.ev[k].role===x);
       FP.G.acc={attempts:0,sel:null,msg:null,lastPair:[],made:{
         means:{a:D.truth.killer,b:r('weapon'),strength:.8},
         timeline:{a:D.truth.killer,b:r('opportunity'),strength:.8},
         physical:{a:r('weapon'),b:r('scene'),strength:.8}}};
       FP.lock(); };
+    const WIN2 = WIN;
     ${setup};
   }
   FP.up();

@@ -70,21 +70,18 @@ window.FP_SEASONS.s1 = {
     {
       n: 1, title: "The Golden Hour", npcs: ["reyes", "nadia"],
       brief: "The building is sealed, the body is cold, and the first hour is the only honest one you will get.",
-      need: ["time_of_death", "cause_of_death", "marcus_hale", "priya_raman", "danny_okonkwo"],
       cliff: "Three people left that building. One of them is lying about how.",
       lock: null
     },
     {
       n: 2, title: "The Paper Trail", npcs: ["lin", "cole"],
       brief: "Paper does not panic and paper does not flatter you. It also does not volunteer.",
-      need: ["plate_number", "garage_log_2138"],
       cliff: "The front doors never opened. Someone went down instead.",
       lock: "Available once the pathologist and the witness are both on your board."
     },
     {
       n: 3, title: "The Box", npcs: ["hale", "priya", "danny"],
       brief: "Three chairs, one lie, and a machine that cannot tell shame from murder.",
-      need: [],
       cliff: null,
       lock: "Available once forensics confirm the vehicle."
     }
