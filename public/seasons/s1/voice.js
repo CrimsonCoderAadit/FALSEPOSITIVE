@@ -41,7 +41,7 @@ window.FP_SEASONS.s1.voice = (function () {
       nadia: "The cleaner. She found him, she has held together better than most, and she is in my van drinking my tea.",
       lin: "Cameras, second floor. He will tell you what he has and enjoy the telling.",
       cole: "Dr Cole has the cable. She will give you the truth and nothing whatever beside it.",
-      reyes: "Dana Reyes. Three years in uniform, first through that door tonight, and I have written down every minute of it.",
+      reyes: "Three years in uniform, first through that door tonight, and I have written down every minute of it.",
       varga: ["Elias Varga. Fifty-four. Face down at rack three and cold before we were called.", 0.16],
       server_room: "Eleven degrees, no camera, and a door that props itself open when the aircon goes.",
       garage: "Sealed since half eleven. The reader down there has been busier than anybody wants to admit.",

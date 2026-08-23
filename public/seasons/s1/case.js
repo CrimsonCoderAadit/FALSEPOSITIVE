@@ -205,7 +205,7 @@ window.FP_SEASONS.s1 = Object.assign(window.FP_SEASONS.s1 || {}, {
       baseline: 0.18, style: "over_explaining",
       refusal: "I would honestly rather my solicitor were here before I answered that one, if it is all the same to you.",
       calib: [
-        [["Marcus Hale. H-A-L-E. Junior partner. Eleven years.", 0.16]],
+        [["You have that on the file already, surely. Junior partner. Eleven years.", 0.16]],
         [["Tuesday. Yes. All day, I should think.", 0.14]]
       ],
       deflect: [
@@ -259,7 +259,7 @@ window.FP_SEASONS.s1 = Object.assign(window.FP_SEASONS.s1 || {}, {
       baseline: 0.44, style: "counter_question",
       refusal: "Is that a question you are allowed to ask me without something in your hand? I do not think it is.",
       calib: [
-        [["Priya Raman. Finance lead. Do you need my payroll number as well?", 0.42]],
+        [["Finance lead. Do you need my payroll number as well?", 0.42]],
         [["It is Thursday. Was that the test? Was that it?", 0.46]]
       ],
       secret: { desc: "eighteen months of falsified expense reports", triggers: ["money", "expenses", "expense", "accounts", "account", "finance", "audit", "receipts", "budget", "ninth floor", "9pm", "21:00", "nine o'clock", "claims", "spending"], mag: 0.96, cause: "expense fraud. UNRELATED TO THE HOMICIDE." },
@@ -289,7 +289,7 @@ window.FP_SEASONS.s1 = Object.assign(window.FP_SEASONS.s1 || {}, {
       baseline: 0.38, style: "silence",
       secret: { desc: "he was asleep on shift from about nine and missed everything", triggers: ["rounds", "patrol", "21:00", "monitors", "where were you", "asleep", "sleep", "desk", "shift", "nine o'clock", "screens", "watching"], mag: 0.72, cause: "sleeping on shift. UNRELATED TO THE HOMICIDE." },
       calib: [
-        [["Daniel Okonkwo.", 0.36]],
+        [["...It is on my badge, isn't it.", 0.36]],
         [["...Thursday.", 0.38]]
       ],
       deflect: [
@@ -322,9 +322,9 @@ window.FP_SEASONS.s1 = Object.assign(window.FP_SEASONS.s1 || {}, {
       { n: 0, name: "A. PRYCE", rep: "DUTY SOLICITOR", mult: 1.0, sup: 1.0, grounds: ["relevance", "badgering"],
         arrive: "Duty solicitor. I have had four hours sleep and a vending machine dinner. Carry on, Mr Everest." },
       { n: 1, name: "V. SARR", rep: "COMPETENT", mult: 1.4, sup: 0.75, grounds: ["relevance", "badgering", "leading", "speculation"],
-        arrive: "Vivian Sarr. I have read your file on the way over. It is thin in one interesting place." },
+        arrive: "Retained counsel. I have read your file on the way over. It is thin in one interesting place." },
       { n: 2, name: "V. SARR KC", rep: "FORMIDABLE", mult: 2.0, sup: 0.45, grounds: ["relevance", "badgering", "leading", "speculation", "assumes", "asked"],
-        arrive: "Vivian Sarr, King's Counsel. My client will answer proper questions all night. He will not answer the other sort at all." }
+        arrive: "King's Counsel. My client will answer proper questions all night. He will not answer the other sort at all." }
     ],
     teach: "A word, Inspector, as we shall be here some time. Put a document in front of my client and I cannot object on relevance, nor on facts not in evidence. Wave your suspicions about and I shall object all evening.",
     lines: {

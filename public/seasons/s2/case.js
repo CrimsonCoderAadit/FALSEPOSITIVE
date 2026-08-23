@@ -191,7 +191,7 @@ window.FP_SEASONS.s2 = Object.assign(window.FP_SEASONS.s2 || {}, {
       baseline: 0.16, style: "literal",
       refusal: "That is outside what I can state.",
       calib: [
-        [["Dr Amara Cole. Senior Analyst.", 0.14]],
+        [["Senior analyst. You already have that on file, I imagine.", 0.14]],
         [["Tuesday. Yes.", 0.12]]
       ],
       deflect: [
@@ -239,7 +239,7 @@ window.FP_SEASONS.s2 = Object.assign(window.FP_SEASONS.s2 || {}, {
       secret: { desc: "he was outside the cold store and heard voices", triggers: ["corridor", "hear", "heard", "voices", "outside", "cold store", "argue"], mag: 0.94, cause: "fear of not being believed" },
       refusal: "I've got nothing to say to a cop.",
       calib: [
-        [["Tomas Iddon.", 0.65]],
+        [["You know exactly who I am.", 0.65]],
         [["It's Thursday. Like you don't know.", 0.68]]
       ],
       deflect: [
@@ -268,7 +268,7 @@ window.FP_SEASONS.s2 = Object.assign(window.FP_SEASONS.s2 || {}, {
       secret: { desc: "he was running down the accreditation for a severance payout", triggers: ["severance", "accreditation", "audit", "regulator", "fail", "money", "fraud"], mag: 0.81, cause: "fraud coverup" },
       refusal: "I'm sure I don't know what you mean.",
       calib: [
-        [["Nils Brandt. Operations Director.", 0.35]],
+        [["Operations Director. As if you didn't know that already.", 0.35]],
         [["Thursday, yes.", 0.34]]
       ],
       deflect: [
@@ -296,9 +296,9 @@ window.FP_SEASONS.s2 = Object.assign(window.FP_SEASONS.s2 || {}, {
       { n: 0, name: "A. PRYCE", rep: "DUTY SOLICITOR", mult: 1.0, sup: 1.0, grounds: ["relevance", "badgering"],
         arrive: "Duty solicitor. I have had four hours sleep and a vending machine dinner. Carry on, Inspector." },
       { n: 1, name: "V. SARR", rep: "COMPETENT", mult: 1.4, sup: 0.75, grounds: ["relevance", "badgering", "leading", "speculation"],
-        arrive: "Vivian Sarr. I have read your file on the way over. It is thin in one interesting place." },
+        arrive: "Retained counsel. I have read your file on the way over. It is thin in one interesting place." },
       { n: 2, name: "V. SARR KC", rep: "FORMIDABLE", mult: 2.0, sup: 0.45, grounds: ["relevance", "badgering", "leading", "speculation", "assumes", "asked"],
-        arrive: "Vivian Sarr, King's Counsel. My client will answer proper questions all night. He will not answer the other sort at all." }
+        arrive: "King's Counsel. My client will answer proper questions all night. He will not answer the other sort at all." }
     ],
     teach: "A word, Inspector, as we shall be here some time. Put a document in front of my client and I cannot object on relevance, nor on facts not in evidence. Wave your suspicions about and I shall object all evening.",
     lines: {
