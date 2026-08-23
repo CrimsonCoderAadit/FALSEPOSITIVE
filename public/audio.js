@@ -45,7 +45,12 @@
     interstitial: "investigate", recap: "investigate", cliff: "investigate",
     play: "interview",
     acc: "pressure",
-    verdict: "resolve", debrief: "resolve", epilogue: "resolve"
+    // §1 — "season2" (the S2-unlock reveal shown between a correct S1 verdict and
+    // debrief) was missing from this map. trackFor() fell through to null, and
+    // setScreen() treats "no track for this screen" as "stop the bus" — so the
+    // score cut to silence at the reveal and had to restart from nothing on the
+    // very next screen. Both neighbours play "resolve", so this screen does too.
+    verdict: "resolve", season2: "resolve", debrief: "resolve", epilogue: "resolve"
   };
 
   var ctx = null, master = null, musicGain = null, narrationGain = null;
