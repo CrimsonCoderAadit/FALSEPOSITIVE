@@ -86,7 +86,7 @@ button{cursor:pointer}
 <div style="position:absolute;inset:0;background:rgba(0,0,0,0.85);z-index:100;display:flex;align-items:center;justify-content:center;animation:fadein .2s ease-out">
   <div style="background:#111114;border:1px solid #27272a;padding:40px;display:flex;flex-direction:column;gap:16px;min-width:300px;text-align:center">
     <div style="font-family:'Outfit',sans-serif;font-size:12px;letter-spacing:.24em;color:#a1a1aa;text-transform:uppercase;margin-bottom:20px">PAUSED</div>
-    <button onClick="{{ () => { G.pauseOpen = false; up(); } }}" style="background:#a4161a;border:none;padding:14px 20px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#f6f1e7;text-transform:uppercase">RESUME</button>
+    <button onClick="{{ resumeFromPause }}" style="background:#a4161a;border:none;padding:14px 20px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#f6f1e7;text-transform:uppercase">RESUME</button>
     <button onClick="{{ toSelectFromPause }}" style="background:transparent;border:1px solid #3f3f46;padding:14px 20px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#d4d4d8;text-transform:uppercase">SEASON DASHBOARD</button>
     <button onClick="{{ toHubFromPause }}" style="background:transparent;border:1px solid #3f3f46;padding:14px 20px;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.22em;color:#d4d4d8;text-transform:uppercase">ALL CASES</button>
   </div>
@@ -1440,12 +1440,22 @@ class Component extends DCLogic {
         return;
       }
       if (e.key === "Escape") {
-        if (G.objection) return;
+        if (G.objection) return;   // a live objection demands an explicit ruling, not a dismiss
+        if (G.pauseOpen) { G.pauseOpen = false; this.up(); return; }
         if (G.personOpen) { G.personOpen = false; this.up(); return; }
         if (G.dosOpen) { this.closeDossier(); return; }
         if (G.boardOpen) { this.toggleBoard(); return; }
         if (G.help) { G.help = false; this.up(); return; }
         if (G.railOpen) { G.railOpen = false; this.up(); return; }
+        // §2 — nothing else was open to close: Escape opens the pause panel
+        // instead of doing nothing. Works on every screen, cutscenes
+        // included, since RESUME/ALL CASES are always safe and
+        // toSelectFromPause below falls back to the hub if no season is
+        // chosen yet rather than opening a dashboard with no case to show.
+        e.preventDefault();
+        G.pauseOpen = true;
+        this.up();
+        return;
       }
       if (typing) return;
       if ((e.key === "b" || e.key === "B") && this.uiFor().board) { e.preventDefault(); this.toggleBoard(); }
@@ -4266,8 +4276,16 @@ class Component extends DCLogic {
 
   toSelect = () => { this.G.boardOpen = false; this.G.help = false; this.G.dosOpen = false; this.go("select"); };
   toHub = () => { this.go("hub"); };
+  // §2 — bound method instead of the inline `{{ () => {...} }} onClick` the
+  // RESUME button used before, which did not reliably flip pauseOpen back
+  // off on click (verified live: every other pause-panel/overlay control in
+  // this codebase already uses a bound method, not an inline arrow).
+  resumeFromPause = () => { this.G.pauseOpen = false; this.up(); };
   toHubFromPause = () => { this.G.pauseOpen = false; this.go("hub"); };
-  toSelectFromPause = () => { this.G.pauseOpen = false; this.go("select"); };
+  // §2 — Escape can open the pause panel from a pre-season screen (cold,
+  // agent, interstitial, mbeki) where this.D is never set; going to "select"
+  // there would render a dashboard with no case behind it. Fall back to hub.
+  toSelectFromPause = () => { this.G.pauseOpen = false; this.go(this.D ? "select" : "hub"); };
 
   buildRecap(epN) {
     const G = this.G, D = this.D, e = D.eps[(epN || 1) - 1];
@@ -4731,7 +4749,7 @@ class Component extends DCLogic {
       hubBg: seriesBg,
       agentBg: seriesBg,
       scr: { agent: G.scr === "agent", interstitial: G.scr === "interstitial", mbeki: G.scr === "mbeki", cold: G.scr === "cold", back: G.scr === "back", select: G.scr === "select", brief: G.scr === "brief", play: G.scr === "play", cliff: G.scr === "cliff", recap: G.scr === "recap", acc: G.scr === "acc", verdict: G.scr === "verdict" && !!G.verdict, season2: G.scr === "season2", debrief: G.scr === "debrief", epilogue: G.scr === "epilogue", hub: G.scr === "hub" },
-      ui, toggleBoard: this.toggleBoard, toSelect: this.toSelect, toHub: this.toHub, toHubFromPause: this.toHubFromPause, toSelectFromPause: this.toSelectFromPause, restart: this.restart, beginSeries: this.beginSeries, go: (s) => this.go(s), G: this.G, beginBack: this.beginBack, openCaseFile: this.openCaseFile,
+      ui, toggleBoard: this.toggleBoard, toSelect: this.toSelect, toHub: this.toHub, resumeFromPause: this.resumeFromPause, toHubFromPause: this.toHubFromPause, toSelectFromPause: this.toSelectFromPause, restart: this.restart, beginSeries: this.beginSeries, go: (s) => this.go(s), G: this.G, beginBack: this.beginBack, openCaseFile: this.openCaseFile,
       seasonProgress: G.seasonProgress,
       s2Unlocked: !!(G.seasonProgress && G.seasonProgress.s1 && G.seasonProgress.s1.status === 'complete' && G.seasonProgress.s1.correct),
       seasonTitle: D ? (D.title.toUpperCase() + " · SERIES " + (D.number || 1)) : "",
