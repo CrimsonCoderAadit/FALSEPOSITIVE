@@ -1256,27 +1256,8 @@ button{cursor:pointer}
 </div>
 </sc-if>
 
-<!-- §6 audio control — one button on every screen, state in G, never localStorage -->
-<sc-if value="{{ narr.show }}">
-<div style="position:absolute;right:18px;top:16px;z-index:62;display:flex;flex-direction:column;align-items:flex-end;gap:8px">
-  <button onClick="{{ narr.togglePanel }}" title="{{ narr.title }}" style="{{ narr.css }}">{{ narr.label }}</button>
-  <sc-if value="{{ narr.panelOpen }}">
-    <div style="background:rgba(9,9,11,.94);border:1px solid #3f3f46;padding:16px 18px;display:flex;flex-direction:column;gap:14px;min-width:250px;animation:fadein .15s ease-out">
-      <div style="display:flex;align-items:center;gap:12px">
-        <button onClick="{{ narr.toggleMusic }}" style="{{ narr.musicBtnCss }}">MUSIC</button>
-        <input type="range" min="0" max="30" value="{{ narr.musicVol }}" onInput="{{ narr.setMusicVol }}" style="flex:1;accent-color:#a4161a"></input>
-      </div>
-      <div style="display:flex;align-items:center;gap:12px">
-        <button onClick="{{ narr.toggleNarration }}" style="{{ narr.narrBtnCss }}">NARRATION</button>
-        <input type="range" min="0" max="100" value="{{ narr.narrVol }}" onInput="{{ narr.setNarrVol }}" style="flex:1;accent-color:#a4161a"></input>
-      </div>
-      <div style="height:1px;background:#27272a"></div>
-      <button onClick="{{ narr.muteAll }}" style="{{ narr.muteAllCss }}">{{ narr.muteAllLabel }}</button>
-      <div style="font-family:'Outfit',sans-serif;font-size:8px;letter-spacing:.18em;color:#52525b;text-transform:uppercase">M — MUTE ALL</div>
-    </div>
-  </sc-if>
-</div>
-</sc-if>
+<!-- §2 — no visible audio control. M mutes/unmutes all audio, Shift+M mutes
+     narration only; both are silent keybinds with a one-time toast (below). -->
 
 </x-dc>
 <script>
@@ -1379,7 +1360,10 @@ class Component extends DCLogic {
       // §2 audio bus settings. Session state in G — this codebase does not use
       // localStorage, which is banned here and fails in the artifact environment.
       audio: preserve.audio || { musicOn: true, narrationOn: true, musicVol: 0.22, narrationVol: 1.0 },
-      audioPanel: false,
+      // §2 — "AUDIO MUTED · M" shows once, the first time the player mutes
+      // anything, then never again this session (preserved across fresh() resets
+      // the same way `audio` is — a restart is not a new session).
+      audioToastShown: preserve.audioToastShown || false,
       // Responsive UI state only — never read by scoring, rating, or any game rule.
       vw: (typeof window !== "undefined" ? window.innerWidth : 1440),
       railOpen: false, veritasOpen: true,
@@ -1449,7 +1433,11 @@ class Component extends DCLogic {
         this.up();
         return;
       }
-      if ((e.key === "m" || e.key === "M") && !typing) { e.preventDefault(); this.gesture(); this.muteAll(); return; }
+      if ((e.key === "m" || e.key === "M") && !typing) {
+        e.preventDefault(); this.gesture();
+        if (e.shiftKey) this.muteNarration(); else this.muteAll();
+        return;
+      }
       if (e.key === "Escape") {
         if (G.objection) return;
         if (G.personOpen) { G.personOpen = false; this.up(); return; }
@@ -1663,7 +1651,7 @@ class Component extends DCLogic {
   }
   ep() { return (this.D && this.D.eps) ? (this.D.eps[this.G.ep - 1] || this.D.eps[0]) : null; }
   clockStr() { const c = this.G.clock; const h = Math.floor(c / 60) % 24, m = c % 60; return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m; }
-  toast(title, body, click) { this.G.toast = { title, body, click: click || null }; this.after(3600, () => { this.G.toast = null; this.up(); }); }
+  toast(title, body, click, ms) { this.G.toast = { title, body, click: click || null }; this.after(ms || 3600, () => { this.G.toast = null; this.up(); }); }
   norm(v) { const b = this.live.base; return (v - b) / Math.max(0.1, 1 - b); }
 
   pushLine(who, text, tag, hue) {
@@ -3794,15 +3782,32 @@ class Component extends DCLogic {
     if (window.FP_AUDIO) window.FP_AUDIO.apply();
     this.up();
   }
+  // §2 — no on-screen control for either binding; this is how the player learns
+  // M exists at all. Fires once, the first time anything actually goes silent,
+  // then never again this session — Shift+M (narration-only) can trigger it too,
+  // since it is the same lesson either key teaches.
+  audioMuteToast() {
+    if (this.G.audioToastShown) return;
+    this.G.audioToastShown = true;
+    this.toast("AUDIO MUTED · M", "", null, 1500);
+  }
   // §6 — one keypress mutes everything.
   muteAll = () => {
     const G = this.G, A = G.audio;
     const off = !A.musicOn && !A.narrationOn;
     A.musicOn = off; A.narrationOn = off;
     if (!A.narrationOn) this.stopNarration();
+    if (!off) this.audioMuteToast();   // off===false means this press just muted
     this.applyAudio();
   };
   toggleMute = this.muteAll;
+  // §2 — Shift+M: narration only, independent of the music bus.
+  muteNarration = () => {
+    const G = this.G, A = G.audio;
+    A.narrationOn = !A.narrationOn;
+    if (!A.narrationOn) { this.stopNarration(); this.audioMuteToast(); }
+    this.applyAudio();
+  };
 
   // ---------- §2 particle layer ----------
   // Runs off the component's single rAF (`tick`), so there is no second loop to
@@ -4743,36 +4748,6 @@ class Component extends DCLogic {
       scanBCss: "position:absolute;left:0;right:0;height:2px;background:rgba(255,255,255,.10)"
         + (red ? ";display:none" : ";animation:scanb 11s linear infinite")
     };
-    // ---------- §6 audio controls ----------
-    const A = G.audio || {};
-    const allOff = !A.musicOn && !A.narrationOn;
-    const pill = (on) => "background:rgba(9,9,11,.7);border:1px solid " + (on ? "#5a4a34" : "#3f3f46") +
-      ";padding:6px 10px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.18em;color:" +
-      (on ? "#d9a34b" : "#6b6b74") + ";text-transform:uppercase;width:96px;text-align:left";
-    V.narr = {
-      show: true,
-      panelOpen: !!G.audioPanel,
-      togglePanel: () => { this.gesture(); G.audioPanel = !G.audioPanel; this.up(); },
-      title: "Audio (M mutes all)",
-      label: allOff ? "◼ AUDIO OFF" : "◀)) AUDIO",
-      css: "background:rgba(9,9,11,.62);border:1px solid " + (allOff ? "#3f3f46" : "#5a4a34") +
-        ";padding:7px 12px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:" +
-        (allOff ? "#6b6b74" : "#d9a34b") + ";text-transform:uppercase",
-      musicBtnCss: pill(!!A.musicOn),
-      narrBtnCss: pill(!!A.narrationOn),
-      musicVol: Math.round((A.musicVol || 0) * 100),
-      narrVol: Math.round((A.narrationVol == null ? 1 : A.narrationVol) * 100),
-      toggleMusic: () => { this.gesture(); A.musicOn = !A.musicOn; this.applyAudio(); },
-      toggleNarration: () => { this.gesture(); A.narrationOn = !A.narrationOn; if (!A.narrationOn) this.stopNarration(); this.applyAudio(); },
-      setMusicVol: (e) => { A.musicVol = Math.min(0.30, (+e.target.value || 0) / 100); this.applyAudio(); },
-      setNarrVol: (e) => { A.narrationVol = Math.min(1, (+e.target.value || 0) / 100); this.applyAudio(); },
-      muteAll: this.muteAll,
-      muteAllLabel: allOff ? "UNMUTE ALL" : "MUTE ALL",
-      muteAllCss: "background:transparent;border:1px solid " + (allOff ? "#5a4a34" : "#3f3f46") +
-        ";padding:9px;font-family:'Outfit',sans-serif;font-size:9px;letter-spacing:.2em;color:" +
-        (allOff ? "#d9a34b" : "#a1a1aa") + ";text-transform:uppercase"
-    };
-
     // ---------- §4 personnel file ----------
     // Case rows are read live from G.seasonProgress: the file fills in as the
     // player plays. Nothing here is authored per-season except the case number.
